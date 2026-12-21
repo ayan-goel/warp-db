@@ -19,5 +19,6 @@ private:
     unsigned portfolios_;
 };
 
-[[nodiscard]] std::vector<Group> aggregate_tape(const Tape&, TurnoverPlan, int device = 0);
+[[nodiscard]] std::vector<Group> aggregate_tape(const Tape&, TurnoverPlan, int device = 0,
+                                               bool combine_labels = false);
 } // namespace warpdb

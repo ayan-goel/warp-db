@@ -230,7 +230,7 @@ For a flattened output position `p < M`, the owning probe row is `upper_bound(of
 
 For the hybrid policy, classify each row once. A short row is processed by its owner. A long row is processed only by split tasks. Precompute the required descriptor count or use a bounded pool with inline execution on exhaustion. Write each materialized pair to its predetermined slot. For aggregate-only queries, emit a contribution per match without allocating the pair array.
 
-**Optimization guardrail.** On some queries duplicate rows can be combined before expansion. Include a preaggregated build variant that groups identical `(symbol_id, portfolio_id)` pairs with multiplicity and multiplies their contribution. Compare against this legal alternative and report logical matches separately from pairs actually visited.
+**Optimization guardrail.** On some queries duplicate rows can be combined before expansion. Include a preaggregated build variant that groups identical `(symbol_id, portfolio_id)` pairs with multiplicity and multiplies their contribution. Compare against this legal alternative and report logical matches separately from pairs actually visited. [Decision 017](docs/decisions/017-label-multiplicity.md) defines a forced warp-local variant that weights repeated pairs on the three trade tapes.
 
 ### Grouping and ordering
 
@@ -477,6 +477,7 @@ Use Python 3.12 with NumPy 2.2.6 and DuckDB 2.0.1 for local input reproduction. 
 .venv/bin/python -m bench.engines.datasets commerce /tmp/orders.npz --rows 4194304
 .venv/bin/modal run -m tools.modal_perf --suite engines --output /tmp/warpdb-engines
 .venv/bin/modal run -m tools.modal_perf --suite scale --output /tmp/warpdb-scale
+.venv/bin/modal run -m tools.modal_perf --suite labels --output /tmp/warpdb-labels
 ```
 
 Report median, p95, mean and spread per engine and plan. The primary table chooses each engine's lower observed median for the two join rewrites on each tape. Keep first calls separate and exclude resident cuDF from this comparison. A correctness failure invalidates the run. Scaling uses a separate host coordinator over prepartitioned trades, with all groups returned and merged before limiting. The [tuple baseline](reports/scale/scale.md) measured 0.936× strong scaling. In the [paired experiment](reports/scale-dense/scale.md), dense exchange took 7.410 ms with two T4s and 9.703 ms with one. The two-T4 tuple control took 14.295 ms on the same allocation. Compare it with dense totals by interleaving both layouts within the same run per [decision 016](docs/decisions/016-portfolio-exchange.md).

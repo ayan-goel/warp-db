@@ -26,17 +26,38 @@ __global__ void by_symbol(unsigned n, const Key* symbol, const std::int64_t* ts,
     atomicAdd(totals.count + key, 1ULL);
 }
 
+template<bool combine>
 __global__ void by_portfolio(unsigned n, const Key* symbol, const Key* portfolio,
                              Totals source, Totals result, Key* keys, unsigned groups) {
     const unsigned i = blockIdx.x * blockDim.x + threadIdx.x;
     if (i < groups) keys[i] = static_cast<Key>(i);
-    if (i >= n) return;
+    Amount weight = 1;
+    if constexpr (combine) {
+        // The last warp may be partial. Every lane in the ballot must reach
+        // the peer match, even when a symbol has no selected trades.
+        const auto active = __ballot_sync(0xffffffffu, i < n);
+        if (i >= n) return;
+        const auto key = (static_cast<Amount>(symbol[i]) << 32) | static_cast<unsigned>(portfolio[i]);
+#if __CUDA_ARCH__ >= 700
+        const auto peers = __match_any_sync(active, key);
+#else
+        unsigned peers = 0;
+        for (auto lanes = active; lanes; lanes &= lanes - 1) {
+            const auto owner = __ffs(lanes) - 1;
+            if (__shfl_sync(active, key, owner) == key) peers |= 1u << owner;
+        }
+#endif
+        if ((i & 31u) != static_cast<unsigned>(__ffs(peers) - 1)) return;
+        weight = __popc(peers);
+    } else if (i >= n) {
+        return;
+    }
+    // Each warp owns disjoint physical labels. A key spanning two warps
+    // contributes two weighted partials, preserving the exact multiplicity.
     const auto count = source.count[symbol[i]];
     if (!count) return;
-    // Each physical label contributes once, including duplicates. Repeated
-    // symbols now share one partial sum instead of expanding all pairs.
-    atomicAdd(result.sum + portfolio[i], source.sum[symbol[i]]);
-    atomicAdd(result.count + portfolio[i], count);
+    atomicAdd(result.sum + portfolio[i], source.sum[symbol[i]] * weight);
+    atomicAdd(result.count + portfolio[i], count * weight);
 }
 
 template<class T>
@@ -56,7 +77,8 @@ Totals zeroed(unsigned n, Arena& arena, const Stream& stream) {
 unsigned blocks(unsigned n) { return (n + threads - 1) / threads; }
 } // namespace
 
-std::vector<Group> aggregate_tape(const Tape& tape, TurnoverPlan plan, int device) {
+std::vector<Group> aggregate_tape(const Tape& tape, TurnoverPlan plan, int device,
+                                  bool combine_labels) {
     if (!plan.limit) throw std::invalid_argument("zero limit");
     const auto& [t, l] = tape.data();
     if (!t.size() || !l.size() || plan.begin >= plan.end) return {};
@@ -83,8 +105,14 @@ std::vector<Group> aggregate_tape(const Tape& tape, TurnoverPlan plan, int devic
         auto* build = copy(l.symbol_id, arena, stream);
         auto* portfolio = copy(l.portfolio_id, arena, stream);
         const unsigned labels = static_cast<unsigned>(l.size());
-        by_portfolio<<<blocks(std::max(groups, labels)), threads, 0, stream.get()>>>(
-            labels, build, portfolio, trades, output, keys, groups);
+        const auto grid = blocks(std::max(groups, labels));
+        if (combine_labels) {
+            by_portfolio<true><<<grid, threads, 0, stream.get()>>>(
+                labels, build, portfolio, trades, output, keys, groups);
+        } else {
+            by_portfolio<false><<<grid, threads, 0, stream.get()>>>(
+                labels, build, portfolio, trades, output, keys, groups);
+        }
         cuda::check(cudaGetLastError(), "merge tape portfolios");
         return finish_groups({nullptr, output.sum, output.count, keys, groups},
                              plan.limit, arena, stream);

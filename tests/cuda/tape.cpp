@@ -25,11 +25,18 @@ int main(int argc, char** argv) {
             l.symbol_id.push_back(draw(symbols));
             l.portfolio_id.push_back(draw(groups));
         }
+        if (seed % 7 == 0) {
+            // Exercise a repeated pair across a warp boundary and a partial tail.
+            l.symbol_id.assign(65, 0);
+            l.portfolio_id.assign(65, 0);
+        }
         const Tape tape(data, static_cast<unsigned>(symbols), static_cast<unsigned>(groups));
         // Compare all groups on alternating seeds so LIMIT cannot hide a
         // dropped duplicate, and test a deterministic top ten on the others.
         const TurnoverPlan plan{100, 110, seed % 2 ? 10u : 40u};
-        if (aggregate_tape(tape, plan) != execute(data, plan, JoinStrategy::NestedLoop).rows) {
+        const auto expected = execute(data, plan, JoinStrategy::NestedLoop).rows;
+        if (aggregate_tape(tape, plan) != expected ||
+            aggregate_tape(tape, plan, 0, true) != expected) {
             std::cerr << "tape mismatch seed=" << seed << '\n';
             return 1;
         }

@@ -1,6 +1,10 @@
 # WarpDB progress
 
-**Current stage** · Verified scaling and engine comparisons. Evaluating the duplicate-label guardrail.
+**Current stage** · Testing the warp-local label plan on Modal.
+
+## 2026-12-20 · Count label multiplicity before updating portfolios
+
+Added the [weighted label variant](decisions/017-label-multiplicity.md) and a matched three-plan experiment. Local reconstruction predicts 88,566 weighted contributions for 7,552,136 logical matches on the hot tape. Check the CUDA implementation against 1,000 nested-loop seeds and bounded sanitizer cases, then measure all three input distributions.
 
 ## 2026-12-20 · Paired measurements and reader documentation
 

@@ -50,17 +50,20 @@ class RegisteredTape:
         if not self.handle:
             raise ValueError(lib.tape_error().decode())
 
-    def run_buffer(self, limit, device, dense):
+    def run_buffer(self, limit, device, dense, combine=False):
         if not self.handle or not 1 <= limit <= 1 << 20:
             raise ValueError("invalid tape handle or limit")
         out = (Group * limit)()
-        count = self.lib.tape_run(self.handle, device, dense, out, limit)
+        if combine and not dense:
+            raise ValueError("label grouping requires the symbol plan")
+        mode = 2 if combine else int(dense)
+        count = self.lib.tape_run(self.handle, device, mode, out, limit)
         if count < 0:
             raise RuntimeError(self.lib.tape_error().decode())
         return out, count
 
-    def run(self, limit=10, device=0, dense=True):
-        out, count = self.run_buffer(limit, device, dense)
+    def run(self, limit=10, device=0, dense=True, combine=False):
+        out, count = self.run_buffer(limit, device, dense, combine)
         return [(r.portfolio, r.turnover, r.matches) for r in out[:count]]
 
     def close(self):
@@ -75,7 +78,7 @@ class Native:
         self.lib = lib
         lib.tape_bind.argtypes = [Columns, c.c_uint, c.c_uint]
         lib.tape_bind.restype = c.c_void_p
-        lib.tape_run.argtypes = [c.c_void_p, c.c_int, c.c_bool, c.POINTER(Group), c.c_uint]
+        lib.tape_run.argtypes = [c.c_void_p, c.c_int, c.c_int, c.POINTER(Group), c.c_uint]
         lib.tape_free.argtypes = [c.c_void_p]
         lib.tape_free.restype = None
         lib.tape_error.restype = lib.warpdb_error.restype = c.c_char_p

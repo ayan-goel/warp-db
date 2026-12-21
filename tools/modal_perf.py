@@ -78,6 +78,16 @@ def engines():
     return collect(meta, "compare")
 
 
+@app.function(image=sources(base.pip_install("numpy==2.2.6")), gpu="T4", **limits)
+def labels():
+    meta = build("gpu_tape", "gpu_analytics")
+    run(bin_dir / "gpu_tape")
+    for tool in ("memcheck", "initcheck", "racecheck", "synccheck"):
+        run("compute-sanitizer", "--tool", tool, "--error-exitcode", "1",
+            bin_dir / "gpu_tape", "--quick")
+    return collect(meta, "labels")
+
+
 @app.function(image=sources(base.pip_install("numpy==2.2.6")), gpu="T4:2", **limits)
 def scale():
     meta = build("warpdb_analytics")
@@ -102,7 +112,7 @@ def main(suite: str, output: str):
         raise RuntimeError("record from a clean checkout")
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     start = time.monotonic()
-    meta, records = {"e2": experiment, "engines": engines, "scale": scale}[suite].remote()
+    meta, records = {"e2": experiment, "engines": engines, "scale": scale, "labels": labels}[suite].remote()
     meta.update(commit=revision, suite=suite, remote_seconds=time.monotonic() - start)
     dest.mkdir(parents=True)
     (dest / "manifest.json").write_text(json.dumps(meta, indent=2) + "\n")
@@ -110,6 +120,7 @@ def main(suite: str, output: str):
         (dest / filename).write_bytes(gzip.decompress(payload))
     # Keep measured records even if report validation fails locally.
     scripts = {"e2": [("ablation_report.py", dest), ("holdout_report.py", dest / "holdout.jsonl")],
-               "engines": [("engines/report.py", dest)], "scale": [("engines/scale_report.py", dest)]}
+               "labels": [("engines/label_report.py", dest)],
+             "engines": [("engines/report.py", dest)], "scale": [("engines/scale_report.py", dest)]}
     for script, path in scripts[suite]:
         subprocess.run([sys.executable, ROOT / "bench" / script, path], check=True)

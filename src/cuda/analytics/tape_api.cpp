@@ -53,13 +53,14 @@ extern "C" Tape* tape_bind(Columns c, unsigned symbols, unsigned portfolios) noe
 
 extern "C" void tape_free(Tape* tape) noexcept { delete tape; }
 
-extern "C" int tape_run(const Tape* tape, int device, bool dense, Group* output, unsigned limit) noexcept {
+extern "C" int tape_run(const Tape* tape, int device, int mode, Group* output, unsigned limit) noexcept {
     try {
         if (!tape || !output || !limit) throw std::invalid_argument("invalid tape output");
         TurnoverPlan plan{100, 110, limit};
-        if (!dense && device != 0) throw std::invalid_argument("direct baseline requires GPU 0");
-        const auto rows = dense ? aggregate_tape(*tape, plan, device)
-                                : execute_gpu(tape->data(), plan, {}).rows;
+        if (mode < 0 || mode > 2) throw std::invalid_argument("unknown tape mode");
+        if (!mode && device != 0) throw std::invalid_argument("direct baseline requires GPU 0");
+        const auto rows = mode ? aggregate_tape(*tape, plan, device, mode == 2)
+                               : execute_gpu(tape->data(), plan, {}).rows;
         std::copy(rows.begin(), rows.end(), output);
         return static_cast<int>(rows.size());
     } catch (const std::exception& e) {
