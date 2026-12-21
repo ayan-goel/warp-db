@@ -670,6 +670,8 @@ The coordinator emits one JSON record with both attempts, topology, shard digest
 
 ### Time-partitioned trade execution
 
+Run the [paired comparison](docs/decisions/044-window-comparison.md) from a clean checkout using `.venv/bin/modal run -m tools.modal_hosts --window --hosts 1 --output /tmp/warpdb-local`. For a second input and distributed results use `--window --holdout --hosts 8 --candidates 10`. Require every local slot, global winner, shard identity and byte count to reproduce. Separate full-snapshot transfer from time pruning and from resident execution.
+
 Use the opt-in [time and symbol layout](docs/decisions/041-window-pack.md) for the exact 100 inclusive to 110 exclusive query. Encode all trades before any pruning. Each call computes quantities and weighted deltas from rows, applies every label and returns complete portfolio sums and counts using [one of two warp reductions](docs/decisions/042-window-kernel.md). Compare a full pinned upload, a selected time partition upload and a preloaded device image. Keep the original layouts as explicit controls. The [rank interface](docs/decisions/043-window-transfer.md) admits mixed sources in the same local bank. Check the encoder locally with CTest and all device plans on Modal.
 
 ### Cross-host trade query

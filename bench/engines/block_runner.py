@@ -14,6 +14,8 @@ from .host_evidence import WIDTHS
 from .host_plan import Export, SYMBOLS
 from .host_runner import measure, serve
 from .native import Native
+from .window_evidence import BASE_BYTES, layouts, variants as window_variants
+
 
 class Bank(Export):
     sum_bits = 45
@@ -50,7 +52,8 @@ class Staged(Export):
             np.sum(self.rows, axis=0, out=out)
 
 
-def register(stack, engine, rank, widths, seed):
+def register(stack, engine, rank, widths, seed, modes):
+    sizes = {mode: [] for mode in modes}
     owned = {i for w in widths if rank < w for i in ownership(w, rank)}
     parts, costs, hashes, totals = {}, {}, [], []
     for index in range(BLOCKS):
@@ -61,34 +64,45 @@ def register(stack, engine, rank, widths, seed):
         if index in owned:
             tape = engine.bind_tape(data.tables, SYMBOLS, GROUPS)
             try:
-                for mode in ("pinned", "resident"):
+                for mode in modes:
+                    place, _, layout = mode.partition("-")
+                    resident = place == "resident"
                     start = perf_counter_ns()
-                    part = Export(tape, mode == "resident", False)
+                    part = Export(tape, resident, False, None if layout in ("", "base") else layout)
                     costs[index, mode] = (perf_counter_ns() - start) / 1e6
                     stack.callback(part.close)
                     part.audit(data.totals)
+                    if layout:
+                        size = [BASE_BYTES[mode]] * 2 if layout == "base" else part.sizes
+                        sizes[mode].append(size)
                     parts[index, mode] = part
             finally:
                 tape.close()
         del data
-    return parts, costs, hashes, totals
+    return parts, costs, hashes, totals, sizes
 
 
-def run(rank, width, peers, seed, sweep):
-    widths = [1, width] if sweep else [w for w in WIDTHS if w <= width]
+def run(rank, width, peers, seed, sweep, window=False):
+    modes = ("pinned", "resident")
+    widths = [w for w in WIDTHS if w <= width]
+    if sweep or window:
+        widths = sorted({1, width})
+    if window:
+        modes = tuple(layouts())
     cases, samples, plans, details = {}, [], {}, {}
     with ExitStack() as stack:
-        parts, costs, hashes, totals = register(stack, Native(), rank, widths, seed)
+        parts, costs, hashes, totals, sizes = register(stack, Native(), rank, widths, seed, modes)
         data = SimpleNamespace(checksum=digest(hashes), answer=combine(totals)[0])
         for w in widths:
             if rank >= w:
                 continue
             ids = ownership(w, rank)
             expected = combine([totals[i] for i in ids])[1]
-            for mode in ("pinned", "resident"):
+            for mode in modes:
                 inputs = [parts[i, mode] for i in ids]
                 cache = {}
-                for codec, batch in variants(w, True, True, mode if sweep else None):
+                configs = window_variants(w, mode) if window else variants(w, True, True, mode if sweep else None)
+                for codec, batch in configs:
                     # Overlap changes coordinator scheduling alone. Reuse the
                     # exact same prepared reduction and worker-side codecs.
                     kind = {"stream": "packed", "stream-cert": "cert"}.get(codec, codec)
@@ -118,6 +132,8 @@ def run(rank, width, peers, seed, sweep):
             serve(peers[0], plans)
         else:
             measure(SCALE, data, peers, plans, details, cases, samples)
-            for case in cases.values():
+            for key, case in cases.items():
                 case["blocks"] = hashes
+                if window:
+                    case["sizes"] = sizes[key.split("/")[2]]
     return cases, samples

@@ -125,7 +125,7 @@ def overlap(stats, samples):
 
 def write(root):
     meta, cases, samples = load(root)
-    if not meta.get("blocks") or meta.get("sweep"):
+    if not meta.get("blocks") or meta.get("sweep") or meta.get("window"):
         raise ValueError("expected a multi-block experiment")
     stats = {k: summary(s) for k, s in samples.items()}
     widths = [w for w in WIDTHS if w <= meta["width"]]

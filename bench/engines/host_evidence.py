@@ -38,8 +38,11 @@ def validate_nodes(meta):
             or (meta.get("pipeline") and not meta.get("certified"))
             or meta["seed"] not in ((42, 50) if meta.get("pipeline") else (42,))):
         raise ValueError("invalid pipeline or seed")
-    if (type(width) is not int or width not in WIDTHS[1:] or len(nodes) != width
-            or meta["route"] != "i6pn" or not re.fullmatch("[0-9a-f]{40}", meta["commit"])):
+    window = meta.get("window", False)
+    if type(window) is not bool or (window and (not meta.get("pipeline") or meta.get("sweep"))):
+        raise ValueError("invalid window comparison")
+    if (type(width) is not int or width not in (WIDTHS if window else WIDTHS[1:]) or len(nodes) != width
+            or meta["route"] != ("local" if width == 1 else "i6pn") or not re.fullmatch("[0-9a-f]{40}", meta["commit"])):
         raise ValueError("invalid host manifest")
 
     # Independent processes alone cannot establish separate machines.
@@ -74,7 +77,10 @@ def valid_answer(rows):
 
 
 def validate_cases(meta, cases):
-    if meta.get("blocks"):
+    if meta.get("window"):
+        from .window_evidence import validate_windows
+        expected = validate_windows(meta, cases)
+    elif meta.get("blocks"):
         from .block_evidence import validate_blocks
         expected = validate_blocks(meta, cases)
     else:

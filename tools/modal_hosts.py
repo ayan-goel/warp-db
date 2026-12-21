@@ -36,8 +36,8 @@ def identify():
                 provider=os.environ["MODAL_CLOUD_PROVIDER"], region=os.environ["MODAL_REGION"])
 
 
-def build(rank, node, blocks):
-    binary = "gpu_host_bank" if blocks else "gpu_host_rank"
+def build(rank, node, blocks, window):
+    binary = "gpu_window_rank" if window else ("gpu_host_bank" if blocks else "gpu_host_rank")
     start = time.monotonic()
     subprocess.run(["cmake", "--preset", "cuda-release", f"-DPython3_EXECUTABLE={sys.executable}"],
                    check=True, stdout=subprocess.DEVNULL)
@@ -66,17 +66,17 @@ def worker(queue, slot):
     assignment = queue.get(partition=f"assign-{slot}", timeout=135)
     if assignment is None:
         return
-    rank, width, secret, blocks, seed, sweep = assignment
+    rank, width, secret, blocks, seed, sweep, window = assignment
     print(f"Building rank {rank} of {width}", flush=True)
-    build(rank, node, blocks)
+    build(rank, node, blocks, window)
     from bench.engines.host_link import connect
     if blocks:
         from bench.engines.block_runner import run
     else:
         from bench.engines.host_runner import run
     with ExitStack() as stack:
-        peers = connect(stack, queue, rank, width, secret)
-        result = run(rank, width, peers, seed, sweep) if blocks else run(rank, width, peers)
+        peers = connect(stack, queue, rank, width, secret) if width > 1 else []
+        result = run(rank, width, peers, seed, sweep, window) if blocks else run(rank, width, peers)
     if identify() != initial:
         raise ValueError("worker identity changed during execution")
     return node, gzip.compress(json.dumps(result, allow_nan=False).encode()) if rank == 0 else None
@@ -105,13 +105,15 @@ def select(queue, candidates, wanted):
             devices.add(node["gpu_uuid"])
             if len(chosen) == wanted:
                 break
+    if wanted == 1 and chosen:
+        return chosen
     if len(chosen) < 2:
         raise RuntimeError("need at least two distinct Linux GPU workers")
     width = max(r for r in (2, 4, 8) if r <= len(chosen))
     return chosen[:width]
 
 
-def launch(candidates, wanted, blocks, seed, sweep):
+def launch(candidates, wanted, blocks, seed, sweep, window):
     with modal.Queue.ephemeral() as queue:
         calls = {}
         try:
@@ -126,7 +128,7 @@ def launch(candidates, wanted, blocks, seed, sweep):
                 calls[slot].cancel(terminate_containers=True)
                 del calls[slot]
             for rank, slot in enumerate(selected):
-                queue.put((rank, len(selected), secret, blocks, seed, sweep), partition=f"assign-{slot}")
+                queue.put((rank, len(selected), secret, blocks, seed, sweep, window), partition=f"assign-{slot}")
             results = []
             for slot in selected:
                 results.append(calls[slot].get(timeout=560))
@@ -139,21 +141,29 @@ def launch(candidates, wanted, blocks, seed, sweep):
 
 @app.local_entrypoint()
 def main(output: str, candidates: int = 8, hosts: int = 4, blocks: bool = False,
-         holdout: bool = False, sweep: bool = False):
+         holdout: bool = False, sweep: bool = False, window: bool = False):
     from bench.engines.host_evidence import load
     dest = Path(output)
+    if window:
+        if sweep:
+            raise ValueError("choose one comparison")
+        blocks = True
     if (holdout or sweep) and not blocks:
         raise ValueError("holdout and sweep experiments require --blocks")
     seed = 50 if holdout else 42
-    if hosts not in (2, 4, 8) or not hosts <= candidates <= LIMIT or dest.exists():
-        raise ValueError("choose 2, 4 or 8 hosts, at most ten candidates and a fresh output path")
+    if hosts == 1 and window:
+        candidates = 1
+    elif hosts not in (2, 4, 8):
+        raise ValueError("one host requires --window, otherwise choose two, four or eight")
+    if not hosts <= candidates <= LIMIT or dest.exists():
+        raise ValueError("use enough candidates for the team, at most ten, and a fresh output path")
     if text("git", "-C", ROOT, "status", "--porcelain"):
         raise ValueError("record from a clean checkout")
     commit = text("git", "-C", ROOT, "rev-parse", "HEAD")
     start = time.monotonic()
-    nodes, (cases, samples) = launch(candidates, hosts, blocks, seed, sweep)
+    nodes, (cases, samples) = launch(candidates, hosts, blocks, seed, sweep, window)
     meta = dict(commit=commit, image=CUDA_IMAGE, blocks=blocks, certified=blocks, pipeline=blocks, sweep=sweep,
-                width=len(nodes), nodes=nodes, route="i6pn",
+                width=len(nodes), nodes=nodes, window=window, route="local" if len(nodes) == 1 else "i6pn",
                 scales=sorted({int(key.split("/")[0]) for key in cases}),
                 seed=seed, warmups=5, rounds=30, remote_seconds=time.monotonic()-start)
     dest.mkdir(parents=True)

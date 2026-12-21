@@ -16,7 +16,7 @@ SYMBOLS = 65536
 class Export:
     sum_bits = 48
 
-    def __init__(self, tape, resident, packed):
+    def __init__(self, tape, resident, packed, window=None):
         self.handle = c.c_void_p()
         self.lib = lib = tape.lib
         self.words = GROUPS if packed else GROUPS * 2
@@ -28,7 +28,18 @@ class Export:
         self.merge_fn = lib.merge_host_ranks
         self.merge_fn.argtypes = [c.c_void_p, c.c_size_t, c.c_uint, c.c_uint, c.c_bool,
                                         c.POINTER(Group), c.c_size_t]
-        if lib.prepare_host(tape.handle, resident, packed, c.byref(self.handle)):
+        if window is None:
+            rc = lib.prepare_host(tape.handle, resident, packed, c.byref(self.handle))
+        else:
+            if packed or window not in ("pruned", "full", "window", "direct"):
+                raise ValueError("expected a dense time partition")
+            lib.prepare_window.argtypes = [c.c_void_p, c.c_bool, c.c_bool, c.c_bool,
+                                            c.POINTER(c.c_void_p), c.POINTER(c.c_size_t), c.c_size_t]
+            lengths = (c.c_size_t * 2)()
+            rc = lib.prepare_window(tape.handle, resident, window != "full", window == "direct",
+                                    c.byref(self.handle), lengths, len(lengths))
+            self.sizes = list(lengths)
+        if rc:
             raise RuntimeError(lib.warpdb_error().decode())
 
     def close(self):

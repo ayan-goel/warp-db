@@ -86,18 +86,35 @@ def requires_fallback(ranks):
     return len(exact) < 10 or bool(np.sort(exact)[-10] <= upper[~complete].max())
 
 
+def window_sizes(tables):
+    # Reconstruct the directory and word padding from symbol counts alone,
+    # independent of the native scatter and its transfer descriptors.
+    trades = tables["trades"]
+    buckets = (trades["ts"] - 90) // 10
+    ids = buckets * 65536 + trades["symbol_id"]
+    counts = np.bincount(ids, minlength=4 * 65536).reshape(4, -1)
+    sizes = (8 * ((counts + 2) // 3) + 16 * ((counts + 767) // 768)).sum(axis=1)
+    labels = 2 * len(tables["labels"]["symbol_id"])
+    return [int(sizes.sum()) + labels, int(sizes[1]) + labels]
+
+
 def verify_blocks(cases, samples, seed):
+    sizes = []
     totals, digests = [], []
     for index in range(BLOCKS):
         data = block(index, seed)
         digests.append(data.checksum)
         totals.append(data.totals)
+        if "sizes" in next(iter(cases.values())):
+            sizes.append(window_sizes(data.tables))
         del data
     winners = [list(row) for row in combine(totals)[0]]
     decisions = {}
     for key, case in cases.items():
         if case["blocks"] != digests or case["answer"] != winners:
             raise ValueError("block inputs or winners do not reproduce")
+        if sizes and "-base/" not in key and case["sizes"] != sizes:
+            raise ValueError("encoded transfer sizes do not reproduce")
         width = len(case["shards"])
         if width == 1:
             continue

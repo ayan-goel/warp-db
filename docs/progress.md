@@ -1,6 +1,10 @@
 # WarpDB progress
 
-**Current stage** · Local CUDA and transfer experiments
+**Current stage** · Matched trade layout measurements
+
+## 2026-12-21 · Add same-host and cross-host controls
+
+Implemented the [window comparison](decisions/044-window-comparison.md) and offline checks of directory sizes, ownership and timing coverage. All five layout evidence tests passed. Both fresh CPU builds passed 15/15 tests each. CUDA compilation completed on an A10. Next verify the full suite, run the timing matrix and replay both snapshots.
 
 ## 2026-12-21 · Integrate partitioned trade scans
 
