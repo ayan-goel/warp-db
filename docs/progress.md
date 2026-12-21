@@ -2,6 +2,10 @@
 
 **Current stage** · M0–M5 correctness checks passed. M6 measurements are in progress.
 
+## 2026-12-20 · M6 profiler setup
+
+Added a [separate profiling command](../SPEC.md#profiling) to keep probe overhead out of the timing runs. The local CLI loaded successfully. The hardware run must verify timeline and counter access independently.
+
 ## 2026-12-20 · M6 measurement paths
 
 Added a [full-query timer, block size sweep and diagnostic worker trace](decisions/008-measurement.md). The CUDA schedule accepts 128 and 256 threads, with occupancy and graph binding based on the selected size. The comparison runs five warmups and 30 measured repetitions per configuration. Hardware results are pending.

@@ -541,6 +541,10 @@ Run `.venv/bin/modal run tools/modal_smoke.py --output reports/e1` from a clean 
 
 Use `.venv/bin/modal run tools/modal_smoke.py --suite comparison --output reports/comparison` with a new directory. The [measurement design](docs/decisions/008-measurement.md) separates complete queries, the 128/256-thread expansion sweep, and instrumented worker intervals. The task graph uses 128 threads only. A first call per configuration shares process state with other modes. It does not measure Modal startup.
 
+### Profiling
+
+Run `.venv/bin/modal run tools/modal_profile.py --output reports/profile` with a new directory for [standalone Nsight captures](tools/modal_profile.py) on the verified concentrated query. Collect the CUDA timeline separately from the persistent kernel counters. Retain both logs and capture status even if one tool fails. A missing capture leaves the profiling requirement open.
+
 ### Proposed benchmark and diagnostic commands
 
 ```bash
