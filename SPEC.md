@@ -2,7 +2,7 @@
 
 **Engineering specification · v0.1 · 20 December 2026**
 
-**Status** Design only. Implementation has not started. This file is the source of truth for WarpDB. See the [progress log](docs/progress.md) for completed work and [design decisions](docs/decisions/) for the rationale behind changes.
+**Status** M0 complete. The CPU reference passes its exit tests. GPU execution is unverified. This file is the source of truth for WarpDB. See the [progress log](docs/progress.md) for completed work and [design decisions](docs/decisions/) for the rationale behind changes.
 
 **Target** C++23 on the host and CUDA C++20 on the device, targeting Linux with one NVIDIA GPU for R1. Use [Modal](https://modal.com/) for GPU testing.
 
@@ -12,7 +12,7 @@ Build a columnar query engine with three ways to run the same physical plan. Use
 
 **First demo** Run the same join over two datasets with the same row counts and total matches. Distribute matches evenly in one dataset and concentrate them on a few probe rows in the other. Show how long the slowest workers stay busy, then change the work assignment without changing the answer.
 
-The engine commands, APIs, build targets and source tree below are proposed. No performance numbers are assumed.
+The [CPU commands](#cpu-commands) are implemented. GPU and distributed interfaces remain proposed. No GPU performance numbers are assumed.
 
 ## Contents
 
@@ -494,15 +494,25 @@ Keep CUDA headers out of the public SQL and CPU interfaces. Build and run CPU-on
 
 Use [Modal for GPU testing](docs/decisions/002-modal-gpu-testing.md). Run CUDA correctness and integration tests, Compute Sanitizer, profiling and benchmarks on Linux workers with NVIDIA GPUs. Pin the tested compiler, CUDA toolkit, driver and GPU architecture list in the first benchmark manifest. Record unavailable checks as unverified. R4 still requires the distinct GPU hosts specified in section 1.
 
-### Proposed commands
+### CPU commands
+
+The [M0 implementation](docs/decisions/003-cpu-reference.md) runs the typed turnover plan in `include/engine/cpu.hpp`. Its defaults match section 2. The CPU command emits an ordered JSON array. It defaults to `--fixture trades-small --backend cpu --limit 10`. For `join-skew`, choose `uniform` (default), `concentrated`, or `single-key`. Omit `--shuffle-seed` for ordered probes. An explicit unsigned 64-bit seed, including zero, shuffles probes only.
+
+Install the [test dependencies](README.md#run-the-cpu-reference) first. Use the `cpu-sanitize` preset in place of `cpu` for AddressSanitizer and UndefinedBehaviorSanitizer.
 
 ```bash
-# CPU reference and tests
 cmake --preset cpu
 cmake --build --preset cpu
 ctest --preset cpu --output-on-failure
 
-# Run the remaining commands on a Modal Linux worker with an NVIDIA GPU
+./build/cpu/query --fixture trades-small --backend cpu
+./build/cpu/query --fixture join-skew --distribution single-key --shuffle-seed 42 --limit 1024
+```
+
+### Proposed GPU commands
+
+```bash
+# Run on a Modal Linux worker with an NVIDIA GPU
 cmake --preset cuda-release
 cmake --build --preset cuda-release
 ctest --preset cuda-release --output-on-failure
@@ -566,7 +576,7 @@ Work in order until the conventional and persistent executors can run the same q
 
 ### First five pull requests
 
-- [ ] **Build and oracle.** Add CPU-only presets, the exact fixture, a nested-loop CPU join, deterministic input generation and a DuckDB check.
+- [x] **Build and oracle.** Add CPU-only presets, the exact fixture, a nested-loop CPU join, deterministic input generation and a DuckDB check.
 - [ ] **GPU foundation.** Add RAII device allocations, a stream and event owner, error propagation, host/device round-trip tests and a repeatable timer.
 - [ ] **First custom kernels.** Implement selection, hierarchical scan and scatter. Prove stable output on tails and compare with CUB.
 - [ ] **First complete query.** Build sorted label runs, probe, produce offsets, materialize pairs in debug mode and aggregate. Verify the reference and generated cases.

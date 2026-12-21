@@ -2,7 +2,27 @@
 
 WarpDB is a planned columnar query engine for studying how GPUs handle uneven join workloads. It will run the same physical plan three ways, using direct CUDA launches, CUDA Graph replay, and a persistent kernel whose thread blocks claim work as they finish.
 
-**Status** · Design only. The [engineering specification](SPEC.md) is the source of truth. There is no build or benchmark result yet.
+**Status** · The [M0 CPU reference](SPEC.md#cpu-commands) is working. GPU execution and benchmarks are still ahead. [SPEC.md](SPEC.md) is the source of truth.
+
+## Run the CPU reference
+
+Use CMake 3.25+, Make, a C++23 compiler with 128-bit integer support (Clang or GCC), and Python 3.11+ for the DuckDB tests. No CUDA toolkit is needed.
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-test.txt
+cmake --preset cpu
+cmake --build --preset cpu --parallel
+ctest --preset cpu
+./build/cpu/query --fixture trades-small
+```
+
+The [reference query](queries/turnover.sql) returns two portfolios. The repeated label counts twice for portfolio 7.
+
+| Portfolio | Turnover | Matches |
+| ---: | ---: | ---: |
+| 7 | 940 | 4 |
+| 9 | 540 | 2 |
 
 ## The first experiment
 
@@ -18,9 +38,15 @@ The benchmark joins trades to portfolio labels and sums turnover by portfolio. E
 
 All three inputs must return the same portfolio totals. The first comparison assigns workers either a fixed number of trades or a fixed number of matching pairs. The second lets persistent workers claim batches of pairs as they finish. This separates the benefit of splitting the work from the cost of scheduling it.
 
+Run a single input on the CPU to check its answer. Omit the seed to keep trades in symbol order.
+
+```sh
+./build/cpu/query --fixture join-skew --distribution concentrated --shuffle-seed 42
+```
+
 ## Roadmap
 
-| Release | Planned work |
+| Release | Scope |
 | --- | --- |
 | R0 | Build the CPU reference and check answers independently with DuckDB. |
 | R1 | Run the complete query with conventional CUDA kernels on one GPU. |
@@ -28,7 +54,7 @@ All three inputs must return the same portfolio totals. The first comparison ass
 | R3 | Add SQL binding, query plans with cost estimates, and processing for inputs larger than GPU memory. |
 | R4 | Distribute queries across GPUs and hosts, then test recovery from worker failure. |
 
-The target is C++23 on the host and CUDA C++20 on the device. CPU tests will run locally. GPU testing, profiling, and benchmarking will run on [Modal](docs/decisions/002-modal-gpu-testing.md).
+The target is C++23 on the host and CUDA C++20 on the device. CPU tests run locally. GPU testing, profiling, and benchmarking will run on [Modal](docs/decisions/002-modal-gpu-testing.md).
 
 ## Project documents
 
