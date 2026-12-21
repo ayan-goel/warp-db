@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 528" role="img">
+<title>Median query time in milliseconds by engine</title>
+<rect width="1040" height="528" fill="#f7f9fc" rx="14"/>
+<g font-family="Helvetica,Arial,sans-serif" fill="#162d41">
+<text x="28" y="41" font-size="25" text-anchor="start" fill="#162d41" font-weight="700">Median query time</text>
+<text x="1010" y="40" font-size="16" text-anchor="end" fill="#162d41" font-weight="500">Milliseconds   /   Lower is faster</text>
+<text x="28" y="70" font-size="16" text-anchor="start" fill="#162d41" font-weight="400">Host columns to host results    ·    30 rounds    ·    One T4    ·    Four CPU cores</text>
+<text x="230" y="110" font-size="18" text-anchor="start" fill="#08695f" font-weight="700">WarpDB</text>
+<text x="496" y="110" font-size="18" text-anchor="start" fill="#755021" font-weight="700">DuckDB</text>
+<text x="762" y="110" font-size="18" text-anchor="start" fill="#4758aa" font-weight="700">cuDF</text>
+<text x="28" y="110" font-size="16" text-anchor="start" fill="#162d41" font-weight="600">Workload</text>
+<path d="M28 122h984" stroke="#dbe3ed"/>
+<text x="28" y="151" font-size="16" text-anchor="start" fill="#162d41" font-weight="400">Trade tape</text>
+<rect x="230" y="139" width="25.05" height="13" rx="3" fill="#08695f"/>
+<text x="466" y="151" font-size="17" text-anchor="end" fill="#162d41" font-weight="700">7.443</text>
+<rect x="496" y="139" width="80.77" height="13" rx="3" fill="#755021"/>
+<text x="732" y="151" font-size="17" text-anchor="end" fill="#162d41" font-weight="400">23.995</text>
+<rect x="762" y="139" width="156.00" height="13" rx="3" fill="#4758aa"/>
+<text x="998" y="151" font-size="17" text-anchor="end" fill="#162d41" font-weight="400">46.343</text>
+<path d="M28 171h984" stroke="#dbe3ed"/>
+<text x="28" y="200" font-size="16" text-anchor="start" fill="#162d41" font-weight="400">Selective tape</text>
+<rect x="230" y="188" width="26.84" height="13" rx="3" fill="#08695f"/>
+<text x="466" y="200" font-size="17" text-anchor="end" fill="#162d41" font-weight="700">7.211</text>
+<rect x="496" y="188" width="48.91" height="13" rx="3" fill="#755021"/>
+<text x="732" y="200" font-size="17" text-anchor="end" fill="#162d41" font-weight="400">13.138</text>
+<rect x="762" y="188" width="156.00" height="13" rx="3" fill="#4758aa"/>
+<text x="998" y="200" font-size="17" text-anchor="end" fill="#162d41" font-weight="400">41.903</text>
+<path d="M28 220h984" stroke="#dbe3ed"/>
+<text x="28" y="249" font-size="16" text-anchor="start" fill="#162d41" font-weight="400">Hot tape</text>
+<rect x="230" y="237" width="15.09" height="13" rx="3" fill="#08695f"/>
+<text x="466" y="249" font-size="17" text-anchor="end" fill="#162d41" font-weight="700">9.136</text>
+<rect x="496" y="237" width="23.38" height="13" rx="3" fill="#755021"/>
+<text x="732" y="249" font-size="17" text-anchor="end" fill="#162d41" font-weight="400">14.154</text>
+<rect x="762" y="237" width="156.00" height="13" rx="3" fill="#4758aa"/>
+<text x="998" y="249" font-size="17" text-anchor="end" fill="#162d41" font-weight="400">94.431</text>
+<path d="M28 269h984" stroke="#dbe3ed"/>
+<text x="28" y="298" font-size="16" text-anchor="start" fill="#162d41" font-weight="400">Q6-derived · 1×</text>
+<rect x="230" y="286" width="45.95" height="13" rx="3" fill="#08695f"/>
+<text x="466" y="298" font-size="17" text-anchor="end" fill="#162d41" font-weight="400">4.420</text>
+<rect x="496" y="286" width="32.31" height="13" rx="3" fill="#755021"/>
+<text x="732" y="298" font-size="17" text-anchor="end" fill="#162d41" font-weight="700">3.109</text>
+<rect x="762" y="286" width="156.00" height="13" rx="3" fill="#4758aa"/>
+<text x="998" y="298" font-size="17" text-anchor="end" fill="#162d41" font-weight="400">15.007</text>
+<path d="M28 318h984" stroke="#dbe3ed"/>
+<text x="28" y="347" font-size="16" text-anchor="start" fill="#162d41" font-weight="400">Q6-derived · 4×</text>
+<rect x="230" y="335" width="60.83" height="13" rx="3" fill="#08695f"/>
+<text x="466" y="347" font-size="17" text-anchor="end" fill="#162d41" font-weight="400">15.426</text>
+<rect x="496" y="335" width="25.48" height="13" rx="3" fill="#755021"/>
+<text x="732" y="347" font-size="17" text-anchor="end" fill="#162d41" font-weight="700">6.461</text>
+<rect x="762" y="335" width="156.00" height="13" rx="3" fill="#4758aa"/>
+<text x="998" y="347" font-size="17" text-anchor="end" fill="#162d41" font-weight="400">39.563</text>
+<path d="M28 367h984" stroke="#dbe3ed"/>
+<text x="28" y="396" font-size="16" text-anchor="start" fill="#162d41" font-weight="400">Q3-derived · 1×</text>
+<rect x="230" y="384" width="26.00" height="13" rx="3" fill="#08695f"/>
+<text x="466" y="396" font-size="17" text-anchor="end" fill="#162d41" font-weight="700">5.777</text>
+<rect x="496" y="384" width="47.91" height="13" rx="3" fill="#755021"/>
+<text x="732" y="396" font-size="17" text-anchor="end" fill="#162d41" font-weight="400">10.647</text>
+<rect x="762" y="384" width="156.00" height="13" rx="3" fill="#4758aa"/>
+<text x="998" y="396" font-size="17" text-anchor="end" fill="#162d41" font-weight="400">34.664</text>
+<path d="M28 416h984" stroke="#dbe3ed"/>
+<text x="28" y="445" font-size="16" text-anchor="start" fill="#162d41" font-weight="400">Q3-derived · 4×</text>
+<rect x="230" y="433" width="36.87" height="13" rx="3" fill="#08695f"/>
+<text x="466" y="445" font-size="17" text-anchor="end" fill="#162d41" font-weight="400">20.965</text>
+<rect x="496" y="433" width="36.39" height="13" rx="3" fill="#755021"/>
+<text x="732" y="445" font-size="17" text-anchor="end" fill="#162d41" font-weight="700">20.691</text>
+<rect x="762" y="433" width="156.00" height="13" rx="3" fill="#4758aa"/>
+<text x="998" y="445" font-size="17" text-anchor="end" fill="#162d41" font-weight="400">88.709</text>
+<text x="28" y="485" font-size="15" text-anchor="start" fill="#162d41" font-weight="400">Bars share a scale within each row. Bold numbers mark the lowest median.</text>
+<text x="28" y="508" font-size="15" text-anchor="start" fill="#162d41" font-weight="400">Trade rows show each engine’s faster tested plan. The two order workloads use custom integer queries.</text>
+</g></svg>

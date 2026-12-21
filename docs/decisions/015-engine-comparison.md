@@ -26,6 +26,10 @@ Start from host memory with inputs registered, use matched integer expressions, 
 
 For scaling, use one or two persistent worker processes on a pair of T4s. Partition trades across host workers and replicate labels before measuring. Return all groups over process pipes to the same host merge and global limit for each configuration. Time dispatch, query, partial movement and merge together. Keep total trades fixed for strong scaling and per-rank trades fixed for weak scaling.
 
+Record the visible PCI bus IDs and attempt `nvidia-smi topo -m`. If the worker hides the physical fabric, preserve the failed probe in the manifest. Host process pipes define the transport here. Inferring a particular GPU interconnect from bus IDs would overstate the evidence.
+
+Use a [CPU replay](../../bench/engines/verify.py) to regenerate the exact benchmark columns, validate the complete timing matrix and independently recheck both query formulations against the published answers.
+
 ## Tradeoffs
 
 The comparisons measure different engine APIs with real transfer and dispatch costs. They do not isolate GPU hardware capability. Typed plans exploit validated domains and functional dependencies. The synthetic distributions do not predict performance on an arbitrary dataset. The scaling run excludes host shard preparation and does not exercise an inter-host network.

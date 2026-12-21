@@ -25,6 +25,16 @@ def run(*cmd, capture=False):
     return result.stdout if capture else ""
 
 
+def topology():
+    # Device passthrough can hide PCIe switch topology. Preserve the probe
+    # failure and bus IDs without assuming a link type or disabling the run.
+    result = subprocess.run(["nvidia-smi", "topo", "-m"], text=True,
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    if result.returncode:
+        return f"unavailable (exit {result.returncode})\n{result.stdout}"
+    return result.stdout
+
+
 def build(*targets):
     start = time.monotonic()
     run("cmake", "--preset", "cuda-release", f"-DPython3_EXECUTABLE={sys.executable}")
@@ -32,9 +42,9 @@ def build(*targets):
     run("cmake", "--build", "--preset", "cuda-release", "--parallel", "4", *args)
     return {
         "build_seconds": time.monotonic() - start, "image": CUDA_IMAGE,
-        "gpu": run("nvidia-smi", "--query-gpu=name,uuid,driver_version,memory.total,memory.free,"
+        "gpu": run("nvidia-smi", "--query-gpu=name,uuid,pci.bus_id,driver_version,memory.total,memory.free,"
                    "clocks.sm,power.limit", "--format=csv", capture=True),
-        "topology": run("nvidia-smi", "topo", "-m", capture=True),
+        "topology": topology(),
         "cuda": run("nvcc", "--version", capture=True),
         "compiler": run("c++", "--version", capture=True).splitlines()[0],
         "flags": (bin_dir / "CMakeFiles/warpdb_gpu.dir/flags.make").read_text(),

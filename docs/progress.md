@@ -1,6 +1,14 @@
 # WarpDB progress
 
-**Current stage** · The three-engine and two-device experiments are ready for Modal.
+**Current stage** · E2 and seven engine comparisons measured. Retrying the two-device scaling run.
+
+## 2026-12-20 · Measured scheduler controls and equivalent queries
+
+The [E2 job](https://modal.com/apps/ayan-goel/main/ap-1TT1jONhPJc3EO7laEGGDK) passed 24 tests and 16 bounded Compute Sanitizer runs. The [six comparisons](../reports/e2/README.md) include 9,810 stage samples and 1,302 full-query records. None of 14 persistent comparisons cleared both routing thresholds.
+
+The [engine job](https://modal.com/apps/ayan-goel/main/ap-u99lG23kIcSpYdOtWioN44) completed all [40 configurations](../reports/engines/README.md). A fresh local single-threaded DuckDB replay reproduced all seven input hashes and exact outputs. Early aggregation reduced the default trade median from 16.204 ms to 7.443 ms. DuckDB led both filter and reduction cases. WarpDB's trade p95 exceeded DuckDB's on every tape.
+
+The [first scaling job](https://modal.com/apps/ayan-goel/main/ap-o2OMRrqh7MhrewOPVZ8gqd) stopped before measurements when `nvidia-smi topo -m` exited 255. Preserve the diagnostic and bus IDs per [decision 015](decisions/015-engine-comparison.md), then retry on two T4s.
 
 ## 2026-12-20 · Competitive benchmark protocol
 

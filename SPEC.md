@@ -2,7 +2,7 @@
 
 **Engineering specification · v0.1 · 20 December 2026**
 
-**Status** M0–M5 correctness checks passed on a Modal T4. M6 has [expansion results](reports/e1/e1.md), [full-query measurements](reports/comparison/README.md) and [phase and CUPTI traces](reports/instrumented/README.md). M7–M9 passed their exit tests for [streaming SQL](reports/streaming.json), [two GPUs](reports/dual/README.md) and [two-host recovery](reports/recovery/README.md). [Nsight](docs/decisions/009-profiling.md) is deferred until before final release. Automatic routing remains disabled pending held-out validation. This file is the source of truth for WarpDB. See the [progress log](docs/progress.md) for completed work and [design decisions](docs/decisions/) for the rationale behind changes.
+**Status** M0–M5 correctness checks passed on a Modal T4. M6 has [expansion results](reports/e1/e1.md), [full-query measurements](reports/comparison/README.md) and [phase and CUPTI traces](reports/instrumented/README.md). M7–M9 passed their exit tests for [streaming SQL](reports/streaming.json), [two GPUs](reports/dual/README.md) and [two-host recovery](reports/recovery/README.md). [Nsight](docs/decisions/009-profiling.md) is deferred until before final release. The [E2 holdout](reports/e2/README.md) qualified neither persistent mode. Automatic routing stays disabled. [Three-engine results](reports/engines/README.md) cover seven inputs. This file is the source of truth for WarpDB. See the [progress log](docs/progress.md) for completed work and [design decisions](docs/decisions/) for the rationale behind changes.
 
 **Target** C++23 on the host and CUDA C++20 on the device, targeting Linux with one NVIDIA GPU for R1. Use [Modal](https://modal.com/) for GPU testing.
 
@@ -440,7 +440,7 @@ Force labels as the build side and disable preaggregation in this controlled exp
 
 ### E2 · Separate partitioning from runtime effects
 
-[Decision 013](docs/decisions/013-runtime-comparisons.md) defines the controlled scheduler and pipeline matrices. Use a fixed 128-thread, 4,096-match configuration across held-out probe orders and powers of two. Measure task setup separately from device execution. Run `.venv/bin/modal run -m tools.modal_perf --suite e2 --output reports/e2` from a clean commit with a fresh output directory.
+[Decision 013](docs/decisions/013-runtime-comparisons.md) defines the controlled scheduler and pipeline matrices. The [six comparisons](reports/e2/README.md) include a [full query holdout](reports/e2/holdout.md) and [stage statistics](reports/e2/ablations.csv). Use a fixed 128-thread, 4,096-match configuration across held-out probe orders and powers of two. Measure task setup separately from device execution. Run `.venv/bin/modal run -m tools.modal_perf --suite e2 --output reports/e2` from a clean commit with a fresh output directory.
 
 | Comparison | Question |
 |---|---|
@@ -457,10 +457,10 @@ Sweep 128 and 256 threads per block and 256, 1,024, 4,096 and 16,384 matches per
 
 [Decision 014](docs/decisions/014-analytics.md) defines dense symbol preaggregation and compiled integer Q6 and Q3 derivatives. Prices use cents with whole discount points and a checked 64-bit sum. Execution starts from borrowed or registered host columns and returns scalar or ordered host rows. CPU-only builds do not require the shared CUDA library. The comparison image uses Python 3.12, NumPy 2.2.6, DuckDB 2.0.1, pandas 2.3.3 and cuDF 25.10.0 for CUDA 12.
 
-- Add a trade tape with configurable timestamp selectivity, symbol skew, group cardinality and build-side duplication. Generate and publish inputs without requiring proprietary market data.
-- Add a TPC-H Q6-derived integer filter and reduction first, then a Q3-derived join pipeline as the SQL surface expands. Document every schema, arithmetic and query change. Label these as derived workloads. Reserve official query names for unchanged semantics and make no audited TPC-H claims.
-- Compare with DuckDB using a disclosed CPU thread count and with cuDF using equivalent operations. Compare each engine's full elapsed time and separately disclose any preloaded or GPU-resident runs.
-- Measure strong scaling at fixed total rows and weak scaling at fixed rows per GPU. Report `speedup(p) = T1 / Tp` and `efficiency(p) = speedup(p) / p` for strong scaling only when the same workload fits on one GPU. Include network topology, skew and the slowest worker.
+- Generate a trade tape with configurable timestamp selectivity, symbol skew, group cardinality and build-side duplication. Generate and publish inputs without requiring proprietary market data.
+- Use typed plans for a TPC-H Q6-derived integer filter and reduction and a Q3-derived join pipeline. Document every schema, arithmetic and query change. Label these as derived workloads. Reserve official query names for unchanged semantics and make no audited TPC-H claims.
+- [Compare with DuckDB](reports/engines/README.md) using four CPU threads and with cuDF using equivalent operations. Compare each engine's full elapsed time and separately disclose any preloaded or GPU-resident runs.
+- Measure strong scaling at fixed total rows and weak scaling at fixed rows per GPU. Report `speedup(p) = T1 / Tp` and `efficiency(p) = speedup(p) / p` for strong scaling only when the same workload fits on one GPU. Include network topology, skew and the slowest worker. Preserve failed topology probes in the manifest when physical links are hidden.
 
 ### Engine comparisons
 
@@ -470,6 +470,7 @@ Use Python 3.12 with NumPy 2.2.6 and DuckDB 2.0.1 for local input reproduction. 
 
 ```sh
 .venv/bin/python -m unittest discover -s tests -p engines_test.py
+.venv/bin/python -m bench.engines.verify reports/engines
 .venv/bin/python -m bench.engines.datasets tape /tmp/tape.npz --rows 1048576 --skew 0.8
 .venv/bin/python -m bench.engines.datasets commerce /tmp/orders.npz --rows 4194304
 .venv/bin/modal run -m tools.modal_perf --suite engines --output reports/engines

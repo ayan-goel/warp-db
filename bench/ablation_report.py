@@ -190,7 +190,7 @@ def main():
     try:
         groups = load(directory)
         with (directory / "ablations.csv").open("w", newline="", encoding="utf-8") as out:
-            writer = csv.DictWriter(out, fieldnames=next(iter(groups.values())).keys())
+            writer = csv.DictWriter(out, lineterminator="\n", fieldnames=next(iter(groups.values())).keys())
             writer.writeheader()
             writer.writerows(groups.values())
         (directory / "ablations.md").write_text(report(groups), encoding="utf-8")
