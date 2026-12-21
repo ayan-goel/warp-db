@@ -2,7 +2,7 @@
 
 **Engineering specification · v0.1 · 20 December 2026**
 
-**Status** M0 complete. The CPU reference passes its exit tests. M1 has a CUDA round-trip test awaiting its first Modal run. This file is the source of truth for WarpDB. See the [progress log](docs/progress.md) for completed work and [design decisions](docs/decisions/) for the rationale behind changes.
+**Status** M0 and M1 passed. CUDA selection, projection and scan are verified on a Modal T4. This file is the source of truth for WarpDB. See the [progress log](docs/progress.md) for completed work and [design decisions](docs/decisions/) for the rationale behind changes.
 
 **Target** C++23 on the host and CUDA C++20 on the device, targeting Linux with one NVIDIA GPU for R1. Use [Modal](https://modal.com/) for GPU testing.
 
@@ -509,9 +509,9 @@ ctest --preset cpu --output-on-failure
 ./build/cpu/query --fixture join-skew --distribution single-key --shuffle-seed 42 --limit 1024
 ```
 
-### First GPU validation
+### GPU validation
 
-The [Modal launcher](tools/modal_smoke.py) requests one T4. Run it with `.venv/bin/modal run tools/modal_smoke.py` after [environment setup](README.md#first-gpu-check). The [smoke test](docs/decisions/004-cuda-smoke.md) checks zero-length handling, transfers, kernel execution, and event reuse across warp and block boundaries. It runs alongside the CPU suites. A successful run also requires Compute Sanitizer memcheck to pass. This covers the first GPU foundation check only.
+The [Modal launcher](tools/modal_smoke.py) requests one T4. Run it with `.venv/bin/modal run tools/modal_smoke.py` after [environment setup](README.md#first-gpu-check). The [smoke test](docs/decisions/004-cuda-smoke.md) checks zero-length handling, transfers, kernel execution, and event reuse across warp and block boundaries. It runs alongside the CPU suites. A successful run also requires Compute Sanitizer memcheck to pass. The [M1 suite](docs/decisions/005-selection.md) also checks arena capacity, stable selection, signed projection and a hierarchical scan against CUB. It runs the four section 9 sanitizer tools on short scan and selection cases.
 
 ```bash
 # Build and test inside the Modal worker
@@ -585,8 +585,8 @@ Work in order until the conventional and persistent executors can run the same q
 ### First five pull requests
 
 - [x] **Build and oracle.** Add CPU-only presets, the exact fixture, a nested-loop CPU join, deterministic input generation and a DuckDB check.
-- [ ] **GPU foundation.** Add RAII device allocations, a stream and event owner, error propagation, host/device round-trip tests and a repeatable timer.
-- [ ] **First custom kernels.** Implement selection, hierarchical scan and scatter. Prove stable output on tails and compare with CUB.
+- [x] **GPU foundation.** Add RAII device allocations, a stream and event owner, error propagation, host/device round-trip tests and a repeatable timer.
+- [x] **First custom kernels.** Implement selection, hierarchical scan and scatter. Prove stable output on tails and compare with CUB.
 - [ ] **First complete query.** Build sorted label runs, probe, produce offsets, materialize pairs in debug mode and aggregate. Verify the reference and generated cases.
 - [ ] **First scheduler experiment.** Run the same expansion routine with conventional output tiles, graph replay and a persistent counter. Plot all three before adding a queue.
 

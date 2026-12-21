@@ -1,4 +1,4 @@
-"""Build and check the first CUDA transfer on a single ephemeral Modal GPU."""
+"""Validate the CPU and CUDA suites on a single ephemeral Modal GPU."""
 
 from pathlib import Path
 import subprocess
@@ -30,7 +30,7 @@ if modal.is_local():
         )
 
 
-@app.function(image=image, gpu="T4", timeout=600, retries=0)
+@app.function(image=image, gpu="T4", cpu=(2, 4), memory=(4096, 12288), timeout=600, retries=0, max_containers=1)
 def smoke():
     print(f"Image: {CUDA_IMAGE}", flush=True)
     # Stop on the first failing command so missing hardware or tooling cannot
@@ -40,9 +40,19 @@ def smoke():
         ["nvcc", "--version"],
         ["cmake", "--preset", "cuda-release", f"-DPython3_EXECUTABLE={sys.executable}"],
         ["cmake", "--build", "--preset", "cuda-release", "--parallel", "2"],
-        ["ctest", "--preset", "cuda-release", "--no-tests=error", "--verbose"],
-        ["compute-sanitizer", "--tool", "memcheck", "--error-exitcode", "1",
-         "--leak-check", "full", "./build/cuda-release/gpu_tests"],
+        ["ctest", "--preset", "cuda-release", "--no-tests=error", "--output-on-failure"],
     ):
         print(" ".join(command), flush=True)
         subprocess.run(command, check=True, cwd=WORKDIR)
+
+    # Keep instrumentation separate from randomized sweeps. The short cases
+    # still exercise warp tails, multilevel scans, and repeated reuse.
+    for suite in ("tests", "arena", "scan", "selection"):
+        tools = ("memcheck", "initcheck", "racecheck", "synccheck")
+        for tool in tools if suite in ("scan", "selection") else ("memcheck",):
+            command = ["compute-sanitizer", "--tool", tool, "--error-exitcode", "1"]
+            if tool == "memcheck":
+                command.extend(["--leak-check", "full"])
+            command.extend([f"./build/cuda-release/gpu_{suite}", "--quick"])
+            print(" ".join(command), flush=True)
+            subprocess.run(command, check=True, cwd=WORKDIR)

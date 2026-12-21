@@ -1,6 +1,12 @@
 # WarpDB progress
 
-**Current stage** · M0 complete. M1 started and awaiting [the first GPU check](../README.md#first-gpu-check).
+**Current stage** · M1 complete. Next is the full GPU query.
+
+## 2026-12-20 · M1 selection and scan verified
+
+[Transfer validation](https://modal.com/apps/ayan-goel/main/ap-e0VomtcR1TKXC0m39BzyAT) passed all six tests and leak checking. The [M1 run](https://modal.com/apps/ayan-goel/main/ap-tgwMzhRBa7NMWW1TPO9pEb) passed all ten CTest suites on a Tesla T4 with 40 SMs, driver 620.70.10 and the CUDA 12.8.1 development image. All six local CPU suites passed.
+
+Verified the [arena and stable selection design](decisions/005-selection.md) with tail, capacity, overflow, 64-bit prefix, and multilevel cases. Scan and selection each included 1,000 deterministic randomized inputs. Short scan and selection cases passed memcheck, initcheck, racecheck and synccheck. The transfer and arena passed memcheck. No speed comparison was made.
 
 ## 2026-12-20 · M1 transfer test prepared
 

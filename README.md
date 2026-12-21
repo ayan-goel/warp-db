@@ -2,7 +2,7 @@
 
 WarpDB is a planned columnar query engine for studying how GPUs handle uneven join workloads. It will run the same physical plan three ways, using direct CUDA launches, CUDA Graph replay, and a persistent kernel whose thread blocks claim work as they finish.
 
-**Status** · The [M0 CPU reference](SPEC.md#cpu-commands) is working. GPU execution and benchmarks are still ahead. [SPEC.md](SPEC.md) is the source of truth.
+**Status** · The [CPU reference](SPEC.md#cpu-commands) and the first CUDA operators pass their tests. [SPEC.md](SPEC.md) is the source of truth.
 
 ## Run the CPU reference
 
@@ -46,14 +46,14 @@ Run a single input on the CPU to check its answer. Omit the seed to keep trades 
 
 ## First GPU check
 
-The first CUDA round-trip test is ready for validation on Modal. It has not run on hardware yet. With the virtual environment above and an authenticated Modal account, the following command sequence requests one T4 and can incur charges.
+The transfer, arena, scan, and selection tests passed on a Modal T4. With the virtual environment above and an authenticated Modal account, the following command sequence requests one T4 and can incur charges.
 
 ```sh
 .venv/bin/python -m pip install -r requirements-modal.txt
 .venv/bin/modal run tools/modal_smoke.py
 ```
 
-The [launcher](tools/modal_smoke.py) builds the CPU and CUDA targets, runs CTest, then checks the transfer test with Compute Sanitizer. GPU query operators are still pending.
+The [launcher](tools/modal_smoke.py) builds the CPU and CUDA targets, runs CTest, then checks bounded cases with Compute Sanitizer.
 
 ## Roadmap
 
