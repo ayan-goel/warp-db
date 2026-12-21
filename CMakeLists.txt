@@ -20,9 +20,20 @@ add_executable(query apps/query.cpp)
 target_link_libraries(query PRIVATE warpdb_cpu)
 
 if(WARPDB_CUDA)
-    add_library(warpdb_gpu src/cuda/primitives/scan.cu src/cuda/operators/selection.cu)
+    find_package(CUDAToolkit REQUIRED)
+    add_library(warpdb_gpu
+        src/cuda/execute.cpp
+        src/cuda/runtime/schedule.cu
+        src/cuda/primitives/scan.cu
+        src/cuda/operators/selection.cu
+        src/cuda/operators/join.cu
+        src/cuda/operators/groups.cu
+        src/cuda/operators/expand.cu
+    )
     target_include_directories(warpdb_gpu PUBLIC src/cuda/runtime src/cuda/primitives src/cuda/operators)
-    target_link_libraries(warpdb_gpu PUBLIC warpdb_cpu)
+    target_link_libraries(warpdb_gpu PUBLIC warpdb_cpu CUDA::cudart)
+    target_link_libraries(query PRIVATE warpdb_gpu)
+    target_compile_definitions(query PRIVATE WARPDB_CUDA)
 endif()
 
 include(CTest)
@@ -32,7 +43,11 @@ if(BUILD_TESTING)
         target_link_libraries(gpu_tests PRIVATE warpdb_gpu)
         add_test(NAME cuda_round_trip COMMAND gpu_tests)
         set_tests_properties(cuda_round_trip PROPERTIES TIMEOUT 60)
-        foreach(suite IN ITEMS arena scan selection)
+        add_executable(gpu_query tests/cuda/query.cpp)
+        target_link_libraries(gpu_query PRIVATE warpdb_gpu)
+        add_test(NAME cuda_query COMMAND gpu_query)
+        set_tests_properties(cuda_query PROPERTIES TIMEOUT 150)
+        foreach(suite IN ITEMS arena scan selection replay)
             add_executable(gpu_${suite} tests/cuda/${suite}.cu)
             target_link_libraries(gpu_${suite} PRIVATE warpdb_gpu)
             add_test(NAME cuda_${suite} COMMAND gpu_${suite})
@@ -52,6 +67,9 @@ if(BUILD_TESTING)
         set(Python3_EXECUTABLE "${PROJECT_SOURCE_DIR}/.venv/bin/python")
     endif()
     find_package(Python3 3.11 REQUIRED COMPONENTS Interpreter)
+    if(WARPDB_CUDA)
+        set(oracle_args --gpu)
+    endif()
     add_test(NAME duckdb_oracle COMMAND "${Python3_EXECUTABLE}"
-             "${PROJECT_SOURCE_DIR}/tests/oracle.py" $<TARGET_FILE:query>)
+             "${PROJECT_SOURCE_DIR}/tests/oracle.py" $<TARGET_FILE:query> ${oracle_args})
 endif()

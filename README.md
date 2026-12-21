@@ -1,8 +1,8 @@
 # WarpDB
 
-WarpDB is a planned columnar query engine for studying how GPUs handle uneven join workloads. It will run the same physical plan three ways, using direct CUDA launches, CUDA Graph replay, and a persistent kernel whose thread blocks claim work as they finish.
+WarpDB is a columnar query engine for studying how GPUs handle uneven join workloads. It runs the reference join expansion three ways, using direct CUDA launches, CUDA Graph replay, and a persistent kernel whose thread blocks claim work as they finish.
 
-**Status** · The [CPU reference](SPEC.md#cpu-commands) and the first CUDA operators pass their tests. [SPEC.md](SPEC.md) is the source of truth.
+**Status** · The [CPU reference](SPEC.md#cpu-commands) and [five CUDA expansion configurations](SPEC.md#gpu-query-commands) agree on the reference and skew workloads. [SPEC.md](SPEC.md) is the source of truth.
 
 ## Run the CPU reference
 
@@ -46,7 +46,7 @@ Run a single input on the CPU to check its answer. Omit the seed to keep trades 
 
 ## First GPU check
 
-The transfer, arena, scan, and selection tests passed on a Modal T4. With the virtual environment above and an authenticated Modal account, the following command sequence requests one T4 and can incur charges.
+The full query and replay tests passed on a Modal T4. With the virtual environment above and an authenticated Modal account, the following command sequence requests one T4 and can incur charges.
 
 ```sh
 .venv/bin/python -m pip install -r requirements-modal.txt

@@ -27,7 +27,7 @@ std::vector<Word> cub_offsets(const std::vector<Word>& input, const Stream& stre
     std::size_t bytes = 0;
     check(cub::DeviceScan::ExclusiveSum(nullptr, bytes, values.data(), reference.data(),
                                         length, stream.get()), "size CUB scan");
-    DeviceBuffer<std::byte> scratch(bytes);
+    DeviceBuffer<std::byte> scratch(bytes ? bytes : 1);
     check(cudaMemcpyAsync(values.data(), padded.data(), values.bytes(), cudaMemcpyHostToDevice,
                           stream.get()), "upload CUB values");
     check(cub::DeviceScan::ExclusiveSum(scratch.data(), bytes, values.data(), reference.data(),

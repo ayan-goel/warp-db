@@ -2,7 +2,7 @@
 
 **Engineering specification · v0.1 · 20 December 2026**
 
-**Status** M0 and M1 passed. CUDA selection, projection and scan are verified on a Modal T4. This file is the source of truth for WarpDB. See the [progress log](docs/progress.md) for completed work and [design decisions](docs/decisions/) for the rationale behind changes.
+**Status** M0–M4 correctness checks passed on a Modal T4. The first performance comparison is pending. This file is the source of truth for WarpDB. See the [progress log](docs/progress.md) for completed work and [design decisions](docs/decisions/) for the rationale behind changes.
 
 **Target** C++23 on the host and CUDA C++20 on the device, targeting Linux with one NVIDIA GPU for R1. Use [Modal](https://modal.com/) for GPU testing.
 
@@ -12,7 +12,7 @@ Build a columnar query engine with three ways to run the same physical plan. Use
 
 **First demo** Run the same join over two datasets with the same row counts and total matches. Distribute matches evenly in one dataset and concentrate them on a few probe rows in the other. Show how long the slowest workers stay busy, then change the work assignment without changing the answer.
 
-The [CPU commands](#cpu-commands) are implemented. GPU query execution and distributed interfaces remain proposed. No GPU performance numbers are assumed.
+The [CPU commands](#cpu-commands) are implemented. GPU execution supports the reference plan. The distributed interfaces remain proposed. No GPU performance numbers are assumed.
 
 ## Contents
 
@@ -522,12 +522,18 @@ ctest --preset cuda-release --output-on-failure
 compute-sanitizer --tool memcheck --error-exitcode 1 --leak-check full ./build/cuda-release/gpu_tests
 ```
 
-### Proposed GPU query commands
+### GPU query commands
+
+The [five expansion configurations](docs/decisions/006-expansion.md) share direct selection, sorted-run probe, and finalization. Use `--backend direct` with `--policy rows|tiles|grid-stride`, or `--backend graph|persistent`. The default tile size is 4,096. Set `--workers` for grid-stride or persistent execution. The default derives from occupancy. Add `--verify` for a CPU comparison. Use `--device-budget-bytes` to override the default arena reservation. The default reserves up to 8 MiB plus 256 bytes per input row under the 70% ceiling. Unsupported sizes and unprovable sums fail explicitly.
 
 ```bash
-# Validate the built-in fixture against all implemented modes
 ./build/cuda-release/query --fixture trades-small --backend all --verify
+./build/cuda-release/query --fixture join-skew --distribution concentrated --backend persistent --workers 1 --verify
+```
 
+### Proposed benchmark and diagnostic commands
+
+```bash
 # Run the controlled experiment
 ./build/cuda-release/bench --workload join-skew --rows 65536 --fanout 16 \
   --distribution uniform,concentrated,single-key --seed 42 \
@@ -587,7 +593,7 @@ Work in order until the conventional and persistent executors can run the same q
 - [x] **Build and oracle.** Add CPU-only presets, the exact fixture, a nested-loop CPU join, deterministic input generation and a DuckDB check.
 - [x] **GPU foundation.** Add RAII device allocations, a stream and event owner, error propagation, host/device round-trip tests and a repeatable timer.
 - [x] **First custom kernels.** Implement selection, hierarchical scan and scatter. Prove stable output on tails and compare with CUB.
-- [ ] **First complete query.** Build sorted label runs, probe, produce offsets, materialize pairs in debug mode and aggregate. Verify the reference and generated cases.
+- [x] **First complete query.** Build sorted label runs, probe, produce offsets, materialize pairs in debug mode and aggregate. Verify the reference and generated cases.
 - [ ] **First scheduler experiment.** Run the same expansion routine with conventional output tiles, graph replay and a persistent counter. Plot all three before adding a queue.
 
 ### What to cut if scope grows

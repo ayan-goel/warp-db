@@ -1,6 +1,12 @@
 # WarpDB progress
 
-**Current stage** · M1 complete. Next is the full GPU query.
+**Current stage** · M0–M4 correctness checks passed. Next is the first scheduling experiment.
+
+## 2026-12-20 · M2–M4 full query and replay
+
+[Modal validation](https://modal.com/apps/ayan-goel/main/ap-n94hFHIhDXehYBcrvoufRn) passed all 12 CTest suites on the T4 with CUDA 12.8.1. The [expansion stage](decisions/006-expansion.md) was tested in row, tiled, graph, grid-stride, persistent and one-block persistent configurations. Each ran 100 seeded random plans and all six ordered/shuffled E1 cases. DuckDB checked the small query and all 1,024 E1 groups against the CPU and GPU modes. Replays with changed payloads matched the CPU.
+
+Short query and replay cases passed memcheck, initcheck, racecheck and synccheck. All six local CPU suites passed in release and with ASan/UBSan. These results establish correctness on the tested cases. They do not establish a speedup.
 
 ## 2026-12-20 · M1 selection and scan verified
 

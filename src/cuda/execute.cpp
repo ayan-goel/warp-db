@@ -1,0 +1,93 @@
+#include "engine/gpu.hpp"
+#include "arena.cuh"
+#include "schedule.cuh"
+
+#include <algorithm>
+#include <limits>
+#include <string>
+
+namespace warpdb {
+namespace {
+using namespace warpdb::cuda;
+
+std::size_t reservation(const Dataset& data, std::size_t requested) {
+    std::size_t free, total;
+    check(cudaMemGetInfo(&free, &total), "read device capacity");
+    if (requested > free) throw std::length_error("requested budget exceeds free device memory");
+    if (requested) return requested;
+
+    // The budget is a ceiling. Reserve a smaller working set for tiny plans
+    // to avoid allocating most of the device on every correctness check.
+    const auto budget = default_device_budget(free);
+    constexpr std::size_t base = 8 << 20;
+    const auto rows = data.trades.size() + data.labels.size();
+    if (budget <= base || rows > (budget - base) / 256) return budget;
+    return base + 256 * rows;
+}
+
+void check_sums(const Trades& trades, const TurnoverPlan& plan, std::uint64_t total) {
+    if (!total) return;
+    // Selection already proved each product fits int64. Bounding every positive
+    // and negative partial sum protects unordered atomics even before cancellation.
+    using Limits = std::numeric_limits<std::int64_t>;
+    for (std::size_t i = 0; i < trades.size(); ++i) {
+        if (trades.ts[i] < plan.begin || trades.ts[i] >= plan.end) continue;
+        const auto product = static_cast<__int128_t>(trades.price_ticks[i]) * trades.qty[i];
+        if (product * total > Limits::max() || product * total < Limits::min()) {
+            throw std::overflow_error("cannot prove exact 64-bit group turnover");
+        }
+    }
+}
+
+template<class T>
+std::vector<T> download(const T* input, std::uint64_t count, const Stream& stream) {
+    if (!count) return {};
+    std::vector<T> values(count);
+    check(cudaMemcpyAsync(values.data(), input, count * sizeof(T), cudaMemcpyDeviceToHost,
+                          stream.get()), "read diagnostics");
+    stream.wait();
+    return values;
+}
+
+QueryResult run(const Dataset& data, const TurnoverPlan& plan, const GpuOptions& options) {
+    data.validate();
+    Stream stream;
+    Arena arena(reservation(data, options.budget_bytes));
+    const auto selection = select_trades(data.trades, plan, arena, stream);
+    const auto ranges = probe_labels(data, selection, arena, stream);
+    std::uint64_t total;
+    check(cudaMemcpyAsync(&total, ranges.offsets + selection.count, sizeof(total),
+                          cudaMemcpyDeviceToHost, stream.get()), "read total matches");
+    stream.wait();
+    check_sums(data.trades, plan, total);
+
+    // A diagnostic run reserves one fixed slot per pair only after the scan
+    // establishes the true count. Normal runs stream directly into aggregates.
+    auto* pairs = options.diagnostics ? arena.allocate<Pair>(total) : nullptr;
+    const auto groups = prepare_groups(data.labels, arena, stream);
+    const Expansion work{selection, ranges, groups, total, pairs};
+    Schedule schedule(work, options, arena, stream);
+    schedule.submit(stream);
+    QueryResult result;
+    result.rows = finish_groups(groups, plan.limit, arena, stream);
+    if (options.diagnostics) {
+        result.selected = download(selection.rows, selection.count, stream);
+        result.counts = download(ranges.counts, selection.count, stream);
+        result.offsets = download(ranges.offsets, selection.count + 1, stream);
+        result.pairs = download(pairs, total, stream);
+    }
+    return result;
+}
+} // namespace
+
+QueryResult execute_gpu(const Dataset& data, const TurnoverPlan& plan, const GpuOptions& options) {
+    try {
+        cuda::check(cudaSetDevice(0), "select device");
+        return run(data, plan, options);
+    } catch (const std::overflow_error&) {
+        throw;
+    } catch (const std::runtime_error& e) {
+        throw std::runtime_error(std::string("device=0 query=turnover stage=query: ") + e.what());
+    }
+}
+} // namespace warpdb

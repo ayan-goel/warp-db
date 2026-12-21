@@ -47,9 +47,9 @@ def smoke():
 
     # Keep instrumentation separate from randomized sweeps. The short cases
     # still exercise warp tails, multilevel scans, and repeated reuse.
-    for suite in ("tests", "arena", "scan", "selection"):
+    for suite in ("tests", "arena", "scan", "selection", "query", "replay"):
         tools = ("memcheck", "initcheck", "racecheck", "synccheck")
-        for tool in tools if suite in ("scan", "selection") else ("memcheck",):
+        for tool in tools if suite in ("scan", "selection", "query", "replay") else ("memcheck",):
             command = ["compute-sanitizer", "--tool", tool, "--error-exitcode", "1"]
             if tool == "memcheck":
                 command.extend(["--leak-check", "full"])
