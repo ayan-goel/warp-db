@@ -1,0 +1,586 @@
+# GPU-resident runtime for a distributed analytical database
+
+**Engineering specification · v0.1 · 20 December 2026**  
+**Target** C++23 host, CUDA C++20 device, Linux, one NVIDIA GPU for the first release
+
+Build a columnar query engine with three ways to run the same physical plan. Use ordinary CUDA launches, CUDA Graph replay, and a persistent CUDA kernel whose thread blocks claim work as it becomes ready. Extend the engine to partition queries across GPUs and machines once the local execution modes agree.
+
+**The central experiment** is whether the GPU can redistribute uneven join work quickly enough to offset scheduling, synchronization, and occupancy costs. The headline result should be a chart showing where each execution mode wins, along with the query results and raw timings needed to reproduce it.
+
+**First demo** Run the same join over two datasets with the same row counts and total matches. Distribute matches evenly in one dataset and concentrate them on a few probe rows in the other. Show how long the slowest workers stay busy, then change the work assignment without changing the answer.
+
+All commands, APIs, targets, and file paths below describe the proposed implementation. No performance numbers are assumed.
+
+## Contents
+
+1. [Release boundaries](#1-release-boundaries)
+2. [Reference query and exact answers](#2-reference-query-and-exact-answers)
+3. [Execution architecture](#3-execution-architecture)
+4. [Storage and memory ownership](#4-storage-and-memory-ownership)
+5. [CUDA operators](#5-cuda-operators)
+6. [Persistent execution protocol](#6-persistent-execution-protocol)
+7. [Planning and execution modes](#7-planning-and-execution-modes)
+8. [Distributed execution](#8-distributed-execution)
+9. [Correctness and failure handling](#9-correctness-and-failure-handling)
+10. [Experiments and profiling](#10-experiments-and-profiling)
+11. [Repository and developer interface](#11-repository-and-developer-interface)
+12. [Build sequence and release criteria](#12-build-sequence-and-release-criteria)
+13. [Technical references](#13-technical-references)
+
+## 1. Release boundaries
+
+| Release | What ships | Hardware required |
+|---|---|---|
+| R0 · Reference | Typed physical plan, column batches, deterministic generator, independent SQL oracle | CPU |
+| R1 · Conventional GPU | Filter, projection, partitioning, duplicate-preserving inner join, grouped aggregation, ordering and limit | One GPU |
+| R2 · Persistent runtime | Bounded GPU task graph, cooperative worker blocks, adaptive splitting, queue experiments, comparable direct and graph modes | One GPU |
+| R3 · Query engine | SQL subset, memory-aware planning, chunked input, out-of-core partitioning, explain output | One GPU plus host RAM |
+| R4 · Distributed engine | Coordinator, one process per GPU, broadcast and repartition joins, partial aggregation, backpressure and whole-query retry | Two GPUs for intra-node validation, two GPU hosts for multi-node validation |
+
+**R2 is the first portfolio release.** Ship it with a benchmark report even if replaying a CUDA Graph wins every test. Keep the distributed plan and wire layout stable enough to add R4 later.
+
+### Constraints
+
+- Use custom CUDA implementations for the core operators and scheduler. CUB or Thrust may bootstrap an operator and remain as named baselines. Record every library operator in the plan. Keep cuDF and DuckDB independent comparison engines.
+- Keep the data path on the GPU within each resident stage. The host may plan, allocate, submit stages, handle network transfers, and read a bounded result. Count all intermediate host round trips.
+- Support one read-only query per worker at first. Input tables are immutable for the duration of a query. Avoid transaction processing, indexes for point lookups, replication, a general SQL dialect, and arbitrary device-side user code.
+- Design for commodity GPUs. Query the available memory, block limits and occupancy on startup. Make no assumptions about NVLink, GPUDirect RDMA, a specific SM count, or simultaneous residency of all blocks.
+- The runtime executes compiled device functions selected by task type. It has no authority over hardware preemption or fixed placement of blocks on SMs.
+
+## 2. Reference query and exact answers
+
+Use a many-to-many relation between trades and labels. A symbol may belong to several portfolios, and repeated rows retain SQL bag semantics. The following is a self-contained fixture for the CPU oracle.
+
+```sql
+CREATE TABLE trades (
+    trade_id BIGINT NOT NULL,
+    symbol_id INTEGER NOT NULL,
+    ts BIGINT NOT NULL,
+    price_ticks BIGINT NOT NULL,
+    qty INTEGER NOT NULL
+);
+
+CREATE TABLE labels (
+    symbol_id INTEGER NOT NULL,
+    portfolio_id INTEGER NOT NULL
+);
+
+INSERT INTO trades VALUES
+    (1, 10, 100, 120, 2),
+    (2, 10, 101, 100, 3),
+    (3, 20, 102,  50, 4),
+    (4, 30, 103, 999, 1),
+    (5, 20,  99,  80, 2),
+    (6, 20, 110,  70, 1);
+
+INSERT INTO labels VALUES
+    (10, 7), (10, 9), (20, 7), (20, 7), (40, 8);
+```
+
+```sql
+SELECT l.portfolio_id,
+       SUM(t.price_ticks * t.qty) AS turnover,
+       COUNT(*) AS matches
+FROM trades AS t
+JOIN labels AS l ON t.symbol_id = l.symbol_id
+WHERE t.ts >= 100 AND t.ts < 110
+GROUP BY l.portfolio_id
+ORDER BY turnover DESC, l.portfolio_id ASC
+LIMIT 10;
+```
+
+| portfolio_id | turnover | matches |
+|---:|---:|---:|
+| 7 | 940 | 4 |
+| 9 | 540 | 2 |
+
+**Trace the first failing stage against these invariants.** The filter keeps trade IDs 1, 2, 3, 4. In that order the probe match counts are 2, 2, 2, 0. The exclusive offsets with terminal sentinel are 0, 2, 4, 6, 6. The two copies of label (20, 7) each add 200 ticks. No result row appears for portfolio 8.
+
+### Semantics to freeze before optimization
+
+- Accept non-null signed 32- and 64-bit integers for R0–R2. Timestamps are integer ticks in one declared unit. Quantities, prices and identifiers in the reference workload are nonnegative. Zero is a valid key. Comparisons on general integer keys are signed.
+- Use 64-bit counts and row offsets throughout. Check multiplication, addition, allocation sizes, and prefix totals for overflow. For exact sums, use a conservative host-side bound from checked input statistics and maximum fanout, or wider checked accumulation. Fail explicitly if exactness cannot be guaranteed. Never accept wraparound.
+- Projection preserves duplicates. A join emits one pair for every matching input pair. Empty grouped input produces zero groups. Global `COUNT(*)` on empty input returns zero. Defer nullable scalar aggregates and floating-point arithmetic.
+- Without `ORDER BY` compare multisets including multiplicity. With ordering require deterministic tie breakers for benchmark queries. Require an explicit total order with `LIMIT` in the initial dialect.
+- Reject unsupported constructs at binding with an operator name and source location. Make all CPU fallback explicit through the mode and plan report.
+
+## 3. Execution architecture
+
+The coordinator binds the query once and lowers it to a typed plan. A **stage** is a set of operations with bounded storage that one executor can submit without a host decision. A **task** is a finite piece of that stage that one CUDA thread block can finish independently once its inputs are ready.
+
+| Layer | Receives | Produces | Owner |
+|---|---|---|---|
+| Binder and planner | SQL or typed builder, schemas, statistics | Physical operators and exchange boundaries | Coordinator |
+| Stage builder | Physical operators and budgets | Buffer slots, task templates, dependencies, selected backend | Worker host |
+| Executor | Stage and device views | Completed device buffers, counters, status | GPU |
+| Exchange | Partitioned batches and rank map | Received batches by partition | Worker host and transport |
+| Finalizer | Result partitions | Ordered rows and profile | Coordinator |
+
+### Initial physical plan
+
+1. Load only `symbol_id`, `ts`, `price_ticks`, `qty` and the two label columns. Preserve input row IDs for debugging.
+2. Build a GPU index over labels. Independently filter trades and compute turnover per surviving row.
+3. Probe the index to obtain a match range per surviving trade. Scan the counts into 64-bit output offsets.
+4. Split the flattened match space into tiles. Workers map each tile to input pairs and update partial aggregates. In diagnostics mode, materialize pairs and compare them before aggregation.
+5. Merge partial states, order by the two requested keys, and return at most ten rows.
+
+Separate stages at global scans, host allocation decisions, external library calls, network exchange and spill boundaries. Launch the initial persistent scheduler only for step 4. Next let independent partitions pass through build, probe and aggregate tasks using the dependency protocol in section 6. Keep a conventional boundary for any collective requiring all blocks.
+
+### Proposed host API
+
+```cpp
+enum class Backend { Cpu, Direct, Graph, Persistent, Auto };
+enum class Policy { StaticRows, OutputTiles, SharedQueue, Steal };
+
+struct Options {
+    Backend backend = Backend::Direct;
+    Policy policy = Policy::StaticRows;
+    std::uint64_t device_budget_bytes = 0;  // 0 selects the startup default
+    std::uint32_t threads_per_block = 128;
+    std::uint32_t matches_per_tile = 4096;
+    bool profile = false;
+};
+
+struct Executor {
+    virtual ~Executor() = default;
+    virtual Status prepare(const StagePlan&, ExecutionContext&) = 0;
+    virtual Status submit(const StagePlan&, ExecutionContext&) = 0;
+    virtual Result<StageStats> await(ExecutionContext&) = 0;
+};
+```
+
+`prepare` validates resource bounds and allocates outside timed replay. `submit` enqueues work and returns a submission status. `await` synchronizes the completion event, checks CUDA errors and the device status, and exposes results only on success. The context owns all stream, event, graph and allocation lifetimes. Reject a second submission into a live context.
+
+The CPU oracle should also accept the SQL text directly through DuckDB so a shared physical planning bug cannot make every implementation appear correct.
+
+## 4. Storage and memory ownership
+
+### Column layout
+
+Use one contiguous array per fixed-width column plus a schema and 64-bit batch row count. A host batch owns the bytes. A device view borrows them. No host pointers cross the device or process boundary. Assign buffers by slot ID and offset, with alignment checked against the requested element type.
+
+| Buffer | Representation | Lifetime |
+|---|---|---|
+| Input | Immutable numeric arrays, 128-byte aligned start where possible | Batch |
+| Selection | Compacted row IDs or 32-bit masks per warp | Through probe |
+| Build index | Unique key to first row and length, plus grouped payload IDs | Build partition |
+| Probe ranges | First build index and count per selected row | Through expansion |
+| Offsets | `N + 1` unsigned 64-bit integers | Through expansion |
+| Aggregate state | Key, occupancy metadata, 64-bit sum and count | Through final merge |
+| Runtime state | Descriptors, state words, ready hints, outstanding counters, error record | Stage |
+| Transfer slots | Pinned host staging plus device send and receive buffers | Until both transfer and consumer completion |
+
+Use row IDs instead of repeatedly moving wide payloads. Track whether an ID is relative to a batch or global. An exchange must either carry the projected payload or retain a valid way to retrieve it on the receiving worker.
+
+### Memory budget
+
+Set the initial device budget to 70% of free bytes measured once at startup, overridable by CLI. This is a conservative project default. Reserve space within it for scratch, descriptors, temporary library storage, output, and both copies of any double-buffered region. Query temporary storage requirements before admitting work.
+
+For 10 million filtered trades, two 64-bit values per range consume 160,000,000 bytes. An offset array adds 80,000,008 bytes. Materializing 100 million pairs of 64-bit row IDs would add another 1,600,000,000 bytes. That last term motivates streaming directly into aggregation. These are component sizes, not peak query memory.
+
+- Begin with a preallocated device arena, aligned bump allocation and stage reset. Reuse a region only after its last consumer's event completes on every relevant stream.
+- Reserve bounded per-block scratch upfront. Add typed free lists only when profiles show a benefit. Do not allocate memory per matching pair.
+- Recalculate the remaining budget after obtaining exact match totals. If the output exceeds it, tile the producer or spill stable partitions. Return a structured capacity error if neither path is legal.
+- Record requested, reserved, live and peak bytes separately. Include pinned host memory, per-rank exchange buffers and spilled bytes in the report.
+
+### Out-of-core mode
+
+Read columns from an in-memory fixture first. Add Arrow or Parquet ingestion at the host boundary later. Overlap chunk upload, compute, and result transfer with pinned buffers, independent streams and explicit events. Never overwrite an in-flight slot.
+
+If the build relation fits, retain it and stream probe chunks. Otherwise hash-partition both sides with the same function, spill corresponding partitions to host memory or local files and process them in pairs. Repartition oversized partitions using additional hash bits. When every row has the same key, switch to a bounded Cartesian tile traversal. Rehashing that key cannot reduce the partition. Merge all partial aggregates before applying the final limit.
+
+## 5. CUDA operators
+
+Every operator needs a CPU implementation, a conventional CUDA path, randomized differential tests and a microbenchmark. The persistent path reuses device functions where practical. Preserve an independently optimized conventional version as a performance baseline.
+
+### Filter and projection
+
+1. Read consecutive rows with contiguous lanes. Mask the tail, including partial warps.
+2. Evaluate the predicate and ballot across participating lanes. Use the population count of prior selected lanes for local rank.
+3. Count the rows selected per block, exclusive-scan block totals and scatter into non-overlapping ranges in input order.
+4. Fuse the price-times-quantity expression only for selected rows after proving the arithmetic bound. Compare copying the selected columns against retaining row IDs.
+
+Implement a hierarchical scan with a block-local pass, a scan of block sums and an offset-add pass. Check `N = 0` before launching. Cross-check against CUB and include all passes in direct-versus-persistent comparisons.
+
+### Partitioning and build index
+
+- Start with radix partitioning over a deterministic unsigned hash of the key. Compute block histograms, scan counts and scatter. Verify that bucket sizes sum to the input size and every input row ID occurs once.
+- Initially sort each build partition by key and record equal-key runs. A binary search over run keys provides a simple correct lookup. Replace the lookup with an open-addressed map from unique key to run ID when profiling warrants it.
+- Keep occupancy metadata separate so every integer key is representable. Bound probe attempts by capacity. Begin at a target load factor of 0.65. On exhaustion, retry with a larger allocation if admitted or fall back to sorted lookup at the stage boundary.
+- Publish a completed immutable index before probing. For the first implementation, build and probe use separate launches. A pipelined implementation may publish per-partition completion through a task edge.
+- Test keys mapping to the same bucket, repeated keys, no matches, negative keys and the signed integer extremes.
+
+### Join expansion and load balancing
+
+For each selected probe row `i`, record the matching build run `[start[i], start[i] + count[i])`. Compute `offset[0] = 0` and `offset[i+1] = offset[i] + count[i]`. The terminal value `M` is total matched pairs.
+
+For a flattened output position `p < M`, the owning probe row is `upper_bound(offset, p) - 1`. The matching build row is `start[i] + p - offset[i]` in the grouped build layout. Upper bound deliberately skips empty runs. A diagnostic implementation can binary search per pair. The optimized path locates the first run in a tile and walks intersecting ranges cooperatively.
+
+| Policy | Granularity | Purpose |
+|---|---|---|
+| Static rows | Fixed group of probe rows | Expose fanout imbalance |
+| Static output tiles | Fixed number of matched pairs per block | Isolate the value of partitioning alone |
+| Dynamic output tiles | Persistent workers reserve tile IDs atomically | Measure dynamic assignment cost |
+| Hybrid split | Keep short runs local, divide heavy runs into bounded ranges | Reduce scan and scheduling overhead for sparse joins |
+
+For the hybrid policy, classify each row once. A short row is processed by its owner. A long row is processed only by split tasks. Precompute the required descriptor count or use a bounded pool with inline execution on exhaustion. Write each materialized pair to its predetermined slot. For aggregate-only queries, emit a contribution per match without allocating the pair array.
+
+**Optimization guardrail.** On some queries duplicate rows can be combined before expansion. Include a preaggregated build variant that groups identical `(symbol_id, portfolio_id)` pairs with multiplicity and multiplies their contribution. Compare against this legal alternative and report logical matches separately from pairs actually visited.
+
+### Grouping and ordering
+
+Start with a dense accumulator for validated small group domains. Zero-initialize counts, use atomic updates for integer sums and counts, and emit groups with nonzero counts. For arbitrary keys add a bounded hash table or radix-sort and segmented reduction. Keep key publication separate from aggregate updates, for example by building the group dictionary first. A consumer must never observe a claimed slot with uninitialized payload.
+
+Measure contention on hot keys. Try warp combination of identical keys, then per-block partials and a second merge. Account for temporary storage and extra launches. Use exact integer merges so completion order cannot affect the result. If adding `AVG`, carry the sum and count through every merge.
+
+Order by a composite comparator with signed descending turnover and ascending portfolio ID. Avoid negating the most negative integer. Begin with a complete GPU sort and truncation. Only enable local top-K after each group is complete on one owner.
+
+## 6. Persistent execution protocol
+
+### 6.1 First implementation
+
+Launch a finite grid for one stage. Start with 128 threads per block and a grid derived from the compiled kernel's occupancy and device SM count. The number of blocks is a tuning input. Correctness must hold if only one block runs at a time.
+
+For independent output tiles, one lane per block increments a shared device counter, broadcasts the claimed ID through shared memory and a block barrier, and exits the block uniformly if the ID exceeds the tile count. Every participating lane executes the tile routine, including tail handling, then reaches a common barrier before the next claim. This version needs no waiting on dependencies, task creation, or global queue.
+
+Start here. Measure the overhead per empty tile, then replace the empty task with join expansion. Compare against a direct grid with the same tile geometry and a grid-stride loop. A simple counter may be the best scheduler for this case.
+
+### 6.2 General task graph
+
+In the second implementation the host constructs a validated acyclic graph per stage. A descriptor describes work and references immutable tables of buffer views and successor IDs. Keep frequently modified words separate from descriptors.
+
+```cpp
+enum class Op : std::uint32_t {
+    FilterTile, BuildPartition, ProbeTile, ExpandRange, ReduceTile, Merge
+};
+
+struct alignas(16) TaskDesc {
+    std::uint64_t begin, end;       // half-open logical range
+    std::uint32_t op, partition;
+    std::uint32_t input_slot, output_slot;
+    std::uint32_t first_edge, edge_count;
+    std::uint32_t params_id, reserved;
+};
+static_assert(sizeof(TaskDesc) == 48);
+```
+
+Use 32-bit IDs only after checking descriptor and edge counts. Payloads, row counts and offsets remain 64-bit. Reject out-of-range slots, invalid ranges, duplicate edges, cycles, unsatisfied inputs, conflicting non-atomic writes and scratch requirements larger than the selected kernel supports. Describe flat tiles by formula instead of allocating a descriptor per row.
+
+A task moves through `WAITING → READY → RUNNING → DONE`. Initialize the remaining predecessor count to the indegree. Mark roots ready before launch. Initialize `unfinished` to the number of tasks. Zero tasks complete without a kernel launch.
+
+### 6.3 Publication, progress and termination
+
+Use CUDA C++ device-scope atomics for state shared by blocks. Ordinary block synchronization is local to one block. The following pseudocode describes leader actions around cooperative block work.
+
+```text
+repeat uniformly per block
+    leader checks abort status
+    leader tries ready hints, then a rotating scan of task state
+    leader claims READY -> RUNNING with acquire CAS
+    broadcast decision to every lane
+    if abort or unfinished == 0 with no claim: leave uniformly
+    if no claim: bounded backoff and retry
+    run one bounded task cooperatively
+    block barrier
+    leader publishes DONE with release ordering
+    for each successor s, leader performs
+        old = remaining[s].fetch_sub(1, acq_rel)
+        if old == 1:
+            store READY to state[s] with release ordering
+            optionally enqueue a hint for s
+    leader decrements unfinished with acq_rel ordering
+    block barrier before recycling shared state
+```
+
+- Earlier producer writes must reach the block leader through the completion barrier. Each atomic predecessor decrement acquires previous decrements and releases the accumulated writes. The last producer publishes readiness. The consumer leader acquires the claim and synchronizes its block before any lane reads inputs.
+- Fallback scanning checks atomic task state. Use rotating start offsets and bounded hint attempts to avoid starvation. Stale or duplicate hints are harmless because only a successful state transition owns the task.
+- A worker never waits while holding unfinished work for an unscheduled block to make progress. No task contains a grid barrier, spins on a child, or blocks on queue capacity. An empty queue alone never implies completion.
+- All lanes reach every required block barrier, including error and tail cases. Publish the first error once, converge at a safe boundary, stop claims and invalidate the whole output. Observe completion from the host with a CUDA event.
+- For debugging, count task completions, predecessor underflows, invalid transitions and stalled scans. A wall-clock timeout belongs in a supervising process. A host timeout alone does not stop a device kernel.
+
+### 6.4 Queues, stealing and dynamic splitting
+
+Add scheduling policies one at a time after the scan-based implementation passes stress tests.
+
+1. Add a bounded global ready-hint ring with a per-slot sequence number and device-scope release/acquire publication. Never advance a position for a failed reservation. Fall back to scanning on full or empty.
+2. Shard ready hints by partition or worker group. Prefer local work, then sample another shard, then scan. Count steals, probes and queue failures. Do not infer a fixed SM from a block ID.
+3. For dynamic long runs, keep the parent as the sole DAG node and expose an atomic next-subrange cursor and outstanding chunk count. Initialize both before publishing a splittable state. The owner also acts as a helper. Make splittable parents discoverable by the fallback scan even if no hint is available. Each helper atomically reserves a unique chunk, writes its disjoint output or atomic aggregate, synchronizes, then decrements the count with acquire-release semantics. Only the last completion finalizes the parent and releases successors. Skip zero-length parents explicitly.
+4. Keep descriptors alive through stage completion. Late helpers with an out-of-range claim produce no output and never decrement a completion counter. Bound cursor arithmetic or use a saturating CAS loop.
+
+Keep persistent workers out of inter-rank waits. End a compute stage before a dependent communication stage unless progress has been demonstrated with concurrent resource use. Large combined kernels may raise register pressure for every operation. Compare separate worker kernels per operator family with a combined dispatch kernel.
+
+## 7. Planning and execution modes
+
+### SQL surface
+
+R0–R2 use a typed plan builder and store equivalent SQL alongside each fixture. In R3, use an existing parser for syntax, bind names against a small catalog, and lower to a project-owned intermediate representation. The first SQL milestone accepts the exact query in section 2 and equivalent changes to aliases, bounds and limits.
+
+| Supported initially | Explicitly deferred |
+|---|---|
+| Scan of immutable registered tables, column references, aliases, integer literals | DDL, updates, persistent catalog recovery |
+| Comparisons, `AND`, integer multiplication with checked bounds | Arbitrary functions and implicit type coercion |
+| One inner equality join, one grouping key, `SUM` and `COUNT(*)` | Outer joins, correlated subqueries, windows and nullable expressions |
+| Result ordering and constant positive limit | Locale-specific collation and nondeterministic order |
+
+Use statistics for row counts, widths, min/max, estimated distinct counts and a small heavy-key sample. Push filters and projections down, choose the smaller projected build side when legal, estimate intermediate sizes, and record reasons for each decision. Expand join ordering after multiple joins are supported.
+
+### Modes and comparisons
+
+| Mode | Launch strategy | Required behavior |
+|---|---|---|
+| `cpu` | Simple scalar loops | Inspectable reference intermediates |
+| `direct` | Ordinary CUDA kernels and stream events | Optimized baseline including tiled and fused variants |
+| `graph` | Replay fixed stages with stable device buffer bindings | Time construction separately, rebuild on incompatible layout changes |
+| `persistent` | One finite worker kernel per eligible stage | Report every stage that still uses another backend |
+| `auto` | Pick a mode per stage using measured costs | Disabled until forced modes are correct and reproducible |
+
+For graph replay, start with preallocated capacities, device-side counts and bounds checks. Reset all writable counters and output buffers on every replay. Key a cached plan by device, operator variants, launch shapes, capacities and pointer bindings or update bindings explicitly. If dependencies or capacity change, rebuild outside the steady-state interval and include that cost in end-to-end time.
+
+`EXPLAIN` prints operator order, estimated and actual cardinalities when available, chosen backend, tile sizes, exchanges, scratch sizes and fallback reasons. Keep a machine-readable JSON variant. The planner may propose an alternative after sampling. It may never silently change a forced benchmark configuration.
+
+### Automatic policy
+
+Calibrate per GPU using measured fixed launch costs, per-tile dispatch overhead, throughput by operator and observed fanout distribution. Estimate whether recoverable idle time exceeds additional queue and resource costs. Favor the fastest verified conventional backend when evidence is inconclusive. Evaluate the policy on seeds and query shapes withheld from calibration. Report the gap from the best measured forced mode on each case.
+
+## 8. Distributed execution
+
+### Topology and control plane
+
+Run one worker process per GPU. A CPU coordinator owns the query plan and selects a consistent input snapshot, rank ordering and attempt ID. Start with a local process transport and a deterministic two-rank CPU simulator, then add one-host multi-GPU execution, then workers on separate Linux hosts.
+
+Use a small control protocol over TCP or gRPC for registration, memory reports, plan submission, acknowledgements, cancellation and errors. Use NCCL for GPU data transfers where available. Keep a host-staged transfer implementation for testing and as an explicit comparison. No control-plane message contains a raw GPU address.
+
+Each message carries protocol version, query ID, attempt ID, stage ID, exchange ID, source and destination ranks, batch sequence, schema fingerprint, row count and byte lengths. Specify little-endian encoding for metadata, validate bounds before allocating and reject stale attempts. Use identical hash, seed and partition count on all ranks.
+
+### Exchange algorithms
+
+| Strategy | Use when | Correctness rule |
+|---|---|---|
+| Broadcast build | All projected build rows and scratch fit on every worker | Each probe row is owned by exactly one rank |
+| Hash shuffle | Both sides are large or initially incompatible | Route each row to `hash(key, seed) % ranks` on both sides |
+| Local join | Input partitioning matches | Prove compatible key, hash, seed and rank map |
+| Partial reduce | Aggregate state is mergeable | Route partials by group key and finalize once per group |
+| Gather | Final result is bounded | Apply final ordering and limit after global merge |
+
+**Walkthrough for the reference query.** Split trades across workers. Broadcast the full labels table once. Filter and join independently, then aggregate by portfolio locally. Shuffle the partial sum and count for each portfolio to its owner and merge. Each owner now has complete disjoint groups, so it can send its best ten to the coordinator. The coordinator applies the same total order and global limit. Rerun with both inputs hash-shuffled by symbol and verify identical output.
+
+### Shuffle protocol
+
+1. Produce a per-destination histogram on the GPU. Exchange counts, including zeros, then validate lengths and receive capacity.
+2. Compute offsets and scatter projected columns into contiguous send regions. Use bounded rounds for oversized transfers. Negotiate a common round count and a deterministic per-peer byte budget before posting operations.
+3. Wait for the producing compute event on the transfer stream. Group matching NCCL sends and receives across peers with identical element counts and types. Handle local partitions by retaining or copying local spans. Derive zero-length skips identically at both endpoints.
+4. Record receive completion before scheduling consumers. Release credit only after the consuming event. Bound in-flight bytes by the reserved buffers. No peer should require another data-plane buffer to return credit.
+5. Verify row conservation, partition ownership, sequence uniqueness and the absence of missing batches. Profile packing, waiting, transfer and unpacking separately.
+
+For a single hot key, repartitioning by the same key cannot spread work. Replicate the smaller hot-key run on a chosen worker subset and divide the other run into disjoint slices. Exclude those rows from the regular shuffle. Verify each matching pair has exactly one owner and account for replication traffic.
+
+### Recovery contract
+
+Use fail-fast whole-query recovery first. On a failed rank or collective, mark the attempt failed, cancel peers, discard partial results, tear down the failed communication context and restart against the same immutable snapshot under a new attempt ID. Only the coordinator may publish a completed attempt. A late packet or result from an earlier attempt cannot be merged into the new one. If recovery resources are unavailable, return an error. Mid-stage checkpoint recovery is deferred.
+
+## 9. Correctness and failure handling
+
+### Test matrix
+
+| Test | Cases | Required observation |
+|---|---|---|
+| Tail and alignment | 0, 1, 31, 32, 33, 127, 128, 129 rows and tile boundaries ±1 | No invalid reads, missing rows or barrier divergence |
+| Join semantics | Empty side, unmatched keys, duplicate keys on both sides, identical payloads | Match multiplicity equals the sum of per-key products |
+| Sparse offsets | Counts `[0,2,0,0,3,0]` | Output owners `[1,1,4,4,4]` |
+| Grouping | All unique, all equal, heavy collision, legitimate zero sum | Exact counts, sums and group presence |
+| Scheduler | Chains, diamonds, disconnected roots, high fan-in, random DAGs | Every task finishes once after its predecessors |
+| Progress | One worker, tiny queues, no hints, full queues, repeated steals | Completion without reliance on sibling residency |
+| Replay | Same plan with different inputs, graph invalidation, repeated launches | No stale data or leaked state |
+| Capacity | Exact fit, one byte short, table saturation, output beyond budget | Bounded fallback or explicit error |
+| Distribution | Empty rank, all rows on one rank, duplicate keys across ranks, uneven final batch | Same answer as single GPU |
+| Faults | Missing batch, duplicate sequence, peer exit, bad attempt ID | No incomplete result visible to the caller |
+
+### Independent validation
+
+- For tiny cases compare the full materialized pair multiset against a nested-loop CPU join. Compare final results with DuckDB executing the SQL fixture. Validate both public results and intermediate invariants.
+- Run at least 1,000 deterministic small randomized cases per operator and 100 complete randomized plans per backend for release. Store the seed, schema, input generator parameters and minimized failing example.
+- For the scheduler, assign each task a completion slot written exactly once. Record predecessor checks, duplicate claims and unmatched completions. Include stress tests with randomized finite delays between producer writes and readiness publication.
+- Run Compute Sanitizer's `memcheck`, `initcheck`, `racecheck` and `synccheck` on small cases. Racecheck primarily checks shared-memory hazards. Review the global-memory publication protocol separately and test it under contention.
+- CUDA API errors and launch errors must include device, query, stage and operation. Check asynchronous errors at the event boundary. On failure, preserve diagnostics and withhold result buffers.
+
+### First diagnostic ladder
+
+| Symptom | First comparison |
+|---|---|
+| Wrong count with correct group IDs | Run the duplicate fixture and inspect the probe offsets |
+| Correct direct output, wrong persistent output | Disable ready hints, use one worker and audit dependency publication |
+| Hangs only on large inputs | Force a one-slot queue and inspect task ownership, parent completion and blocking paths |
+| Fast kernel but slow query | Separate graph setup, transfers, memory reset, synchronization and output copying |
+| More GPUs reduce throughput | Inspect peer bytes, skew, host staging and slowest-rank elapsed time |
+
+## 10. Experiments and profiling
+
+### E1 · Isolate load imbalance
+
+Use a generator with a fixed seed, `N = 65,536` distinct probe symbols and `F = 16`. Give every trade `ts = 100`, `price_ticks = 1` and `qty = 1`. Generate exactly `M = N × F = 1,048,576` build rows. For build index `j`, set `portfolio_id = j % 1024`. The number of distinct portfolio IDs, total matches and final answer stay fixed.
+
+| Dataset | Symbol of build row j | Effect |
+|---|---|---|
+| Uniform | `j / F` with integer division | Every probe has 16 matches |
+| Concentrated | `j / (64 × F)` with integer division | First 1,024 probes have 1,024 matches each |
+| Single key | `0` | One probe owns all matches |
+
+Probe symbols are integers from 0 through `N - 1`. All three cases have 1,024 groups of 1,024 matches and 1,024 turnover each before the limit. The ordered top ten are portfolio IDs 0 through 9. Repeat with shuffled probe order to distinguish physical clustering from skew. Report build, probe, expansion and grouping separately because the number of distinct build keys changes.
+
+Force labels as the build side and disable preaggregation in this controlled experiment. Reuse identical precomputed match ranges across policies for expansion-only timings. Run the full query again with legal planner optimizations enabled. Do not claim a scheduling speedup from a change in join direction or reduced arithmetic.
+
+### E2 · Separate partitioning from runtime effects
+
+| Comparison | Question |
+|---|---|
+| Static probe rows vs static output tiles | How much does splitting fix on its own? |
+| Direct output tiles vs graph replay of those tiles | How much host launch overhead remains? |
+| Grid-stride output tiles vs persistent atomic claims | Is reserving work dynamically worth the cost? |
+| Global counter vs hints vs stealing on the same DAG | Does queue locality outweigh metadata traffic? |
+| Separate stages vs persistent multi-operator dispatch | Are saved launches worth register and occupancy costs? |
+| Materialized join vs fused grouping on both backends | How much improvement comes from avoided writes? |
+
+Sweep 128 and 256 threads per block and 256, 1,024, 4,096 and 16,384 matches per tile. Include one worker, occupancy-derived launch sizes and a conventional overprovisioned grid. Use a held-out test set for the reported defaults. Begin at the reference size, then scale by powers of two within the device budget.
+
+### E3 · Realistic analytics and distribution
+
+- Add a trade tape with configurable timestamp selectivity, symbol skew, group cardinality and build-side duplication. Generate and publish inputs without requiring proprietary market data.
+- Add a TPC-H Q6-derived integer filter and reduction first, then a Q3-derived join pipeline as the SQL surface expands. Document every schema, arithmetic and query change. Label these as derived workloads. Reserve official query names for unchanged semantics and make no audited TPC-H claims.
+- Compare with DuckDB using a disclosed CPU thread count and with cuDF using equivalent operations. Compare each engine's full elapsed time and separately disclose any preloaded or GPU-resident runs.
+- Measure strong scaling at fixed total rows and weak scaling at fixed rows per GPU. Report `speedup(p) = T1 / Tp` and `efficiency(p) = speedup(p) / p` for strong scaling only when the same workload fits on one GPU. Include network topology, skew and the slowest worker.
+
+### Timing and reporting protocol
+
+1. Record commit, build flags, toolkit, driver, CPU, GPU model, SM count, available memory, clock policy, interconnect, seed, plan, actual backends and input checksum.
+2. Verify the result before measuring. Record cold start separately. Warm up five times. Collect at least 30 measured repetitions per configuration for local runs and disclose smaller distributed samples. Interleave competing modes in seeded random order.
+3. Use CUDA events for GPU work. For multiple streams, order a common start and join every completion event before the stop marker. Use a monotonic host clock for complete queries from input availability to host-readable results. Include materialization and synchronization. Record parsing, capture and upload separately.
+4. Report median, p95, mean and spread, plus raw samples. Compute the speedup as baseline median divided by candidate median. Compare to the fastest correct conventional baseline under identical inclusion rules. Disclose regressions and cases with overlapping uncertainty.
+5. Record device rows/s, logical matches/s, actual pairs visited, peak bytes, scheduler claim attempts, steals, queue misses, worker active time and completion-time distribution. Count bytes consistently. Keep logical bytes separate from measured DRAM traffic.
+6. Use Nsight Systems to inspect gaps, launch sequences and transfer overlap. Use Nsight Compute to inspect registers, occupancy, warp stalls, atomics and memory behavior. Collect detailed instrumentation in separate runs to avoid contaminating headline timings.
+
+**Required figures** are a latency-versus-skew plot with all baselines, a per-worker finish-time distribution before and after splitting, a breakdown of end-to-end latency, and a scale-out plot for R4. Store the raw data and chart script beside the report.
+
+**Decision rule.** Enable a persistent policy by default for a workload class only if it improves held-out median end-to-end latency by at least 10% against the best applicable conventional baseline, with no more than 5% p95 regression and all correctness gates passed. These are proposed routing thresholds. Publication of a correct negative result still completes the project.
+
+## 11. Repository and developer interface
+
+### Suggested structure
+
+| Path | Responsibility |
+|---|---|
+| `CMakeLists.txt`, `CMakePresets.json` | CPU-only, CUDA release, CUDA diagnostics, optional distributed builds |
+| `include/engine/` | Public types, status, plan, context and executor interfaces |
+| `src/column/` | Column ownership, schema, fixture readers, optional Arrow adapter |
+| `src/plan/` | Binder, statistics, physical plans, stage packing and explain |
+| `src/cpu/` | Simple independent reference algorithms |
+| `src/cuda/primitives/` | Scan, scatter, histogram, radix passes, reductions |
+| `src/cuda/operators/` | Join, filter, aggregate and ordering device code |
+| `src/cuda/runtime/` | Arena, graph cache, task state, queues, workers and tracing |
+| `src/distributed/` | Rank management, exchange, coordinator, retries |
+| `apps/` | Query runner, data generator, benchmarks, coordinator and worker |
+| `tests/` | CPU, GPU, sanitizer, randomized and multi-rank tests |
+| `bench/`, `reports/` | Reproducible inputs, scripts, raw JSONL and figures |
+
+Keep CUDA headers out of the public SQL and CPU interfaces. Build CPU tests on a laptop without a CUDA toolkit. Run CUDA integration, sanitizer and performance jobs on real NVIDIA hardware. Pin the tested compiler, CUDA toolkit, driver and GPU architecture list in the first benchmark manifest.
+
+### Proposed commands
+
+```bash
+# CPU reference and tests
+cmake --preset cpu
+cmake --build --preset cpu
+ctest --preset cpu --output-on-failure
+
+# GPU build on Linux
+cmake --preset cuda-release
+cmake --build --preset cuda-release
+ctest --preset cuda-release --output-on-failure
+
+# Validate the built-in fixture against all implemented modes
+./build/cuda-release/query --fixture trades-small --backend all --verify
+
+# Run the controlled experiment
+./build/cuda-release/bench --workload join-skew --rows 65536 --fanout 16 \
+  --distribution uniform,concentrated,single-key --seed 42 \
+  --backend direct,graph,persistent --warmup 5 --repeats 30 \
+  --verify --output reports/skew.jsonl
+
+# Isolate a small concurrency test
+compute-sanitizer --tool synccheck ./build/cuda-release/gpu_tests --case diamond
+```
+
+`--backend all` is a verification convenience. Timing runs enumerate explicit modes. Reject an unknown option, unsupported backend or invalid policy pairing. Return a nonzero exit status on incorrect results, skipped mandatory hardware coverage or execution errors. Keep machine-readable results on standard output and diagnostics on standard error.
+
+### Two-host demonstration for R4
+
+Use two machines on a private network with one CUDA device each. The commands below use example hostnames. Stage the same version of the executable and a disjoint input shard on each worker. Provide a shared manifest with both shard checksums, immutable snapshot ID and schema. The coordinator sends each rank only its local shard assignment.
+
+```bash
+# Machine A, coordinator process
+./build/distributed/coordinator --listen node-a:7300 --world-size 2
+
+# Machine A, first worker process
+./build/distributed/worker --coordinator node-a:7300 --rank 0 --device 0
+
+# Machine B, second worker process
+./build/distributed/worker --coordinator node-a:7300 --rank 1 --device 0
+
+# Client, after both workers register
+./build/distributed/query --coordinator node-a:7300 --manifest trades.json \
+  --sql-file queries/turnover.sql --exchange shuffle --verify
+```
+
+Repeat with `--exchange broadcast`. For this test, configure the client with access to an independent reference result for the complete snapshot. Inject a worker failure between the count exchange and the first payload round, restart that worker, and verify the coordinator publishes exactly one complete answer. Keep this recovery run separate from the performance sample.
+
+### Benchmark records
+
+Each JSONL record contains `run_id`, `commit`, `hardware_id`, `query_id`, `plan_hash`, `backend`, `policy`, `seed`, `distribution`, `iteration`, `input_rows`, `matches`, `device_ms`, `end_to_end_ms`, `peak_device_bytes`, `verified` and `status`. Link a separate manifest with immutable machine and build configuration. Preserve failed records and never count them as timing wins.
+
+## 12. Build sequence and release criteria
+
+Work in order until the conventional and persistent executors can run the same query. Defer the full SQL front end and cluster allocation until that comparison is useful.
+
+| Milestone | Deliverable | Exit test |
+|---|---|---|
+| M0 | CPU build, typed columns, fixture and generator | Section 2 exact results and all three E1 distributions verified independently |
+| M1 | Device arena, upload, filter, scan, projection | Stable selection and correct offsets for all tail sizes |
+| M2 | Build runs, probe counts, expansion and aggregation | GPU pair multiset and grouped results match CPU under duplicates and skew |
+| M3 | Direct tiled executor and CUDA Graph replay | Replays with changed inputs match fresh executions and expose setup costs |
+| M4 | Persistent tile workers | Counter-based execution finishes with one block and passes E1 |
+| M5 | Dependency graph, queues and long-run splitting | Stress tests pass with one-slot queues and delayed producers |
+| M6 | Controlled benchmark report | E1 and E2 scripts, raw data, profiler captures and routing decision published together |
+| M7 | SQL binding, explain and bounded streaming | Reference SQL executes under a budget too small for full input residency |
+| M8 | Multi-GPU exchange | Broadcast and shuffle give identical answers to the single-GPU oracle |
+| M9 | Separate hosts and recovery | Two-host run survives an injected rank failure through explicit whole-query retry |
+
+### First five pull requests
+
+- [ ] **Build and oracle.** Add CPU-only presets, the exact fixture, a nested-loop CPU join, deterministic input generation and a DuckDB check.
+- [ ] **GPU foundation.** Add RAII device allocations, a stream and event owner, error propagation, host/device round-trip tests and a repeatable timer.
+- [ ] **First custom kernels.** Implement selection, hierarchical scan and scatter. Prove stable output on tails and compare with CUB.
+- [ ] **First complete query.** Build sorted label runs, probe, produce offsets, materialize pairs in debug mode and aggregate. Verify the reference and generated cases.
+- [ ] **First scheduler experiment.** Run the same expansion routine with conventional output tiles, graph replay and a persistent counter. Plot all three before adding a queue.
+
+### What to cut if scope grows
+
+Keep the reference query, exact semantics, direct and graph baselines, a persistent implementation, adversarial tests and the report. Defer custom SQL syntax, compression, automatic planning, arbitrary numeric types and deep queue optimizations. A distributed release still requires a real multi-host run. Label single-node demonstrations accurately.
+
+### Definition of done
+
+A second developer can build from a clean checkout, generate public inputs, verify the answers, reproduce the comparison on one GPU, read an execution plan and identify where time and memory went. The distributed release adds startup instructions, a topology manifest, cross-rank correctness checks and a failure-recovery trace. Every claimed speedup links to a workload, baseline, hardware configuration and raw measurements.
+
+## 13. Technical references
+
+These references guide the implementation and establish relevant prior work. The combination of persistent execution and GPU analytics is an engineering project. This specification makes no research priority claim.
+
+| Resource | Design question |
+|---|---|
+| [Themis, a GPU-accelerated relational query execution engine](https://www.vldb.org/pvldb/vol18/p426-han.pdf) | How do intra-warp and inter-warp imbalance arise in relational pipelines? |
+| [Mirage Persistent Kernel](https://arxiv.org/abs/2512.22219) | How can fine-grained tasks and decentralized scheduling share one kernel? |
+| [CUDA C++ memory model](https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/cuda-cpp-memory-model.html) | Which scope and ordering make writes visible between blocks? |
+| [NVIDIA on CUDA Graphs in dynamic environments](https://developer.nvidia.com/blog/employing-cuda-graphs-in-a-dynamic-environment/) | How should graph creation, updates and repeated launches be measured? |
+| [Compute Sanitizer](https://docs.nvidia.com/compute-sanitizer/ComputeSanitizer/) | Which classes of memory and synchronization errors does each tool detect? |
+| [NCCL point-to-point communication](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/p2p.html) | How should matched sends and receives be grouped? |
+| [Sirius distributed execution quick start](https://github.com/sirius-db/sirius/blob/main/docs/super-sirius/distributed-quickstart.md) | How can a SQL gateway coordinate a process per GPU? |
+| [DuckDB TPC-H extension](https://duckdb.org/docs/stable/core_extensions/tpch) | How can the reference engine generate reproducible analytical inputs? |
+| [NVIDIA cuDF](https://developer.nvidia.com/topics/ai/data-science/cuda-x-data-science-libraries/cudf) | Which GPU analytics primitives should be compared with the custom operators? |
