@@ -9,6 +9,7 @@ from types import SimpleNamespace
 import numpy as np
 
 from .block_data import BLOCKS, GROUPS, block, combine
+from .certificate import Certificate
 from .host_evidence import WIDTHS
 from .host_plan import Export, SYMBOLS
 from .host_runner import measure, serve
@@ -28,12 +29,17 @@ def ownership(width, rank):
     return range(size * rank, size * (rank + 1))
 
 
-def variants(width):
+def variants(width, certified):
     yield "cpu", 1
     yield "dense", 1
     if width > 1:
         yield "packed", 1
     yield "packed" if width > 1 else "dense", 8
+    if certified and width == 1:
+        yield "cpu", 8
+    if certified and width > 1:
+        yield "cert", 1
+        yield "cert", 8
 
 
 class Bank(Export):
@@ -109,7 +115,14 @@ def run(rank, width, peers):
             for mode in ("pinned", "resident"):
                 inputs = [parts[i, mode] for i in ids]
                 cache = {}
-                for codec, batch in variants(w):
+                for codec, batch in variants(w, True):
+                    if codec == "cert" and codec not in cache:
+                        # The same checked packed GPU plan supplies both paths.
+                        # Only the CPU summary and the reply differ.
+                        full, cost = cache["packed"]
+                        start = perf_counter_ns()
+                        plan = Certificate(full)
+                        cache[codec] = plan, cost + (perf_counter_ns() - start)/1e6
                     if codec not in cache:
                         start = perf_counter_ns()
                         if codec == "cpu":
@@ -147,7 +160,7 @@ def validate_blocks(meta, cases):
             continue
         subset = [digest([parts[i] for i in ownership(w, rank)]) for rank in range(w)]
         for mode in ("pinned", "resident"):
-            for codec, count in variants(w):
+            for codec, count in variants(w, meta.get("certified", False)):
                 key = f"{SCALE}/{w}/{mode}/{codec}/{count}"
                 row = cases[key]
                 if (row["blocks"] != parts or row["checksum"] != digest(parts)

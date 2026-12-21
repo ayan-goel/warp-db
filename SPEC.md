@@ -12,7 +12,7 @@ Build a columnar query engine with three ways to run the same physical plan. Use
 
 **First demo** Run the same join over two datasets with the same row counts and total matches. Distribute matches evenly in one dataset and concentrate them on a few probe rows in the other. Show how long the slowest workers stay busy, then change the work assignment without changing the answer.
 
-The [CPU commands](#cpu-commands) are implemented. GPU execution supports the reference plan and [compiled analytics](#engine-comparisons). Two-rank execution supports CPU loopback, two GPUs on one host and separate Modal hosts. The successful recovery run used the queue relay. Direct private IPv6 connectivity remains unverified.
+The [CPU commands](#cpu-commands) are implemented. GPU execution supports the reference plan and [compiled analytics](#engine-comparisons). Two-rank execution supports CPU loopback, two GPUs on one host and separate Modal hosts. The successful recovery run used the queue relay. The [trade-query benchmarks](#cross-host-trade-query) used direct private IPv6 on up to eight A10 hosts.
 
 ## Contents
 
@@ -667,6 +667,8 @@ python -m cluster worker --coordinator "$HOST:7300" --engine build/cuda-release/
 The coordinator emits one JSON record with both attempts, topology, shard digests, counts, transfer metrics and verified rows. Keep fault injection separate from performance measurements.
 
 ### Cross-host trade query
+
+The [eight-host experiment](reports/blocks/manifest.json) compares sequential staging with dense and packed reductions. In addition, enable [certified replies](docs/decisions/038-certified-merge.md) with the block suite. Check 1,024 complete slots per worker and bounds for every omitted contribution. If the top ten cannot be certified, recompute the full batch using all 4,096 packed slots on every worker and include both passes in the timer. Report fallback counts. Compare against the faster of the staged and dense one-host medians separately for each placement and request size. Keep the original dense control visible.
 
 The [four-host measurements](reports/hosts/README.md) include fixed-size and fixed-work-per-host controls. For a larger fixed-size comparison use `--blocks --hosts 8 --candidates 10` with the same launcher and a fresh output directory. Use [eight blocks](docs/decisions/036-block-data.md) totaling 201,326,592 trades. Compare staging each block through the CPU with [combining all local blocks on device](docs/decisions/035-host-bank.md). Use full fields for the global answer and check 45-bit sums and 19-bit counts on the packed multi-host path. Keep the [one-host control and timing boundaries](docs/decisions/037-multi-block-measurement.md) identical across widths.
 

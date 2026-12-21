@@ -1,6 +1,6 @@
 # 037 · Measure distributed block reduction
 
-Accepted · 2026-12-21
+Accepted · 2026-12-21 · Extended by [038](038-certified-merge.md) for the certified comparison
 
 ## Context
 

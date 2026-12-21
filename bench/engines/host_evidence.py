@@ -27,6 +27,9 @@ def matrix(width):
 
 def validate_nodes(meta):
     width, nodes = meta["width"], meta["nodes"]
+    if (type(meta.get("certified", False)) is not bool or (meta.get("certified") and not meta.get("blocks"))
+            or type(meta.get("blocks", False)) is not bool):
+        raise ValueError("invalid experiment flags")
     if (type(width) is not int or width not in WIDTHS[1:] or len(nodes) != width
             or meta["route"] != "i6pn" or not re.fullmatch("[0-9a-f]{40}", meta["commit"])):
         raise ValueError("invalid host manifest")
@@ -116,6 +119,8 @@ def load(root):
                         or not elapsed(row["ms"]) or not intervals(row["rank_ms"], expected[key][1])
                         or not elapsed(row["merge_ms"], allow_zero=True)):
                     raise ValueError(f"invalid host measurement for {key}")
+                if "/cert/" in key and type(row.get("fallback")) is not bool:
+                    raise ValueError("missing certificate outcome")
                 samples[key][i] = row
         if any(None in series for series in samples.values()):
             raise ValueError("missing host timings")

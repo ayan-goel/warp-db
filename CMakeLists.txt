@@ -54,6 +54,7 @@ if(WARPDB_CUDA)
     endif()
     add_library(warpdb_analytics SHARED
         src/plan/host_merge.cpp
+        src/plan/host_certificate.cpp
         src/cuda/analytics/host_rank.cu
         src/cuda/analytics/host_bank.cu
         src/cuda/analytics/bridge.cpp
@@ -130,6 +131,11 @@ if(BUILD_TESTING)
     add_executable(test_host_merge tests/host_merge.cpp src/plan/host_merge.cpp)
     target_link_libraries(test_host_merge PRIVATE warpdb_cpu)
     add_test(NAME host_merge COMMAND test_host_merge)
+
+    add_executable(test_host_certificate tests/host_certificate.cpp
+        src/plan/host_certificate.cpp src/plan/host_merge.cpp)
+    target_link_libraries(test_host_certificate PRIVATE warpdb_cpu)
+    add_test(NAME host_certificate COMMAND test_host_certificate)
 
     # Prefer the checkout's isolated DuckDB installation. A missing oracle must
     # fail validation instead of silently narrowing coverage to C++ comparisons.

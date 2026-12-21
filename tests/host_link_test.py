@@ -53,6 +53,24 @@ class Link(unittest.TestCase):
             for worker in workers:
                 worker.result()
 
+    def test_inconclusive_batch(self):
+        leader, remote = self.pair()
+        summary, full = Partial(0), Partial(0)
+        summary.full = full
+        summary.merge = lambda rows: None
+        first, second = Partial(1), Partial(1)
+        plans = {"2/pinned/cert/8": (first, 2, 8), "2/pinned/packed/8": (second, 2, 8)}
+        with ThreadPoolExecutor(1) as pool:
+            worker = pool.submit(serve, remote, plans)
+            try:
+                rows, timing = issue([leader], b"2/pinned/cert/8", summary, 2, 8)
+                self.assertTrue(timing["fallback"])
+                self.assertEqual(rows, [[i, i+100] for i in range(1, 9)])
+                self.assertEqual([p.calls for p in (first, second, summary, full)], [8]*4)
+            finally:
+                leader.send(b"")
+            worker.result()
+
     def test_bad_frame(self):
         leader, worker = self.pair(remote_key=b"x" * 32)
         leader.send(b"hello")

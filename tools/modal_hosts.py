@@ -148,7 +148,8 @@ def main(output: str, candidates: int = 8, hosts: int = 4, blocks: bool = False)
     commit = text("git", "-C", ROOT, "rev-parse", "HEAD")
     start = time.monotonic()
     nodes, (cases, samples) = launch(candidates, hosts, blocks)
-    meta = dict(commit=commit, image=CUDA_IMAGE, blocks=blocks, width=len(nodes), nodes=nodes, route="i6pn",
+    meta = dict(commit=commit, image=CUDA_IMAGE, blocks=blocks, certified=blocks,
+                width=len(nodes), nodes=nodes, route="i6pn",
                 scales=sorted({int(key.split("/")[0]) for key in cases}),
                 seed=42, warmups=5, rounds=30, remote_seconds=time.monotonic()-start)
     dest.mkdir(parents=True)

@@ -38,7 +38,18 @@ def issue(peers, command, plan, width, batch):
     begin = clock()
     answers = [plan.merge(result) for result in rows]
     end = clock()
-    return answers, dict(ms=(end - start)/1e6, rank_ms=durations, merge_ms=(end - begin)/1e6)
+    timing = dict(ms=(end - start)/1e6, rank_ms=durations, merge_ms=(end - begin)/1e6)
+    if b"/cert/" in command:
+        # If a missing contribution can still win, recompute the entire
+        # immutable batch with full replies. Charge both passes to this call.
+        timing["fallback"] = any(answer is None for answer in answers)
+        if timing["fallback"]:
+            retry = command.replace(b"/cert/", b"/packed/")
+            answers, extra = issue(peers, retry, plan.full, width, batch)
+            timing["ms"] = (clock() - start)/1e6
+            timing["merge_ms"] += extra["merge_ms"]
+            timing["rank_ms"] = [a+b for a, b in zip(durations, extra["rank_ms"])]
+    return answers, timing
 
 
 def serve(peer, plans):

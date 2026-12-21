@@ -1,6 +1,12 @@
 # WarpDB progress
 
-**Current stage** · Distributed block reduction and validation
+**Current stage** · Exact sparse replies and matched one-host controls
+
+## 2026-12-21 · Measure eight A10 hosts and reduce network traffic
+
+[Eight hosts](https://modal.com/apps/ayan-goel/main/ap-kv8JWnMhyRRxXkuhq7mki3) completed [900 observations](../reports/blocks/samples.jsonl). Offline replay verified all 30 configurations. The new bank passed four sanitizer checks. Both CPU presets passed 13/13 tests and [GPU acceptance](https://modal.com/apps/ayan-goel/main/ap-PU0HkppBmU9FhJr9X1T8Bb) passed 33/33 tests and 30 sanitizer checks. One-host CPU staging beat GPU reduction for pinned latency (41.85 vs 44.76 ms). Eight hosts took 7.50 ms with packed replies. Resident latency stopped improving beyond two hosts.
+
+Added [certified replies](decisions/038-certified-merge.md) and an extra one-host staged throughput control. A local analysis of these eight blocks found one global winner ranked 674th on one host. The 1,024-slot setting was chosen with knowledge of this fixture. It is a workload-specific experiment. Native adversarial and randomized checks and 14 Python host tests passed including full-batch fallback. Next compare both reply formats on the same hosts.
 
 ## 2026-12-21 · Scale the trade comparison beyond one rank plan
 
