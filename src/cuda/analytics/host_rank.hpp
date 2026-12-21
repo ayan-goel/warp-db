@@ -2,6 +2,8 @@
 
 #include "prepared.hpp"
 
+struct CUstream_st;
+
 namespace warpdb::analytics {
 
 // A local top ten can discard a global winner. Export every portfolio in
@@ -9,13 +11,17 @@ namespace warpdb::analytics {
 Plan prepare_host_rank(const Tape&, bool resident);
 Plan prepare_packed_rank(const Tape&, bool resident);
 
-class FastTape;
+// Optional statistics describe the complete image and the selected prefix.
+Plan prepare_window_rank(const Tape&, bool resident, bool prune, bool direct,
+                         std::size_t* sizes = nullptr);
+
 class RankGraph;
 
 // The dense rank owns both the graph and its captured buffers. A bank
 // borrows them only while the caller retains exclusive use of that rank.
 struct BankSource {
-    FastTape* tape{};
+    CUstream_st* stream{};
+    unsigned long long* totals{};
     RankGraph* graph{};
     unsigned groups{};
 };

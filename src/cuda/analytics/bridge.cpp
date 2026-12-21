@@ -149,6 +149,15 @@ extern "C" int prepare_blocks(Prepared* const* plans, unsigned count, bool packe
     });
 }
 
+extern "C" int prepare_window(const warpdb::Tape* tape, bool resident, bool prune, bool direct,
+                              Prepared** out, std::size_t* sizes, std::size_t capacity) noexcept {
+    return invoke([&] {
+        if (!out || !tape || !sizes || capacity < 2) throw std::invalid_argument("invalid window arguments");
+        *out = warpdb::analytics::prepare_window_rank(*tape, resident, prune, direct, sizes).release();
+        return 0;
+    });
+}
+
 extern "C" int prepare_host(const warpdb::Tape* tape, bool resident, bool packed,
                             Prepared** out) noexcept {
     return invoke([&] {

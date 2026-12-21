@@ -9,7 +9,8 @@ namespace warpdb::analytics {
 // rank-local work so all peers still enter NCCL in the same host order.
 class RankGraph {
 public:
-    explicit RankGraph(FastTape& tape) : stream_(tape.stream()) {
+    template<class Source>
+    explicit RankGraph(Source& tape) : stream_(tape.stream()) {
         cudaGraph_t graph{};
         cuda::check(cudaStreamBeginCapture(stream_, cudaStreamCaptureModeThreadLocal),
                     "begin rank capture");

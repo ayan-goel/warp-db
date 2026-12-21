@@ -668,6 +668,10 @@ python -m cluster worker --coordinator "$HOST:7300" --engine build/cuda-release/
 
 The coordinator emits one JSON record with both attempts, topology, shard digests, counts, transfer metrics and verified rows. Keep fault injection separate from performance measurements.
 
+### Time-partitioned trade execution
+
+Use the opt-in [time and symbol layout](docs/decisions/041-window-pack.md) for the exact 100 inclusive to 110 exclusive query. Encode all trades before any pruning. Each call computes quantities and weighted deltas from rows, applies every label and returns complete portfolio sums and counts using [one of two warp reductions](docs/decisions/042-window-kernel.md). Compare a full pinned upload, a selected time partition upload and a preloaded device image. Keep the original layouts as explicit controls. The [rank interface](docs/decisions/043-window-transfer.md) admits mixed sources in the same local bank. Check the encoder locally with CTest and all device plans on Modal.
+
 ### Cross-host trade query
 
 Use only the GPU model and GPUs per host in the multi-host chart subtitle. Keep the workload, baseline and batch details alongside the plot.

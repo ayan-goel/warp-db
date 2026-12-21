@@ -1,6 +1,10 @@
 # WarpDB progress
 
-**Current stage** · Local trade execution and host transfer experiments
+**Current stage** · Local CUDA and transfer experiments
+
+## 2026-12-21 · Integrate partitioned trade scans
+
+Added a [lossless encoder](decisions/041-window-pack.md), two [warp reductions](decisions/042-window-kernel.md) and [full, pruned and resident inputs](decisions/043-window-transfer.md). CPU round trips passed optimized and sanitizer checks. Independent arithmetic emulation matched all segment lengths from 1 to 768. Added GPU cases for boundary values, mixed banks, invalid inputs, overflow and 1,000 seeds. Next verify CUDA execution and compare against prior layouts on the same A10.
 
 ## 2026-12-21 · Label host charts by hardware
 

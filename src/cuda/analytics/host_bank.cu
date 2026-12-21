@@ -64,7 +64,7 @@ public:
             if (ranks[i].groups != groups || std::find(plans, plans + i, plans[i]) != plans + i) {
                 throw std::invalid_argument("incompatible or duplicate bank rank");
             }
-            input.totals[i] = ranks[i].tape->totals();
+            input.totals[i] = ranks[i].totals;
         }
         Word* ptr{};
         cuda::check(cudaMallocHost(&ptr, result.bytes()), "allocate bank output");
@@ -74,15 +74,15 @@ public:
     ~Bank() override {
         // A failed submission may interrupt the event join. Drain all sources
         // before releasing the result storage or returning the plans to callers.
-        for (unsigned i = 0; i < count; ++i) cudaStreamSynchronize(ranks[i].tape->stream());
+        for (unsigned i = 0; i < count; ++i) cudaStreamSynchronize(ranks[i].stream);
     }
 
     int execute(void* out, std::size_t bytes) override {
         if (!out || bytes < words * sizeof(Word)) throw std::invalid_argument("short bank output");
-        const auto stream = ranks[0].tape->stream();
+        const auto stream = ranks[0].stream;
         for (unsigned i = 0; i < count; ++i) {
             ranks[i].graph->launch();
-            if (i) done[i].record(ranks[i].tape->stream());
+            if (i) done[i].record(ranks[i].stream);
         }
         // Each graph owns its streams and scratch. Wait on the root stream
         // only after submitting all chunks, allowing independent local work.

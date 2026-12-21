@@ -1,5 +1,6 @@
 #include "host_rank.hpp"
 #include "rank_graph.hpp"
+#include "window_tape.hpp"
 
 #include <algorithm>
 #include <cstring>
@@ -29,10 +30,12 @@ struct FreeHost {
     void operator()(Word* ptr) const noexcept { cudaFreeHost(ptr); }
 };
 
+template<class Source>
 class HostRank final : public Prepared {
 public:
-    HostRank(const Tape& input, bool resident, bool packed)
-        : tape(input, resident, resident), graph(tape), groups(input.portfolios()),
+    template<class... Args>
+    HostRank(const Tape& input, bool packed, Args... args)
+        : tape(input, args...), graph(tape), groups(input.portfolios()),
           blocks(packed ? (groups + block_size - 1) / block_size : 0),
           words(packed ? groups : 2 * groups), encoded(packed ? groups + blocks : 0) {
         cuda::check(cudaGetDevice(&device), "identify host rank device");
@@ -53,7 +56,7 @@ public:
         if (blocks || current != device) {
             throw std::invalid_argument("expected a dense rank on the bank device");
         }
-        return {&tape, &graph, groups};
+        return {tape.stream(), tape.totals(), &graph, groups};
     }
 
     int execute(void* out, std::size_t bytes) override {
@@ -85,7 +88,7 @@ public:
 private:
     std::size_t transfer_bytes() const { return (words + blocks) * sizeof(Word); }
 
-    FastTape tape;
+    Source tape;
     RankGraph graph;
     unsigned groups, blocks, words;
     int device{};
@@ -96,17 +99,21 @@ private:
 } // namespace
 
 BankSource bank_source(Prepared* plan) {
-    auto* rank = dynamic_cast<HostRank*>(plan);
-    if (!rank) throw std::invalid_argument("expected a host rank");
-    return rank->borrow();
+    if (auto* rank = dynamic_cast<HostRank<FastTape>*>(plan)) return rank->borrow();
+    if (auto* rank = dynamic_cast<HostRank<WindowTape>*>(plan)) return rank->borrow();
+    throw std::invalid_argument("expected a host rank");
 }
 
 Plan prepare_host_rank(const Tape& input, bool resident) {
-    return std::make_unique<HostRank>(input, resident, false);
+    return std::make_unique<HostRank<FastTape>>(input, false, resident, resident);
 }
 
 Plan prepare_packed_rank(const Tape& input, bool resident) {
-    return std::make_unique<HostRank>(input, resident, true);
+    return std::make_unique<HostRank<FastTape>>(input, true, resident, resident);
+}
+
+Plan prepare_window_rank(const Tape& input, bool resident, bool prune, bool direct, std::size_t* sizes) {
+    return std::make_unique<HostRank<WindowTape>>(input, false, resident, prune, direct, sizes);
 }
 
 } // namespace warpdb::analytics
