@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 390" role="img">
+<title>Persistent query activities on concentrated E1</title>
+<rect width="1120" height="390" rx="14" fill="#f7f9fc"/>
+<g font-family="Helvetica,Arial,sans-serif" fill="#14293e">
+<text x="28" y="42" font-size="25" font-weight="700" text-anchor="start">Concentrated join on one GPU</text>
+<text x="28" y="71" font-size="16" font-weight="400" text-anchor="start">62 CUPTI events   /   9.843 ms from first activity to last   /   Persistent expansion</text>
+<path stroke="#cbd5e1" d="M124.0 114v191"/>
+<text x="124.0" y="105" font-size="13" font-weight="400" text-anchor="middle">0 ms</text>
+<path stroke="#cbd5e1" d="M213.60477892154248 114v191"/>
+<text x="213.60477892154248" y="105" font-size="13" font-weight="400" text-anchor="middle">1 ms</text>
+<path stroke="#cbd5e1" d="M303.20955784308495 114v191"/>
+<text x="303.20955784308495" y="105" font-size="13" font-weight="400" text-anchor="middle">2 ms</text>
+<path stroke="#cbd5e1" d="M392.81433676462746 114v191"/>
+<text x="392.81433676462746" y="105" font-size="13" font-weight="400" text-anchor="middle">3 ms</text>
+<path stroke="#cbd5e1" d="M482.4191156861699 114v191"/>
+<text x="482.4191156861699" y="105" font-size="13" font-weight="400" text-anchor="middle">4 ms</text>
+<path stroke="#cbd5e1" d="M572.0238946077124 114v191"/>
+<text x="572.0238946077124" y="105" font-size="13" font-weight="400" text-anchor="middle">5 ms</text>
+<path stroke="#cbd5e1" d="M661.6286735292549 114v191"/>
+<text x="661.6286735292549" y="105" font-size="13" font-weight="400" text-anchor="middle">6 ms</text>
+<path stroke="#cbd5e1" d="M751.2334524507974 114v191"/>
+<text x="751.2334524507974" y="105" font-size="13" font-weight="400" text-anchor="middle">7 ms</text>
+<path stroke="#cbd5e1" d="M840.8382313723398 114v191"/>
+<text x="840.8382313723398" y="105" font-size="13" font-weight="400" text-anchor="middle">8 ms</text>
+<path stroke="#cbd5e1" d="M930.4430102938823 114v191"/>
+<text x="930.4430102938823" y="105" font-size="13" font-weight="400" text-anchor="middle">9 ms</text>
+<text x="1092" y="105" font-size="13" font-weight="600" text-anchor="end">Sum</text>
+<text x="28" y="137" font-size="15" font-weight="600" text-anchor="start">Upload</text>
+<rect x="124" y="119" width="882" height="25" fill="#e5ecf3"/>
+<rect x="124.000" y="119" width="7.708" height="25" fill="#1268b2"><title>HtoD · 0.000000 ms · 86.027 µs · stream 13</title></rect>
+<rect x="207.594" y="119" width="7.685" height="25" fill="#1268b2"><title>HtoD · 0.932921 ms · 85.771 µs · stream 13</title></rect>
+<rect x="215.374" y="119" width="3.884" height="25" fill="#1268b2"><title>HtoD · 1.019747 ms · 43.350 µs · stream 13</title></rect>
+<rect x="572.610" y="119" width="73.403" height="25" fill="#1268b2"><title>HtoD · 5.006536 ms · 819.189 µs · stream 13</title></rect>
+<rect x="808.861" y="119" width="3.907" height="25" fill="#1268b2"><title>HtoD · 7.643130 ms · 43.605 µs · stream 13</title></rect>
+<rect x="855.946" y="119" width="73.584" height="25" fill="#1268b2"><title>HtoD · 8.168600 ms · 821.205 µs · stream 13</title></rect>
+<text x="1092" y="137" font-size="14" font-weight="500" text-anchor="end">1.899 ms</text>
+<text x="28" y="176" font-size="15" font-weight="600" text-anchor="start">Reset</text>
+<rect x="124" y="158" width="882" height="25" fill="#e5ecf3"/>
+<rect x="219.763" y="158" width="1.200" height="25" fill="#997324"><title>memset · 1.068727 ms · 0.352 µs · stream 13</title></rect>
+<rect x="752.420" y="158" width="1.200" height="25" fill="#997324"><title>memset · 7.013238 ms · 0.704 µs · stream 13</title></rect>
+<rect x="752.572" y="158" width="1.200" height="25" fill="#997324"><title>memset · 7.014934 ms · 0.544 µs · stream 13</title></rect>
+<rect x="758.692" y="158" width="1.200" height="25" fill="#997324"><title>memset · 7.083237 ms · 1.728 µs · stream 13</title></rect>
+<rect x="778.225" y="158" width="1.200" height="25" fill="#997324"><title>memset · 7.301231 ms · 2.079 µs · stream 13</title></rect>
+<rect x="788.557" y="158" width="1.200" height="25" fill="#997324"><title>memset · 7.416530 ms · 2.080 µs · stream 13</title></rect>
+<rect x="798.710" y="158" width="1.200" height="25" fill="#997324"><title>memset · 7.529846 ms · 2.016 µs · stream 13</title></rect>
+<rect x="929.730" y="158" width="1.200" height="25" fill="#997324"><title>memset · 8.992044 ms · 0.352 µs · stream 13</title></rect>
+<rect x="929.851" y="158" width="1.200" height="25" fill="#997324"><title>memset · 8.993388 ms · 0.544 µs · stream 13</title></rect>
+<rect x="933.035" y="158" width="1.200" height="25" fill="#997324"><title>memset · 9.028931 ms · 1.664 µs · stream 13</title></rect>
+<rect x="944.020" y="158" width="1.200" height="25" fill="#997324"><title>memset · 9.151525 ms · 1.855 µs · stream 13</title></rect>
+<rect x="949.507" y="158" width="1.200" height="25" fill="#997324"><title>memset · 9.212757 ms · 1.888 µs · stream 13</title></rect>
+<rect x="953.647" y="158" width="1.200" height="25" fill="#997324"><title>memset · 9.258954 ms · 1.791 µs · stream 13</title></rect>
+<rect x="962.848" y="158" width="1.200" height="25" fill="#997324"><title>memset · 9.361648 ms · 1.760 µs · stream 13</title></rect>
+<rect x="963.224" y="158" width="1.200" height="25" fill="#997324"><title>memset · 9.365839 ms · 1.248 µs · stream 13</title></rect>
+<rect x="985.188" y="158" width="1.200" height="25" fill="#997324"><title>memset · 9.610963 ms · 0.384 µs · stream 13</title></rect>
+<rect x="1005.341" y="158" width="1.200" height="25" fill="#997324"><title>memset · 9.835867 ms · 0.352 µs · stream 13</title></rect>
+<text x="1092" y="176" font-size="14" font-weight="500" text-anchor="end">0.021 ms</text>
+<text x="28" y="215" font-size="15" font-weight="600" text-anchor="start">Kernels</text>
+<rect x="124" y="197" width="882" height="25" fill="#e5ecf3"/>
+<rect x="290.546" y="197" width="1.200" height="25" fill="#098474"><title>_ZN6warpdb4cuda45_GLOBAL__N__81b6cc58_12_selection_cu_13c445256filterEPKlmllPjPm · 1.858676 ms · 2.687 µs · stream 13</title></rect>
+<rect x="307.041" y="197" width="1.200" height="25" fill="#098474"><title>_ZN6warpdb4cuda39_GLOBAL__N__983f46b9_7_scan_cu_32b6e7e311scan_blocksEPKmPmmS4_ · 2.042758 ms · 2.335 µs · stream 13</title></rect>
+<rect x="307.700" y="197" width="1.200" height="25" fill="#098474"><title>_ZN6warpdb4cuda39_GLOBAL__N__983f46b9_7_scan_cu_32b6e7e311scan_blocksEPKmPmmS4_ · 2.050116 ms · 2.016 µs · stream 13</title></rect>
+<rect x="309.145" y="197" width="1.200" height="25" fill="#098474"><title>_ZN6warpdb4cuda39_GLOBAL__N__983f46b9_7_scan_cu_32b6e7e312add_prefixesEPmmPKm · 2.066240 ms · 1.376 µs · stream 13</title></rect>
+<rect x="311.329" y="197" width="1.200" height="25" fill="#098474"><title>_ZN6warpdb4cuda45_GLOBAL__N__81b6cc58_12_selection_cu_13c445257scatterEPKjPKmPKlPKiPmPlPj · 2.090618 ms · 3.167 µs · stream 13</title></rect>
+<rect x="749.656" y="197" width="2.683" height="25" fill="#098474"><title>_ZN6warpdb4cuda39_GLOBAL__N__16cf2692_7_join_cu_6a2e12439init_rowsEPmm · 6.982398 ms · 29.945 µs · stream 13</title></rect>
+<rect x="755.670" y="197" width="2.460" height="25" fill="#098474"><title>_ZN3cub17CUB_200700_750_NS30DeviceRadixSortHistogramKernelINS0_21DeviceRadixSortPolicyIimjE9Policy900ELb0EijNS0_6detail21identity_decomposer_tEEEvPT2_PKT1_S7_iiT3_ · 7.049517 ms · 27.450 µs · stream 13</title></rect>
+<rect x="758.468" y="197" width="1.200" height="25" fill="#098474"><title>_ZN3cub17CUB_200700_750_NS33DeviceRadixSortExclusiveSumKernelINS0_21DeviceRadixSortPolicyIimjE9Policy900EjEEvPT0_ · 7.080742 ms · 1.887 µs · stream 13</title></rect>
+<rect x="768.307" y="197" width="9.858" height="25" fill="#098474"><title>_ZN3cub17CUB_200700_750_NS29DeviceRadixSortOnesweepKernelINS0_21DeviceRadixSortPolicyIimjE9Policy900ELb0EimjiiNS0_6detail21identity_decomposer_tEEEvPT5_S8_PT3_PKS9_PT1_PKSD_PT2_PKSH_T4_iiT6_ · 7.190538 ms · 110.021 µs · stream 13</title></rect>
+<rect x="778.466" y="197" width="10.025" height="25" fill="#098474"><title>_ZN3cub17CUB_200700_750_NS29DeviceRadixSortOnesweepKernelINS0_21DeviceRadixSortPolicyIimjE9Policy900ELb0EimjiiNS0_6detail21identity_decomposer_tEEEvPT5_S8_PT3_PKS9_PT1_PKSD_PT2_PKSH_T4_iiT6_ · 7.303918 ms · 111.877 µs · stream 13</title></rect>
+<rect x="788.792" y="197" width="9.838" height="25" fill="#098474"><title>_ZN3cub17CUB_200700_750_NS29DeviceRadixSortOnesweepKernelINS0_21DeviceRadixSortPolicyIimjE9Policy900ELb0EimjiiNS0_6detail21identity_decomposer_tEEEvPT5_S8_PT3_PKS9_PT1_PKSD_PT2_PKSH_T4_iiT6_ · 7.419154 ms · 109.797 µs · stream 13</title></rect>
+<rect x="798.954" y="197" width="9.792" height="25" fill="#098474"><title>_ZN3cub17CUB_200700_750_NS29DeviceRadixSortOnesweepKernelINS0_21DeviceRadixSortPolicyIimjE9Policy900ELb0EimjiiNS0_6detail21identity_decomposer_tEEEvPT5_S8_PT3_PKS9_PT1_PKSD_PT2_PKSH_T4_iiT6_ · 7.532566 ms · 109.285 µs · stream 13</title></rect>
+<rect x="813.215" y="197" width="2.354" height="25" fill="#098474"><title>_ZN6warpdb4cuda39_GLOBAL__N__16cf2692_7_join_cu_6a2e12435probeEPKimS3_PKmmPmS6_ · 7.691726 ms · 26.266 µs · stream 13</title></rect>
+<rect x="815.623" y="197" width="1.200" height="25" fill="#098474"><title>_ZN6warpdb4cuda39_GLOBAL__N__983f46b9_7_scan_cu_32b6e7e311scan_blocksEPKmPmmS4_ · 7.718600 ms · 9.533 µs · stream 13</title></rect>
+<rect x="816.535" y="197" width="1.200" height="25" fill="#098474"><title>_ZN6warpdb4cuda39_GLOBAL__N__983f46b9_7_scan_cu_32b6e7e311scan_blocksEPKmPmmS4_ · 7.728773 ms · 2.016 µs · stream 13</title></rect>
+<rect x="816.770" y="197" width="1.200" height="25" fill="#098474"><title>_ZN6warpdb4cuda39_GLOBAL__N__983f46b9_7_scan_cu_32b6e7e311scan_blocksEPKmPmmS4_ · 7.731396 ms · 1.984 µs · stream 13</title></rect>
+<rect x="817.005" y="197" width="1.200" height="25" fill="#098474"><title>_ZN6warpdb4cuda39_GLOBAL__N__983f46b9_7_scan_cu_32b6e7e312add_prefixesEPmmPKm · 7.734020 ms · 1.375 µs · stream 13</title></rect>
+<rect x="817.183" y="197" width="1.200" height="25" fill="#098474"><title>_ZN6warpdb4cuda39_GLOBAL__N__983f46b9_7_scan_cu_32b6e7e312add_prefixesEPmmPKm · 7.736003 ms · 2.080 µs · stream 13</title></rect>
+<rect x="930.306" y="197" width="2.199" height="25" fill="#098474"><title>_ZN3cub17CUB_200700_750_NS30DeviceRadixSortHistogramKernelINS0_21DeviceRadixSortPolicyIiNS0_8NullTypeEjE9Policy900ELb0EijNS0_6detail21identity_decomposer_tEEEvPT2_PKT1_S8_iiT3_ · 8.998474 ms · 24.538 µs · stream 13</title></rect>
+<rect x="932.823" y="197" width="1.200" height="25" fill="#098474"><title>_ZN3cub17CUB_200700_750_NS33DeviceRadixSortExclusiveSumKernelINS0_21DeviceRadixSortPolicyIiNS0_8NullTypeEjE9Policy900EjEEvPT0_ · 9.026564 ms · 1.759 µs · stream 13</title></rect>
+<rect x="938.837" y="197" width="5.128" height="25" fill="#098474"><title>_ZN3cub17CUB_200700_750_NS29DeviceRadixSortOnesweepKernelINS0_21DeviceRadixSortPolicyIiNS0_8NullTypeEjE9Policy900ELb0EiS3_jiiNS0_6detail21identity_decomposer_tEEEvPT5_S9_PT3_PKSA_PT1_PKSE_PT2_PKSI_T4_iiT6_ · 9.093683 ms · 57.234 µs · stream 13</title></rect>
+<rect x="944.241" y="197" width="5.206" height="25" fill="#098474"><title>_ZN3cub17CUB_200700_750_NS29DeviceRadixSortOnesweepKernelINS0_21DeviceRadixSortPolicyIiNS0_8NullTypeEjE9Policy900ELb0EiS3_jiiNS0_6detail21identity_decomposer_tEEEvPT5_S9_PT3_PKSA_PT1_PKSE_PT2_PKSI_T4_iiT6_ · 9.153988 ms · 58.098 µs · stream 13</title></rect>
+<rect x="949.731" y="197" width="3.861" height="25" fill="#098474"><title>_ZN3cub17CUB_200700_750_NS29DeviceRadixSortOnesweepKernelINS0_21DeviceRadixSortPolicyIiNS0_8NullTypeEjE9Policy900ELb0EiS3_jiiNS0_6detail21identity_decomposer_tEEEvPT5_S9_PT3_PKSA_PT1_PKSE_PT2_PKSI_T4_iiT6_ · 9.215253 ms · 43.093 µs · stream 13</title></rect>
+<rect x="953.864" y="197" width="4.051" height="25" fill="#098474"><title>_ZN3cub17CUB_200700_750_NS29DeviceRadixSortOnesweepKernelINS0_21DeviceRadixSortPolicyIiNS0_8NullTypeEjE9Policy900ELb0EiS3_jiiNS0_6detail21identity_decomposer_tEEEvPT5_S9_PT3_PKSA_PT1_PKSE_PT2_PKSI_T4_iiT6_ · 9.261385 ms · 45.205 µs · stream 13</title></rect>
+<rect x="958.262" y="197" width="1.200" height="25" fill="#098474"><title>_ZN3cub17CUB_200700_750_NS23DeviceCompactInitKernelINS0_13ScanTileStateIiLb1EEEPmEEvT_iT0_ · 9.310461 ms · 1.344 µs · stream 13</title></rect>
+<rect x="959.110" y="197" width="2.073" height="25" fill="#098474"><title>_ZN3cub17CUB_200700_750_NS23DeviceSelectSweepKernelINS0_6detail24device_select_policy_hubIiNS0_8NullTypeEiLb0ELb0EE9Policy900EPiPS4_S7_PmNS0_13ScanTileStateIiLb1EEES4_N4cuda3std3__48equal_toIvEEiLb0ELb0EEEvT0_T1_T2_T3_T4_T5_T6_T7_iNS2_7vsmem_tE · 9.319931 ms · 23.130 µs · stream 13</title></rect>
+<rect x="964.649" y="197" width="4.842" height="25" fill="#098474"><title>_ZN6warpdb4cuda41_GLOBAL__N__15ff3729_9_groups_cu_0ee452d510map_labelsEPKimNS0_6GroupsE · 9.381739 ms · 54.035 µs · stream 13</title></rect>
+<rect x="993.659" y="197" width="1.200" height="25" fill="#098474"><title>_ZN3cub17CUB_200700_750_NS23DeviceCompactInitKernelINS0_13ScanTileStateIiLb1EEEPmEEvT_iT0_ · 9.705499 ms · 1.536 µs · stream 13</title></rect>
+<rect x="994.413" y="197" width="1.200" height="25" fill="#098474"><title>_ZN3cub17CUB_200700_750_NS23DeviceSelectSweepKernelINS0_6detail24device_select_policy_hubImNS0_8NullTypeEiLb0ELb0EE9Policy900EN6thrust20THRUST_200700_750_NS17counting_iteratorImNS8_11use_defaultESA_SA_EEPS4_PmSD_NS0_13ScanTileStateIiLb1EEEN6warpdb4cuda41_GLOBAL__N__15ff3729_9_groups_cu_0ee452d58NonemptyES4_iLb0ELb0EEEvT0_T1_T2_T3_T4_T5_T6_T7_iNS2_7vsmem_tE · 9.713913 ms · 2.752 µs · stream 13</title></rect>
+<rect x="997.357" y="197" width="1.200" height="25" fill="#098474"><title>_ZN6warpdb4cuda41_GLOBAL__N__15ff3729_9_groups_cu_0ee452d512collect_sumsEPKyPKmmPl · 9.746769 ms · 1.344 µs · stream 13</title></rect>
+<rect x="1003.022" y="197" width="2.239" height="25" fill="#098474"><title>_ZN3cub17CUB_200700_750_NS31DeviceRadixSortSingleTileKernelINS0_21DeviceRadixSortPolicyIlmjE9Policy900ELb1ElmjNS0_6detail21identity_decomposer_tEEEvPKT1_PS7_PKT2_PSB_T3_iiT4_ · 9.809985 ms · 24.986 µs · stream 13</title></rect>
+<rect x="1005.690" y="197" width="1.200" height="25" fill="#098474"><title>_ZN6warpdb4cuda41_GLOBAL__N__15ff3729_9_groups_cu_0ee452d56gatherENS0_6GroupsEPKmPKlmPNS_5GroupE · 9.839770 ms · 1.824 µs · stream 13</title></rect>
+<text x="1092" y="215" font-size="14" font-weight="500" text-anchor="end">0.896 ms</text>
+<text x="28" y="254" font-size="15" font-weight="600" text-anchor="start">Expansion</text>
+<rect x="124" y="236" width="882" height="25" fill="#e5ecf3"/>
+<rect x="985.885" y="236" width="7.726" height="25" fill="#bd4e20"><title>_ZN6warpdb4cuda44_GLOBAL__N__53b5849d_11_schedule_cu_c46a9d2a7workersILb1EEEvNS0_9ExpansionEjmPy · 9.618737 ms · 86.218 µs · stream 13</title></rect>
+<text x="1092" y="254" font-size="14" font-weight="500" text-anchor="end">0.086 ms</text>
+<text x="28" y="293" font-size="15" font-weight="600" text-anchor="start">Download</text>
+<rect x="124" y="275" width="882" height="25" fill="#e5ecf3"/>
+<rect x="313.196" y="275" width="1.200" height="25" fill="#6557af"><title>DtoH · 2.111445 ms · 1.216 µs · stream 13</title></rect>
+<rect x="314.053" y="275" width="1.200" height="25" fill="#6557af"><title>DtoH · 2.121011 ms · 0.895 µs · stream 13</title></rect>
+<rect x="817.667" y="275" width="1.200" height="25" fill="#6557af"><title>DtoH · 7.741410 ms · 1.184 µs · stream 13</title></rect>
+<rect x="961.647" y="275" width="1.200" height="25" fill="#6557af"><title>DtoH · 9.348244 ms · 1.215 µs · stream 13</title></rect>
+<rect x="994.946" y="275" width="1.200" height="25" fill="#6557af"><title>DtoH · 9.719864 ms · 0.895 µs · stream 13</title></rect>
+<rect x="1005.917" y="275" width="1.200" height="25" fill="#6557af"><title>DtoH · 9.842297 ms · 0.928 µs · stream 13</title></rect>
+<text x="1092" y="293" font-size="14" font-weight="500" text-anchor="end">0.006 ms</text>
+<text x="28" y="342" font-size="15" font-weight="400" text-anchor="start">Light bars show time outside each activity type. The trace cannot identify the cause of a gap.</text>
+<text x="28" y="366" font-size="14" font-weight="400" text-anchor="start">Short events use a minimum visible width. Hover in the standalone SVG for exact durations.</text>
+</g></svg>

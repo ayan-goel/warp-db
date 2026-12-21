@@ -6,6 +6,11 @@ import math
 from collections import Counter, defaultdict
 from pathlib import Path
 
+if __package__:
+    from .timeline import render
+else:
+    from timeline import render
+
 
 MODES = ("direct", "graph", "persistent", "tasks")
 PHASES = {
@@ -112,6 +117,13 @@ def activity(path):
         ns = sum(e["end_ns"] - e["start_ns"] for e in events)
         size = sum(e["bytes"] for e in events)
         lines.append(f"| {label} | {len(events)} | {ns / 1e6:.6f} | {size:,} |")
+    try:
+        chart = render(rows)
+    except ValueError:
+        # An unfamiliar copy direction need not invalidate the numeric table.
+        return lines
+    (path.parent / "timeline.svg").write_text(chart, encoding="utf-8")
+    lines += ["", "![CUDA kernel and copy intervals](timeline.svg)"]
     return lines
 
 
@@ -145,7 +157,7 @@ def report(directory):
             lines.append(f"| {title} | {values} |")
         largest = Counter(max(r["phases"], key=lambda p: p[metric])["name"] for r in runs)
         leaders = ", ".join(f"{PHASES[k].lower()} ({n} of 4)" for k, n in largest.most_common())
-        lines += ["", f"The longest recorded {heading.lower()} intervals were {leaders}.", ""]
+        lines += ["", f"The longest recorded {heading.replace("Host", "host")} intervals were {leaders}.", ""]
     tasks = runs[-1]
     lines += ["Host times include submission and synchronization. CUDA events include "
               "stream idle gaps while the host prepares work. These timelines overlap. "

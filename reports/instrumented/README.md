@@ -43,7 +43,7 @@ The longest recorded host intervals were build, probe and scan (4 of 4).
 | Expansion | 0.0883 | 0.0881 | 0.0893 | 0.3275 |
 | Ordering and download | 0.0611 | 0.0577 | 0.0628 | 0.0639 |
 
-The longest recorded cuda stream intervals were build, probe and scan (4 of 4).
+The longest recorded CUDA stream intervals were build, probe and scan (4 of 4).
 
 Host times include submission and synchronization. CUDA events include stream idle gaps while the host prepares work. These timelines overlap. Wall time also covers setup and cleanup outside the marked phases.
 
@@ -62,5 +62,7 @@ One separate persistent query passed CPU verification. Event durations can overl
 | Other kernels | 32 | 0.895975 | 0 |
 | Device to host | 6 | 0.006333 | 276 |
 | Persistent expansion | 1 | 0.086218 | 0 |
+
+![CUDA kernel and copy intervals](timeline.svg)
 
 Phase events and activity timestamps cannot establish hardware occupancy, memory throughput or warp stall causes.

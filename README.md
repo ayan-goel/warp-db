@@ -74,6 +74,12 @@ The [complete query comparison](reports/comparison/README.md) includes transfers
 
 ![Median end-to-end query time on one Tesla T4](reports/comparison/latency.svg)
 
+### Where did the time go?
+
+The [instrumented run](reports/instrumented/README.md) records seven phases, arena usage, task counts and a separate persistent-query timeline. Open the chart to inspect individual activity durations.
+
+![GPU activity on the concentrated input](reports/instrumented/timeline.svg)
+
 ## Roadmap
 
 | Release | Scope |

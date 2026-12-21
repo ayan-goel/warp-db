@@ -559,7 +559,7 @@ Use `.venv/bin/modal run tools/modal_smoke.py --suite comparison --output report
 
 ### Profiling
 
-Run `.venv/bin/modal run tools/modal_smoke.py --suite profile --output reports/instrumented` with a fresh output directory. The [phase diagnostic](bench/phases.cpp) checks ordered concentrated E1 on four modes before and during instrumentation. A [separate process](bench/cupti.cpp) attempts CUPTI Activity capture with CUDA 12.8. Keep the exit code, errors and any partial traces. These diagnostic samples do not enter latency rankings.
+Run `.venv/bin/modal run tools/modal_smoke.py --suite profile --output reports/instrumented` with a fresh output directory. The [phase diagnostic](bench/phases.cpp) checks ordered concentrated E1 on four modes before and during instrumentation. A [separate process](bench/cupti.cpp) attempts CUPTI Activity capture with CUDA 12.8. Keep the exit code, errors and any partial traces. The [activity timeline](reports/instrumented/timeline.svg) displays intervals relative to the first CUDA activity. These diagnostic samples do not enter latency rankings.
 
 Before final release, run `.venv/bin/modal run tools/modal_profile.py --output reports/profile` with a new directory for [standalone Nsight captures](tools/modal_profile.py) on the verified concentrated query. Collect the CUDA timeline separately from the persistent kernel counters. Retain both logs and capture status even if one tool fails. A missing Nsight capture leaves the final release requirement open. Build with CUDA 12.8 and invoke the CUDA 13.2 profiling tools separately to test compatibility with the worker driver.
 

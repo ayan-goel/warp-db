@@ -1,6 +1,10 @@
 # WarpDB progress
 
-**Current stage** · M8 passed all 16 paired-GPU cases. M9 separate-host testing is next.
+**Current stage** · M8 verified. M9 is waiting for private worker capacity.
+
+## 2026-12-20 · CUPTI timeline
+
+Rendered the [62-event activity timeline](../reports/instrumented/timeline.svg) from the checked capture and inspected the result. [Decision 009](decisions/009-profiling.md) records the time origin and display limits. The renderer withheld charts for dropped and incomplete records. The offline distributed verifier also rejected seven corrupted copies of the paired GPU evidence.
 
 ## 2026-12-20 · Two T4s verified
 
