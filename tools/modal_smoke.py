@@ -12,7 +12,7 @@ WORKDIR = "/workspace/warpdb"
 CUDA_IMAGE = "nvidia/cuda:12.8.1-devel-ubuntu24.04"
 
 app = modal.App("warpdb-smoke")
-image = (
+base = (
     modal.Image.from_registry(CUDA_IMAGE, add_python="3.12")
     .entrypoint([])
     .apt_install("cmake", "g++", "make")
@@ -21,7 +21,9 @@ image = (
 
 # Limit the upload to build inputs. Developer credentials, .git, and local
 # build products must stay on the host.
-if modal.is_local():
+def sources(image):
+    if not modal.is_local():
+        return image
     for name in ("CMakeLists.txt", "CMakePresets.json"):
         image = image.add_local_file(ROOT / name, f"{WORKDIR}/{name}")
     for name in ("tools/sql.py", "tools/sql_bind.py", "tools/relay.py", "tools/__init__.py"):
@@ -31,6 +33,10 @@ if modal.is_local():
             ROOT / name, f"{WORKDIR}/{name}",
             ignore=lambda path: path.suffix not in {".cpp", ".hpp", ".cu", ".cuh", ".sql", ".py"},
         )
+    return image
+
+
+image = sources(base)
 
 
 @app.function(image=image, gpu="T4", cpu=(2, 4), memory=(4096, 12288), timeout=600, retries=0, max_containers=1)

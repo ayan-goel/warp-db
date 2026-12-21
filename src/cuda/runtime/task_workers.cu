@@ -23,6 +23,7 @@ __device__ void fail(GraphView graph, unsigned code) {
 }
 
 __device__ void hint(GraphView graph, unsigned id) {
+    if (graph.options.counter) return;
     if (!graph.rings[id % graph.options.shards].push(id)) {
         atomicAdd(&graph.counters->stats.misses, 1ULL);
     }
@@ -62,7 +63,7 @@ __device__ bool reserve(GraphView graph, unsigned id, Claim& claim) {
     return true;
 }
 
-__device__ Claim find_work(GraphView graph, unsigned& offset) {
+__device__ Claim find_work(GraphView graph, unsigned& offset, Word& attempts) {
     Claim claim{};
     if (Atomic<unsigned>(graph.counters->error).load(memory_order_acquire) ||
         !Atomic<unsigned>(graph.counters->unfinished).load(memory_order_acquire)) {
@@ -71,10 +72,21 @@ __device__ Claim find_work(GraphView graph, unsigned& offset) {
     }
     const auto shards = graph.options.shards;
     const auto home = blockIdx.x % shards;
-    for (unsigned i = 0; i < (shards > 1 ? 2u : 1u); ++i) {
+    if (graph.options.counter) {
+        // A ticket proposes a task, never ownership. A parent may still be
+        // waiting, so retain the readiness check and bounded fallback scan.
+        const auto ticket = atomicAdd(&graph.counters->ticket, 1ULL);
+        offset = static_cast<unsigned>(ticket % graph.count);
+        ++attempts;
+        if (reserve(graph, offset, claim)) return claim;
+        if (++offset == graph.count) offset = 0;
+    }
+    for (unsigned i = 0; !graph.options.counter && i < (shards > 1 ? 2u : 1u); ++i) {
         unsigned id;
         const auto queue = i ? (home + 1 + offset % (shards - 1)) % shards : home;
-        if (graph.rings[queue].pop(id) && reserve(graph, id, claim)) {
+        if (!graph.rings[queue].pop(id)) continue;
+        ++attempts;
+        if (reserve(graph, id, claim)) {
             if (i) atomicAdd(&graph.counters->stats.steals, 1ULL);
             return claim;
         }
@@ -85,6 +97,7 @@ __device__ Claim find_work(GraphView graph, unsigned& offset) {
     for (unsigned visited = 0; visited < graph.count; ++visited) {
         const auto id = offset;
         if (++offset == graph.count) offset = 0;
+        ++attempts;
         if (reserve(graph, id, claim)) return claim;
     }
     return claim;
@@ -125,10 +138,16 @@ __device__ void complete(GraphView graph, Claim claim) {
 __global__ void execute_tasks(Expansion work, GraphView graph) {
     __shared__ Claim claim;
     unsigned offset = blockIdx.x % graph.count;
+    Word attempts = 0;
     for (;;) {
-        if (!threadIdx.x) claim = find_work(graph, offset);
+        if (!threadIdx.x) claim = find_work(graph, offset, attempts);
         __syncthreads();
-        if (claim.exit) return;
+        if (claim.exit) {
+            // Count attempted reservations locally so profiling does not add
+            // a competing global atomic at every task-state probe.
+            if (!threadIdx.x) atomicAdd(&graph.counters->stats.claims, attempts);
+            return;
+        }
         if (claim.valid && claim.tile < graph.tasks[claim.task].end) {
             expand_tile(work, claim.tile, graph.options.tile_size);
         }
@@ -143,8 +162,19 @@ __global__ void execute_tasks(Expansion work, GraphView graph) {
 }
 } // namespace
 
+unsigned graph_occupancy(unsigned threads) {
+    validate_expansion_threads(threads);
+    int device, sms, active;
+    check(cudaGetDevice(&device), "get graph device");
+    check(cudaDeviceGetAttribute(&sms, cudaDevAttrMultiProcessorCount, device), "read graph SM count");
+    check(cudaOccupancyMaxActiveBlocksPerMultiprocessor(&active, execute_tasks,
+          static_cast<int>(threads), 0), "query graph occupancy");
+    if (sms <= 0 || active <= 0) throw std::runtime_error("no resident graph blocks");
+    return static_cast<unsigned>(sms) * static_cast<unsigned>(active);
+}
+
 void launch_graph(const Expansion& work, GraphView graph, const Stream& stream) {
-    execute_tasks<<<graph.options.workers, 128, 0, stream.get()>>>(work, graph);
+    execute_tasks<<<graph.options.workers, graph.options.threads, 0, stream.get()>>>(work, graph);
     check(cudaGetLastError(), "launch dependency workers");
 }
 } // namespace warpdb::cuda

@@ -1,6 +1,10 @@
 # WarpDB progress
 
-**Current stage** · M7, M8 and M9 exit tests passed. Nsight remains deferred until before final release.
+**Current stage** · E2 and E3 benchmarks are being validated.
+
+## 2026-12-20 · Performance experiments and analytics kernels
+
+Added [scheduler, dispatch and materialization controls](decisions/013-runtime-comparisons.md), a held-out query matrix and [three typed CUDA workloads](decisions/014-analytics.md). Eleven CPU tests passed, including invalid dense domains and aggregation overflow. The CUDA build, randomized checks, Compute Sanitizer and benchmark results require Modal.
 
 ## 2026-12-20 · Two-host recovery verified
 

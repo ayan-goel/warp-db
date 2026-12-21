@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <limits>
 #include <numeric>
+#include <optional>
 #include <stdexcept>
 #include <string>
 
@@ -14,6 +15,10 @@ namespace {
 using Ids = std::vector<unsigned>;
 
 void validate(const TaskGraph& graph, std::uint64_t tiles, const GraphOptions& options) {
+    validate_expansion_threads(options.threads);
+    if (options.counter && options.capacity) {
+        throw std::invalid_argument("global counter must run with hints disabled");
+    }
     // The grid must be launchable. Limit the number of ring descriptors
     // independently of their capacity, even when hints are disabled.
     if (!options.workers || !options.shards || options.shards > 1024) {
@@ -91,12 +96,13 @@ void check_completion(const Counters& result, const std::vector<TaskState>& stat
 } // namespace
 
 GraphStats run_graph(const Expansion& work, const TaskGraph& graph, const GraphOptions& options,
-                     Arena& arena, const Stream& stream) {
+                     Arena& arena, const Stream& stream, float* kernel_ms) {
     // A final partial tile still needs an owner. Avoid rounding by addition,
     // which can wrap for a terminal match count near UINT64_MAX.
     if (!options.tile_size) throw std::invalid_argument("tile size must be positive");
     const auto tiles = work.total / options.tile_size + (work.total % options.tile_size != 0);
     validate(graph, tiles, options);
+    if (kernel_ms) *kernel_ms = 0;
     if (graph.tasks.empty()) return {};
 
     const auto count = static_cast<unsigned>(graph.tasks.size());
@@ -124,7 +130,16 @@ GraphStats run_graph(const Expansion& work, const TaskGraph& graph, const GraphO
                        upload(rings, arena, stream), arena.allocate<Counters>(1)};
         check(cudaMemcpyAsync(view.counters, &result, sizeof(result), cudaMemcpyHostToDevice,
                               stream.get()), "initialize graph counters");
+        // The diagnostic interval excludes metadata uploads and counter reads.
+        // Normal query launches allocate no timing events.
+        std::optional<Event> start, stop;
+        if (kernel_ms) {
+            start.emplace();
+            stop.emplace();
+            start->record(stream);
+        }
         launch_graph(work, view, stream);
+        if (kernel_ms) stop->record(stream);
         check(cudaMemcpyAsync(&result, view.counters, sizeof(result), cudaMemcpyDeviceToHost,
                               stream.get()), "read graph counters");
         if (options.audit) {
@@ -132,6 +147,7 @@ GraphStats run_graph(const Expansion& work, const TaskGraph& graph, const GraphO
                                   cudaMemcpyDeviceToHost, stream.get()), "read task completions");
         }
         stream.wait();
+        if (kernel_ms) *kernel_ms = stop->elapsed_since(*start);
     } catch (...) {
         // Drain all pending reads and writes before the host vectors expire.
         cudaStreamSynchronize(stream.get());

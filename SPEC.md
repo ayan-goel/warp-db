@@ -440,6 +440,8 @@ Force labels as the build side and disable preaggregation in this controlled exp
 
 ### E2 · Separate partitioning from runtime effects
 
+[Decision 013](docs/decisions/013-runtime-comparisons.md) defines the controlled scheduler and pipeline matrices. Use a fixed 128-thread, 4,096-match configuration across held-out probe orders and powers of two. Measure task setup separately from device execution. Run `.venv/bin/modal run -m tools.modal_perf --suite e2 --output reports/e2` from a clean commit with a fresh output directory.
+
 | Comparison | Question |
 |---|---|
 | Static probe rows vs static output tiles | How much does splitting fix on its own? |
@@ -452,6 +454,8 @@ Force labels as the build side and disable preaggregation in this controlled exp
 Sweep 128 and 256 threads per block and 256, 1,024, 4,096 and 16,384 matches per tile. Include one worker, occupancy-derived launch sizes and a conventional overprovisioned grid. Use a held-out test set for the reported defaults. Begin at the reference size, then scale by powers of two within the device budget.
 
 ### E3 · Realistic analytics and distribution
+
+[Decision 014](docs/decisions/014-analytics.md) defines dense symbol preaggregation and compiled integer Q6 and Q3 derivatives. Prices use cents with whole discount points and a checked 64-bit sum. Execution starts from borrowed or registered host columns and returns scalar or ordered host rows. CPU-only builds do not require the shared CUDA library.
 
 - Add a trade tape with configurable timestamp selectivity, symbol skew, group cardinality and build-side duplication. Generate and publish inputs without requiring proprietary market data.
 - Add a TPC-H Q6-derived integer filter and reduction first, then a Q3-derived join pipeline as the SQL surface expands. Document every schema, arithmetic and query change. Label these as derived workloads. Reserve official query names for unchanged semantics and make no audited TPC-H claims.

@@ -1,0 +1,104 @@
+"""Reproduce E2 and E3 on Modal, returning verified samples to the checkout."""
+
+import gzip
+import json
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+import modal
+
+from tools.modal_smoke import ROOT, WORKDIR, CUDA_IMAGE, base, sources
+
+app = modal.App("warpdb-perf")
+bin_dir = Path(WORKDIR) / "build/cuda-release"
+limits = dict(cpu=(4, 4), memory=(8192, 16384), timeout=900, retries=0, max_containers=1)
+analytics_image = base.pip_install("numpy==2.3.5", "pandas==2.3.3", "cudf-cu12==25.10.0",
+                                   extra_index_url="https://pypi.nvidia.com")
+
+
+def run(*cmd, capture=False):
+    print(" ".join(map(str, cmd)), flush=True)
+    result = subprocess.run(cmd, cwd=WORKDIR, check=True, text=True,
+                            stdout=subprocess.PIPE if capture else None)
+    return result.stdout if capture else ""
+
+
+def build(*targets):
+    start = time.monotonic()
+    run("cmake", "--preset", "cuda-release", f"-DPython3_EXECUTABLE={sys.executable}")
+    args = ["--target", *targets] if targets else []
+    run("cmake", "--build", "--preset", "cuda-release", "--parallel", "4", *args)
+    return {
+        "build_seconds": time.monotonic() - start, "image": CUDA_IMAGE,
+        "gpu": run("nvidia-smi", "--query-gpu=name,uuid,driver_version,memory.total,memory.free,"
+                   "clocks.sm,power.limit", "--format=csv", capture=True),
+        "topology": run("nvidia-smi", "topo", "-m", capture=True),
+        "cuda": run("nvcc", "--version", capture=True),
+        "compiler": run("c++", "--version", capture=True).splitlines()[0],
+        "flags": (bin_dir / "CMakeFiles/warpdb_gpu.dir/flags.make").read_text(),
+        "cpu": run("lscpu", capture=True), "cpu_cores_requested": 4,
+        "clock_policy": "Modal defaults", "warmups": 5, "samples": 30,
+    }
+
+
+@app.function(image=sources(base), gpu="T4", **limits)
+def experiment():
+    meta = build()
+    run("ctest", "--preset", "cuda-release", "--no-tests=error")
+    for binary in ("dag_bench", "pipeline_bench", "gpu_analytics", "gpu_tape"):
+        for tool in ("memcheck", "initcheck", "racecheck", "synccheck"):
+            run("compute-sanitizer", "--tool", tool, "--error-exitcode", "1",
+                bin_dir / binary, "--quick")
+    records = {}
+    for name in ("dag", "pipeline", "holdout"):
+        raw = run(bin_dir / f"{name}_bench", capture=True)
+        print(f"{name} {len(raw.splitlines())} records", flush=True)
+        records[f"{name}.jsonl"] = gzip.compress(raw.encode(), mtime=0)
+    return meta, records
+
+
+@app.function(image=sources(analytics_image), gpu="T4", **limits)
+def engines():
+    meta = build("gpu_analytics", "gpu_tape")
+    run(bin_dir / "gpu_analytics")
+    run(bin_dir / "gpu_tape")
+    return collect(meta, "compare")
+
+
+@app.function(image=sources(base.pip_install("numpy==2.3.5")), gpu="T4:2", **limits)
+def scale():
+    meta = build("warpdb_analytics")
+    return collect(meta, "scale")
+
+
+def collect(metadata, suite):
+    run(sys.executable, "-m", f"bench.engines.{suite}", "build/results")
+    files = {p.name: gzip.compress(p.read_bytes(), mtime=0)
+             for p in (Path(WORKDIR) / "build/results").glob("*.json*")}
+    if not files:
+        raise RuntimeError("no benchmark evidence returned")
+    return metadata, files
+
+
+@app.local_entrypoint()
+def main(suite: str, output: str):
+    dest = Path(output)
+    if dest.exists():
+        raise FileExistsError(dest)
+    if subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT):
+        raise RuntimeError("record from a clean checkout")
+    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    start = time.monotonic()
+    meta, records = {"e2": experiment, "engines": engines, "scale": scale}[suite].remote()
+    meta.update(commit=revision, suite=suite, remote_seconds=time.monotonic() - start)
+    dest.mkdir(parents=True)
+    (dest / "manifest.json").write_text(json.dumps(meta, indent=2) + "\n")
+    for filename, payload in records.items():
+        (dest / filename).write_bytes(gzip.decompress(payload))
+    # Keep measured records even if report validation fails locally.
+    scripts = {"e2": [("ablation_report.py", dest), ("holdout_report.py", dest / "holdout.jsonl")],
+               "engines": [("engines/report.py", dest)], "scale": [("engines/scale_report.py", dest)]}
+    for script, path in scripts[suite]:
+        subprocess.run([sys.executable, ROOT / "bench" / script, path], check=True)

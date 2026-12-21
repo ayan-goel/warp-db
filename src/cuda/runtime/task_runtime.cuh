@@ -12,13 +12,17 @@ struct GraphOptions {
     unsigned shards = 1;
     unsigned delay = 0;
     bool audit = false;
+    unsigned threads = 128;
+    bool counter = false;
 };
 
 struct GraphStats {
-    unsigned long long completed, tiles, scans, steals, misses;
+    unsigned long long completed, tiles, scans, steals, misses, claims;
 };
 
+[[nodiscard]] unsigned graph_occupancy(unsigned threads);
 [[nodiscard]] GraphStats run_graph(const Expansion&, const TaskGraph&,
-                                   const GraphOptions&, Arena&, const Stream&);
+                                   const GraphOptions&, Arena&, const Stream&,
+                                   float* kernel_ms = nullptr);
 
 } // namespace warpdb::cuda

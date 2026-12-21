@@ -16,6 +16,7 @@ struct TaskState {
 struct Counters {
     GraphStats stats;
     unsigned unfinished, error;
+    unsigned long long ticket = 0;
 };
 
 struct GraphView {
