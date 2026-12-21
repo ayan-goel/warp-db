@@ -1,6 +1,10 @@
 # WarpDB progress
 
-**Current stage** · M8 passed. Retrying M9 with alternate GPU models.
+**Current stage** · M9 recovery passed through a local queue simulation. Separate GPU hosts remain to be verified.
+
+## 2026-12-20 · Private connectivity fallback
+
+The [second two-host job](https://modal.com/apps/ayan-goel/main/ap-P4xB5o4QApbtOYZj5MBq4m) built the rank binaries twice but timed out at registration on both attempts. No answer was published. Added a private reachability probe and [queue relay](decisions/012-gpu-transport.md). A local test using two CPU ranks and in-memory channels propagated the rank exit and returned the exact reference answer on attempt two.
 
 ## 2026-12-20 · Limit idle GPU time
 

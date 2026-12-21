@@ -103,7 +103,9 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME cluster_loopback COMMAND "${Python3_EXECUTABLE}"
              "${PROJECT_SOURCE_DIR}/tests/cluster_test.py" $<TARGET_FILE:rank_engine>)
-    set_tests_properties(cluster_loopback PROPERTIES TIMEOUT 150)
+    add_test(NAME cluster_relay COMMAND "${Python3_EXECUTABLE}"
+             "${PROJECT_SOURCE_DIR}/tests/cluster_relay.py" $<TARGET_FILE:rank_engine>)
+    set_tests_properties(cluster_loopback cluster_relay PROPERTIES TIMEOUT 150)
     add_test(NAME sql_binding COMMAND "${Python3_EXECUTABLE}"
              "${PROJECT_SOURCE_DIR}/tests/sql.py" $<TARGET_FILE:query> ${oracle_args})
     add_test(NAME duckdb_oracle COMMAND "${Python3_EXECUTABLE}"

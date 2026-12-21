@@ -24,7 +24,7 @@ image = (
 if modal.is_local():
     for name in ("CMakeLists.txt", "CMakePresets.json"):
         image = image.add_local_file(ROOT / name, f"{WORKDIR}/{name}")
-    for name in ("tools/sql.py", "tools/sql_bind.py"):
+    for name in ("tools/sql.py", "tools/sql_bind.py", "tools/relay.py", "tools/__init__.py"):
         image = image.add_local_file(ROOT / name, f"{WORKDIR}/{name}")
     for name in ("apps", "src", "include", "tests", "queries", "bench", "cluster"):
         image = image.add_local_dir(

@@ -3,12 +3,11 @@
 import json
 from pathlib import Path
 import secrets
-import socket
 import subprocess
 
 import modal
 
-from tools import cluster_checks as checks
+from tools import cluster_checks as checks, relay
 from tools.modal_smoke import CUDA_IMAGE, ROOT, image
 
 app = modal.App("warpdb-exchange")
@@ -25,6 +24,9 @@ def single_node():
 
 @app.function(gpu="T4", **PRIVATE)
 def leader(queue):
+    address = relay.probe(queue)
+    route = "i6pn" if address else "queue"
+    print(f"Selected private route: {route}", flush=True)
     node = checks.prepare(1)
     expected = checks.oracle("concentrated")
     peer = queue.get(partition="ready", timeout=180)
@@ -33,30 +35,37 @@ def leader(queue):
     if (node["boot_digest"] == peer["boot_digest"]
             or node["gpus"][0].split(",")[0] == peer["gpus"][0].split(",")[0]):
         raise RuntimeError("distinct GPU hosts could not be verified")
-    address = socket.getaddrinfo("i6pn.modal.local", None, socket.AF_INET6)[0][4][0]
     runs = []
     for index, (strategy, retry) in enumerate(CASES):
-        endpoint = f"{address}:{7300 + index}"
-        # The short-lived queue carries rendezvous data only. Never put
-        # session credentials or the private address in a saved result.
+        endpoint = f"{address}:{7300 + index}" if address else None
+        print(f"Checking {strategy} retry={retry}", flush=True)
+        # Session keys stay inside the ephemeral job and out of saved results.
         key = secrets.token_hex(32)
         queue.put((endpoint, key), partition="start")
-        result = checks.coordinate(endpoint, key, strategy, retry)
+        if endpoint:
+            result = checks.coordinate(endpoint, key, strategy, retry)
+        else:
+            result = relay.run(queue, index, retry, 0,
+                               lambda local: checks.coordinate(local, key, strategy, retry))
         checks.validate(result, expected, retry)
         registered = [result["ranks"][r]["boot_digest"] for r in ("0", "1")]
         if registered != [node["boot_digest"], peer["boot_digest"]]:
             raise RuntimeError("rank map disagrees with worker registration")
         runs.append(result)
-    return {"nodes": [node, peer], "runs": runs, "single_gpu_verified": True}
+    return {"route": route, "nodes": [node, peer], "runs": runs, "single_gpu_verified": True}
 
 
 @app.function(gpu=["A10", "L4", "L40S"], **PRIVATE)
 def follower(queue):
     queue.put(True, partition="scheduled")
+    relay.respond(queue)
     queue.put(checks.prepare(1), partition="ready")
-    for _ in CASES:
+    for index, (_, retry) in enumerate(CASES):
         endpoint, key = queue.get(partition="start", timeout=180)
-        checks.worker(endpoint, 1, key)
+        if endpoint:
+            checks.worker(endpoint, 1, key)
+        else:
+            relay.run(queue, index, retry, 1, lambda local: checks.worker(local, 1, key))
 
 
 def separate_nodes():
