@@ -42,8 +42,10 @@ public:
 
     cudaEvent_t get() const { return event_; }
 
-    void record(const Stream& stream) {
-        check(cudaEventRecord(event_, stream.get()), "record event");
+    void record(const Stream& stream) { record(stream.get()); }
+
+    void record(cudaStream_t stream) {
+        check(cudaEventRecord(event_, stream), "record event");
     }
 
     float elapsed_since(const Event& start) const {

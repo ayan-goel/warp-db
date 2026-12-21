@@ -1,6 +1,10 @@
 # WarpDB progress
 
-**Current stage** · Preparing matched GPU reduction and process controls.
+**Current stage** · Rechecking the rank diagnostic stream interface.
+
+## 2026-12-21 · Accept native streams when recording events
+
+The [second compile](https://modal.com/apps/ayan-goel/main/ap-Q1Pul767mDuCnL2iFFSVBC) reached the collective C++ target and rejected a borrowed stream argument. Added an explicit overload for native CUDA streams, retaining the owning wrapper interface. No results were produced.
 
 ## 2026-12-21 · Strong and weak scaling protocol
 
