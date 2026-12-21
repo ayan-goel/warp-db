@@ -1,5 +1,5 @@
 #include "engine/tape.hpp"
-#include "arena.cuh"
+#include "snapshot.cuh"
 #include "groups.cuh"
 
 #include <algorithm>
@@ -75,6 +75,52 @@ Totals zeroed(unsigned n, Arena& arena, const Stream& stream) {
 }
 
 unsigned blocks(unsigned n) { return (n + threads - 1) / threads; }
+std::vector<Group> portfolios(const Key* build, const Key* portfolio, unsigned labels,
+                              unsigned groups, Totals trades, Totals output, Key* keys,
+                              TurnoverPlan plan, Arena& arena, const Stream& stream,
+                              bool combine_labels) {
+    const auto grid = blocks(std::max(groups, labels));
+    if (combine_labels) {
+        by_portfolio<true><<<grid, threads, 0, stream.get()>>>(
+            labels, build, portfolio, trades, output, keys, groups);
+    } else {
+        by_portfolio<false><<<grid, threads, 0, stream.get()>>>(
+            labels, build, portfolio, trades, output, keys, groups);
+    }
+    cuda::check(cudaGetLastError(), "merge tape portfolios");
+    return finish_groups({nullptr, output.sum, output.count, keys, groups},
+                         plan.limit, arena, stream);
+}
+
+analytics::Plan snapshot_tape(const Tape& tape, bool resident) {
+    const auto& [t, l] = tape.data();
+    if (!t.size() || !l.size()) throw std::invalid_argument("empty tape snapshot");
+    const auto symbols = tape.symbols(), groups = tape.portfolios();
+    const auto n = static_cast<unsigned>(t.size()), m = static_cast<unsigned>(l.size());
+    const auto bytes = 24ull * n + 8ull * m;
+    const auto scratch = (8ull << 20) + 16ull * symbols + 256ull * groups;
+    auto snapshot = std::make_unique<analytics::Snapshot>(bytes, scratch, resident);
+    // Pack wide columns first so odd row counts still align every pointer.
+    const auto* ts = snapshot->add(t.ts.data(), n);
+    const auto* price = snapshot->add(t.price_ticks.data(), n);
+    const auto* symbol = snapshot->add(t.symbol_id.data(), n);
+    const auto* qty = snapshot->add(t.qty.data(), n);
+    const auto* build = snapshot->add(l.symbol_id.data(), m);
+    const auto* portfolio = snapshot->add(l.portfolio_id.data(), m);
+    snapshot->bind<Group>(10, [=](Arena& arena, const Stream& stream, Group* out) {
+        auto trades = zeroed(symbols, arena, stream);
+        auto output = zeroed(groups, arena, stream);
+        auto* keys = arena.allocate<Key>(groups);
+        const TurnoverPlan plan{};
+        by_symbol<<<blocks(n), threads, 0, stream.get()>>>(n, symbol, ts, price, qty, plan, trades);
+        check(cudaGetLastError(), "aggregate snapshot symbols");
+        const auto rows = portfolios(build, portfolio, m, groups, trades, output, keys,
+                                     plan, arena, stream, false);
+        std::copy(rows.begin(), rows.end(), out);
+        return static_cast<int>(rows.size());
+    });
+    return snapshot;
+}
 } // namespace
 
 std::vector<Group> aggregate_tape(const Tape& tape, TurnoverPlan plan, int device,
@@ -105,21 +151,16 @@ std::vector<Group> aggregate_tape(const Tape& tape, TurnoverPlan plan, int devic
         auto* build = copy(l.symbol_id, arena, stream);
         auto* portfolio = copy(l.portfolio_id, arena, stream);
         const unsigned labels = static_cast<unsigned>(l.size());
-        const auto grid = blocks(std::max(groups, labels));
-        if (combine_labels) {
-            by_portfolio<true><<<grid, threads, 0, stream.get()>>>(
-                labels, build, portfolio, trades, output, keys, groups);
-        } else {
-            by_portfolio<false><<<grid, threads, 0, stream.get()>>>(
-                labels, build, portfolio, trades, output, keys, groups);
-        }
-        cuda::check(cudaGetLastError(), "merge tape portfolios");
-        return finish_groups({nullptr, output.sum, output.count, keys, groups},
-                             plan.limit, arena, stream);
+        return portfolios(build, portfolio, labels, groups, trades, output, keys,
+                          plan, arena, stream, combine_labels);
     } catch (...) {
         // Host column storage may be released immediately after an error.
         cudaStreamSynchronize(stream.get());
         throw;
     }
+}
+
+analytics::Plan analytics::prepare_tape(const Tape& tape, bool resident) {
+    return snapshot_tape(tape, resident);
 }
 } // namespace warpdb

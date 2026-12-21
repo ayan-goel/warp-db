@@ -88,7 +88,9 @@ class Native:
     def bind_tape(self, tables, symbols, groups):
         return RegisteredTape(self.lib, tables, symbols, groups)
 
-    def bind(self, kind, tables):
+    @staticmethod
+    def views(kind, tables):
+        customers = orders = None
         def borrow(cls, table):
             return cls(*checked(tables[table], [k for k, _ in cls._fields_[1:]]))
 
@@ -104,6 +106,10 @@ class Native:
         elif kind != "q6":
             raise ValueError(kind)
 
+        return customers, orders, lines
+
+    def bind(self, kind, tables):
+        customers, orders, lines = self.views(kind, tables)
         # Bind the host owner for the lifetime of the borrowed pointers.
         def execute(_owner=tables):
             if kind == "q6":

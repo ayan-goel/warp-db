@@ -1,6 +1,12 @@
 # WarpDB progress
 
-**Current stage** · E2 and the realistic workload, engine and scaling experiments are complete. Persistent routing and label combination remain opt-in.
+**Current stage** · Testing explicit pinned and resident snapshots on Modal.
+
+## 2026-12-20 · Reuse allocation and separate transfer costs
+
+Pushed the nine E2 and E3 commits through `7dd9797`. The offline verifier accepted all 16 two-GPU and three two-host records. Separate-host traffic ran over the private relay, which establishes recovery on worker exit and leaves direct network scaling unmeasured.
+
+Added [prepared plans](decisions/018-prepared.md) for all seven benchmark inputs. Tests cover released or mutated sources, repeated queries, output capacity and invalid input. The host C++ syntax check and six local data and evidence tests passed. Run the CUDA checks, Compute Sanitizer and a single interleaved comparison before making performance claims.
 
 ## 2026-12-20 · Weighted labels and final evidence checks
 

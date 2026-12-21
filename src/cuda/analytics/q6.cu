@@ -1,4 +1,4 @@
-#include "columns.cuh"
+#include "snapshot.cuh"
 
 #include <cub/block/block_reduce.cuh>
 
@@ -33,6 +33,19 @@ __global__ void filter_reduce(LineItems lines, Scalar* result) {
     const auto sum = Reduce(scratch).Sum(contribution);
     if (!threadIdx.x) atomicAdd(&result->revenue, sum);
 }
+
+std::int64_t reduce(LineItems input, Arena& arena, const Stream& stream) {
+    auto* result = arena.allocate<Scalar>(1);
+    Scalar host{};
+    check(cudaMemsetAsync(result, 0, sizeof(Scalar), stream.get()), "clear Q6 result");
+    filter_reduce<<<blocks(input.size), threads, 0, stream.get()>>>(input, result);
+    check(cudaGetLastError(), "launch Q6 filter and reduction");
+    check(cudaMemcpyAsync(&host, result, sizeof(host), cudaMemcpyDeviceToHost, stream.get()),
+          "read Q6 result");
+    stream.wait();
+    if (host.invalid) throw std::invalid_argument("invalid Q6 price, discount or quantity");
+    return static_cast<std::int64_t>(host.revenue);
+}
 } // namespace
 
 std::int64_t q6(LineItems lines) {
@@ -41,25 +54,30 @@ std::int64_t q6(LineItems lines) {
     if (!lines.size) return 0;
     Stream stream;
     Arena arena(budget(4 * sizeof(Key) * lines.size + sizeof(Scalar), 5));
-    auto* result = arena.allocate<Scalar>(1);
-    Scalar host{};
     try {
         LineItems input{lines.size, nullptr, upload(lines.ship_date, lines.size, arena, stream),
                         upload(lines.price_cents, lines.size, arena, stream),
                         upload(lines.discount_pct, lines.size, arena, stream),
                         upload(lines.quantity, lines.size, arena, stream)};
-        check(cudaMemsetAsync(result, 0, sizeof(Scalar), stream.get()), "clear Q6 result");
-        filter_reduce<<<blocks(lines.size), threads, 0, stream.get()>>>(input, result);
-        check(cudaGetLastError(), "launch Q6 filter and reduction");
-        check(cudaMemcpyAsync(&host, result, sizeof(host), cudaMemcpyDeviceToHost, stream.get()),
-              "read Q6 result");
-        stream.wait();
+        return reduce(input, arena, stream);
     } catch (...) {
         // Drain outstanding copies before borrowed Python buffers can be released.
         cudaStreamSynchronize(stream.get());
         throw;
     }
-    if (host.invalid) throw std::invalid_argument("invalid Q6 price, discount or quantity");
-    return static_cast<std::int64_t>(host.revenue);
+}
+
+analytics::Plan analytics::prepare_q6(LineItems lines, bool resident) {
+    validate(lines.size, {lines.ship_date, lines.price_cents, lines.discount_pct, lines.quantity});
+    if (!lines.size) throw std::invalid_argument("empty scan snapshot");
+    const auto n = lines.size;
+    auto plan = std::make_unique<Snapshot>(4 * sizeof(Key) * n, sizeof(Scalar), resident);
+    LineItems input{n, nullptr, plan->add(lines.ship_date, n), plan->add(lines.price_cents, n),
+                    plan->add(lines.discount_pct, n), plan->add(lines.quantity, n)};
+    plan->bind<std::int64_t>(1, [input](Arena& arena, const Stream& stream, std::int64_t* out) {
+        *out = reduce(input, arena, stream);
+        return 1;
+    });
+    return plan;
 }
 } // namespace warpdb

@@ -37,7 +37,7 @@ def inputs():
             yield f"{kind}-{scale}x", kind, info, data
 
 
-def runners(stack, db, kind, config, tables, engine):
+def runners(stack, db, kind, config, tables, engine, reuse):
     from cupy.cuda.runtime import deviceSynchronize
 
     matrices = projected(kind, tables)
@@ -45,7 +45,8 @@ def runners(stack, db, kind, config, tables, engine):
     resident = frames(matrices)
     deviceSynchronize()
     load_ms = (perf_counter_ns() - start) / 1e6
-    plans = {}
+    plans, costs = {}, {}
+    handle = None
     names = ["tape", "early"] if kind == "tape" else [kind]
     if kind == "tape":
         handle = engine.bind_tape(tables, config["symbols"], config["groups"])
@@ -54,16 +55,24 @@ def runners(stack, db, kind, config, tables, engine):
         plans["WarpDB join"] = lambda: handle.run(dense=False)
     else:
         plans["WarpDB"] = engine.bind(kind, tables)
+    if reuse:
+        from .prepared import Prepared
+        for label in ("WarpDB pinned", "WarpDB resident"):
+            start = perf_counter_ns()
+            plan = Prepared(engine, kind, tables, handle, label.endswith("resident"))
+            stack.callback(plan.close)
+            costs[label] = (perf_counter_ns() - start) / 1e6
+            plans[label] = plan.run
     for name in names:
         suffix = " join" if name == "tape" else ""
         db.execute(f"PREPARE bench_{name} AS " + sql(name))
         plans["DuckDB" + suffix] = lambda k=name: db.execute(f"EXECUTE bench_{k}").fetchall()
         plans["cuDF" + suffix] = lambda k=name: evaluate(k, frames(matrices))
         plans["cuDF resident" + suffix] = lambda k=name: evaluate(k, resident)
-    return plans, load_ms
+    return plans, load_ms, costs
 
 
-def benchmark(log, case, kind, config, tables, engine):
+def benchmark(log, case, kind, config, tables, engine, reuse):
     from cupy.cuda.runtime import deviceSynchronize
 
     with ExitStack() as stack:
@@ -76,7 +85,7 @@ def benchmark(log, case, kind, config, tables, engine):
         expected = db.execute(sql(kind)).fetchall()
         setup = (perf_counter_ns() - start) / 1e6
         start = perf_counter_ns()
-        plans, upload = runners(stack, db, kind, config, tables, engine)
+        plans, upload, costs = runners(stack, db, kind, config, tables, engine, reuse)
         bind = (perf_counter_ns() - start) / 1e6
         digest = checksum(tables)
         order = list(plans)
@@ -104,10 +113,10 @@ def benchmark(log, case, kind, config, tables, engine):
         return dict(query=kind, config=config, checksum=digest, output=expected, engines=list(plans),
                     input_rows={k: len(next(iter(v.values()))) for k, v in tables.items()},
                     registration_and_oracle_ms=setup, combined_plan_setup_ms=bind,
-                    resident_cudf_upload_ms=upload)
+                    resident_cudf_upload_ms=upload, preparation_ms=costs)
 
 
-def main(output):
+def main(output, reuse=False):
     import cupy
     import cudf
 
@@ -119,9 +128,9 @@ def main(output):
     with (output / "engines.jsonl").open("x") as log:
         for name, kind, config, tables in inputs():
             print(f"Checking {name}", flush=True)
-            info["cases"][name] = benchmark(log, name, kind, config, tables, engine)
+            info["cases"][name] = benchmark(log, name, kind, config, tables, engine, reuse)
     (output / "cases.json").write_text(json.dumps(info, indent=2) + "\n")
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]))
+    main(Path(sys.argv[1]), "--reuse" in sys.argv[2:])

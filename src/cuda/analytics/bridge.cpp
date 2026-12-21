@@ -1,4 +1,4 @@
-#include "engine/analytics.hpp"
+#include "prepared.hpp"
 
 #include <algorithm>
 #include <cstddef>
@@ -51,3 +51,39 @@ extern "C" int warpdb_q3(warpdb::Customers customers, warpdb::Orders orders,
 extern "C" const char* warpdb_error() noexcept {
     return error;
 }
+
+using warpdb::analytics::Prepared;
+
+extern "C" int prepare_scan(warpdb::LineItems lines, bool resident, Prepared** out) noexcept {
+    return invoke([&] {
+        if (!out) throw std::invalid_argument("missing scan handle");
+        *out = warpdb::analytics::prepare_q6(lines, resident).release();
+        return 0;
+    });
+}
+
+extern "C" int prepare_orders(warpdb::Customers buyers, warpdb::Orders orders, warpdb::LineItems lines,
+                              bool resident, Prepared** out) noexcept {
+    return invoke([&] {
+        if (!out) throw std::invalid_argument("missing order handle");
+        *out = warpdb::analytics::prepare_q3(buyers, orders, lines, resident).release();
+        return 0;
+    });
+}
+
+extern "C" int prepare_turnover(const warpdb::Tape* tape, bool resident, Prepared** out) noexcept {
+    return invoke([&] {
+        if (!out || !tape) throw std::invalid_argument("missing trade handle");
+        *out = warpdb::analytics::prepare_tape(*tape, resident).release();
+        return 0;
+    });
+}
+
+extern "C" int execute_prepared(Prepared* plan, void* out, std::size_t bytes) noexcept {
+    return invoke([&] {
+        if (!plan) throw std::invalid_argument("missing plan");
+        return plan->execute(out, bytes);
+    });
+}
+
+extern "C" void release_prepared(Prepared* plan) noexcept { delete plan; }

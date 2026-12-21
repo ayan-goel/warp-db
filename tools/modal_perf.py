@@ -94,8 +94,18 @@ def scale():
     return collect(meta, "scale")
 
 
-def collect(metadata, suite):
-    run(sys.executable, "-m", f"bench.engines.{suite}", "build/results")
+@app.function(image=sources(analytics_image), gpu="T4", **limits)
+def reuse():
+    meta = build("gpu_analytics", "gpu_tape", "gpu_prepared")
+    for binary in ("gpu_analytics", "gpu_tape", "gpu_prepared"):
+        run(bin_dir / binary)
+    for tool in ("memcheck", "initcheck", "racecheck", "synccheck"):
+        run("compute-sanitizer", "--tool", tool, "--error-exitcode", "1", bin_dir / "gpu_prepared")
+    return collect(meta, "compare", "--reuse")
+
+
+def collect(metadata, suite, *args):
+    run(sys.executable, "-m", f"bench.engines.{suite}", "build/results", *args)
     files = {p.name: gzip.compress(p.read_bytes(), mtime=0)
              for p in (Path(WORKDIR) / "build/results").glob("*.json*")}
     if not files:
@@ -112,7 +122,8 @@ def main(suite: str, output: str):
         raise RuntimeError("record from a clean checkout")
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     start = time.monotonic()
-    meta, records = {"e2": experiment, "engines": engines, "scale": scale, "labels": labels}[suite].remote()
+    suites = {"e2": experiment, "engines": engines, "scale": scale, "labels": labels, "reuse": reuse}
+    meta, records = suites[suite].remote()
     meta.update(commit=revision, suite=suite, remote_seconds=time.monotonic() - start)
     dest.mkdir(parents=True)
     (dest / "manifest.json").write_text(json.dumps(meta, indent=2) + "\n")
@@ -121,6 +132,7 @@ def main(suite: str, output: str):
     # Keep measured records even if report validation fails locally.
     scripts = {"e2": [("ablation_report.py", dest), ("holdout_report.py", dest / "holdout.jsonl")],
                "labels": [("engines/label_report.py", dest)],
-             "engines": [("engines/report.py", dest)], "scale": [("engines/scale_report.py", dest)]}
+               "reuse": [("engines/reuse_report.py", dest)],
+               "engines": [("engines/report.py", dest)], "scale": [("engines/scale_report.py", dest)]}
     for script, path in scripts[suite]:
         subprocess.run([sys.executable, ROOT / "bench" / script, path], check=True)
