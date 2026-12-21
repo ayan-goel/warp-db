@@ -1,6 +1,7 @@
 #include "engine/gpu.hpp"
 #include "arena.cuh"
 #include "schedule.cuh"
+#include "profile.cuh"
 #include "task_runtime.cuh"
 
 #include <algorithm>
@@ -54,18 +55,23 @@ QueryResult run(const Dataset& data, const TurnoverPlan& plan, const GpuOptions&
     data.validate();
     Stream stream;
     Arena arena(reservation(data, options.budget_bytes));
+    Timeline timer(options.profile, stream, arena);
     const auto selection = select_trades(data.trades, plan, arena, stream);
+    timer.mark("select_project");
     const auto ranges = probe_labels(data, selection, arena, stream);
     std::uint64_t total;
     check(cudaMemcpyAsync(&total, ranges.offsets + selection.count, sizeof(total),
                           cudaMemcpyDeviceToHost, stream.get()), "read total matches");
     stream.wait();
+    timer.mark("build_probe_scan");
     check_sums(data.trades, plan, total);
+    timer.mark("validate_sums");
 
     // A diagnostic run reserves one fixed slot per pair only after the scan
     // establishes the true count. Normal runs stream directly into aggregates.
     auto* pairs = options.diagnostics ? arena.allocate<Pair>(total) : nullptr;
     const auto groups = prepare_groups(data.labels, arena, stream);
+    timer.mark("group_dictionary");
     const Expansion work{selection, ranges, groups, total, pairs};
     if (options.mode == Mode::Tasks) {
         if (options.threads != 128) throw std::invalid_argument("task blocks require 128 threads");
@@ -78,19 +84,37 @@ QueryResult run(const Dataset& data, const TurnoverPlan& plan, const GpuOptions&
             throw std::length_error("task descriptors exceed remaining capacity");
         }
         const GraphOptions config{options.tile_size, options.workers ? options.workers : 32u, 8, 4};
-        (void)run_graph(work, expansion_graph(tiles), config, arena, stream);
+        const auto graph = expansion_graph(tiles);
+        timer.mark("schedule_setup");
+        const auto stats = run_graph(work, graph, config, arena, stream);
+        if (auto* profile = options.profile) {
+            profile->tasks = stats.completed;
+            profile->tiles = stats.tiles;
+            profile->scans = stats.scans;
+            profile->steals = stats.steals;
+            profile->misses = stats.misses;
+        }
     } else {
         Schedule schedule(work, options, arena, stream);
+        timer.mark("schedule_setup");
         schedule.submit(stream);
     }
+    timer.mark("expand");
     QueryResult result;
-    result.rows = finish_groups(groups, plan.limit, arena, stream);
+    result.rows = finish_groups(groups, plan.limit, arena, stream, &result.stats.groups);
+    timer.mark("order_download");
+    timer.finish();
+    result.stats.selected = selection.count;
+    result.stats.matches = total;
     if (options.diagnostics) {
         result.selected = download(selection.rows, selection.count, stream);
         result.counts = download(ranges.counts, selection.count, stream);
         result.offsets = download(ranges.offsets, selection.count + 1, stream);
         result.pairs = download(pairs, total, stream);
     }
+    result.stats.peak_bytes = arena.peak_bytes();
+    result.stats.requested_bytes = arena.requested_bytes();
+    result.stats.reserved_bytes = arena.capacity_bytes();
     return result;
 }
 } // namespace

@@ -103,6 +103,7 @@ QueryResult execute(const Dataset& data, const TurnoverPlan& plan,
         result.offsets.push_back(total);
     }
 
+    result.stats = {result.selected.size(), total, groups.size()};
     result.rows = finish(groups, plan.limit);
     return result;
 }

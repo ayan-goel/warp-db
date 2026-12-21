@@ -1,6 +1,10 @@
 # WarpDB progress
 
-**Current stage** · M0–M5 correctness checks passed. M6 profiling is blocked on the tested Modal environment.
+**Current stage** · M6 instrumentation ready for Modal. Nsight deferred until before final release.
+
+## 2026-12-20 · Independent profiling
+
+Added opt-in stream markers and host timestamps, memory and scheduler counters, and a separate CUPTI Activity executable. [Decision 009](decisions/009-profiling.md) records the revised milestone. Seven CPU tests passed and the phase driver passed host syntax checking. CUDA compilation and captures are next.
 
 ## 2026-12-20 · M6 profiling blocker
 

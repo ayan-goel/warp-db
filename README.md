@@ -2,7 +2,7 @@
 
 WarpDB is a columnar query engine for studying how GPUs handle uneven join workloads. It runs the reference join expansion three ways, using direct CUDA launches, CUDA Graph replay, and a persistent kernel whose thread blocks claim work as they finish.
 
-**Status** · The [CPU reference](SPEC.md#cpu-commands) and [six CUDA expansion configurations](SPEC.md#gpu-query-commands) agree on the reference and skew workloads. [M6 profiling](docs/progress.md#2026-12-20--m6-profiling-blocker) is blocked on the tested Modal T4. [SPEC.md](SPEC.md) is the source of truth.
+**Status** · The [CPU reference](SPEC.md#cpu-commands) and [six CUDA expansion configurations](SPEC.md#gpu-query-commands) agree on the reference and skew workloads. [Phase profiling](docs/decisions/009-profiling.md) uses WarpDB instrumentation and a separate CUPTI attempt. Nsight is deferred until before final release. [SPEC.md](SPEC.md) is the source of truth.
 
 ## Run the CPU reference
 

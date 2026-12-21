@@ -2,7 +2,7 @@
 
 **Engineering specification · v0.1 · 20 December 2026**
 
-**Status** M0–M5 correctness checks passed on a Modal T4. M6 has [expansion results](reports/e1/e1.md) and [full-query measurements](reports/comparison/README.md). M6 remains open because [both profiler captures failed](docs/progress.md#2026-12-20--m6-profiling-blocker). Automatic routing remains disabled pending held-out validation. This file is the source of truth for WarpDB. See the [progress log](docs/progress.md) for completed work and [design decisions](docs/decisions/) for the rationale behind changes.
+**Status** M0–M5 correctness checks passed on a Modal T4. M6 has [expansion results](reports/e1/e1.md) and [full-query measurements](reports/comparison/README.md). M6 uses WarpDB phase traces and a standalone CUPTI attempt. [Nsight](docs/decisions/009-profiling.md) is deferred until before final release. Automatic routing remains disabled pending held-out validation. This file is the source of truth for WarpDB. See the [progress log](docs/progress.md) for completed work and [design decisions](docs/decisions/) for the rationale behind changes.
 
 **Target** C++23 on the host and CUDA C++20 on the device, targeting Linux with one NVIDIA GPU for R1. Use [Modal](https://modal.com/) for GPU testing.
 
@@ -12,7 +12,7 @@ Build a columnar query engine with three ways to run the same physical plan. Use
 
 **First demo** Run the same join over two datasets with the same row counts and total matches. Distribute matches evenly in one dataset and concentrate them on a few probe rows in the other. Show how long the slowest workers stay busy, then change the work assignment without changing the answer.
 
-The [CPU commands](#cpu-commands) are implemented. GPU execution supports the reference plan. The distributed interfaces remain proposed. No GPU performance numbers are assumed.
+The [CPU commands](#cpu-commands) are implemented. GPU execution supports the reference plan. Distributed interfaces are in development. No GPU performance numbers are assumed.
 
 ## Contents
 
@@ -459,7 +459,7 @@ Sweep 128 and 256 threads per block and 256, 1,024, 4,096 and 16,384 matches per
 3. Use CUDA events for GPU work. For multiple streams, order a common start and join every completion event before the stop marker. Use a monotonic host clock for complete queries from input availability to host-readable results. Include materialization and synchronization. Record parsing, capture and upload separately.
 4. Report median, p95, mean and spread, plus raw samples. Compute the speedup as baseline median divided by candidate median. Compare to the fastest correct conventional baseline under identical inclusion rules. Disclose regressions and cases with overlapping uncertainty.
 5. Record device rows/s, logical matches/s, actual pairs visited, peak bytes, scheduler claim attempts, steals, queue misses, worker active time and completion-time distribution. Count bytes consistently. Keep logical bytes separate from measured DRAM traffic.
-6. Use Nsight Systems to inspect gaps, launch sequences and transfer overlap. Use Nsight Compute to inspect registers, occupancy, warp stalls, atomics and memory behavior. Collect detailed instrumentation in separate runs to avoid contaminating headline timings.
+6. Collect host and CUDA-event intervals per phase, arena high water marks, task counters and a separate CUPTI Activity trace where available. Event intervals include stream idle time. Defer Nsight until before final release. Use Nsight Systems to inspect gaps, launch sequences and transfer overlap. Use Nsight Compute to inspect registers, occupancy, warp stalls, atomics and memory behavior. Collect detailed instrumentation in separate runs to avoid contaminating headline timings.
 
 **Required figures** are a latency-versus-skew plot with all baselines, a per-worker finish-time distribution before and after splitting, a breakdown of end-to-end latency, and a scale-out plot for R4. Store the raw data and chart script beside the report.
 
@@ -543,7 +543,9 @@ Use `.venv/bin/modal run tools/modal_smoke.py --suite comparison --output report
 
 ### Profiling
 
-Run `.venv/bin/modal run tools/modal_profile.py --output reports/profile` with a new directory for [standalone Nsight captures](tools/modal_profile.py) on the verified concentrated query. Collect the CUDA timeline separately from the persistent kernel counters. Retain both logs and capture status even if one tool fails. A missing capture leaves the profiling requirement open. Build with CUDA 12.8 and invoke the CUDA 13.2 profiling tools separately to test compatibility with the worker driver.
+Run `.venv/bin/modal run tools/modal_smoke.py --suite profile --output reports/instrumented` with a fresh output directory. The [phase diagnostic](bench/phases.cpp) checks ordered concentrated E1 on four modes before and during instrumentation. A [separate process](bench/cupti.cpp) attempts CUPTI Activity capture with CUDA 12.8. Keep the exit code, errors and any partial traces. These diagnostic samples do not enter latency rankings.
+
+Before final release, run `.venv/bin/modal run tools/modal_profile.py --output reports/profile` with a new directory for [standalone Nsight captures](tools/modal_profile.py) on the verified concentrated query. Collect the CUDA timeline separately from the persistent kernel counters. Retain both logs and capture status even if one tool fails. A missing Nsight capture leaves the final release requirement open. Build with CUDA 12.8 and invoke the CUDA 13.2 profiling tools separately to test compatibility with the worker driver.
 
 ### Proposed benchmark and diagnostic commands
 
@@ -597,7 +599,7 @@ Work in order until the conventional and persistent executors can run the same q
 | M3 | Direct tiled executor and CUDA Graph replay | Replays with changed inputs match fresh executions and expose setup costs |
 | M4 | Persistent tile workers | Counter-based execution finishes with one block and passes E1 |
 | M5 | Dependency graph, queues and long-run splitting | Stress tests pass with one-slot queues and delayed producers |
-| M6 | Controlled benchmark report | E1 and E2 scripts, raw data, profiler captures and routing decision published together |
+| M6 | Controlled benchmark report | Publish scripts, raw E1/E2 data, phase diagnostics, CUPTI status and routing decision together. Nsight deferred to final release |
 | M7 | SQL binding, explain and bounded streaming | Reference SQL executes under a budget too small for full input residency |
 | M8 | Multi-GPU exchange | Broadcast and shuffle give identical answers to the single-GPU oracle |
 | M9 | Separate hosts and recovery | Two-host run survives an injected rank failure through explicit whole-query retry |

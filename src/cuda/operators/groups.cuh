@@ -25,6 +25,7 @@ struct Groups {
 
 // Each call borrows fresh sort scratch until the next stage reset.
 [[nodiscard]] std::vector<Group> finish_groups(const Groups& groups, std::uint64_t limit,
-                                              Arena& arena, const Stream& stream);
+                                              Arena& arena, const Stream& stream,
+                                              std::uint64_t* cardinality = nullptr);
 
 } // namespace warpdb::cuda

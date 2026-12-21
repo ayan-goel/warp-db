@@ -80,6 +80,19 @@ def measure(benchmark):
         "block_size": 128, "matches_per_tile": 4096, "warmups": 5, "rounds": 30,
         "clock_policy": "worker defaults", "timing": "CUDA events around expansion submission",
     }
+    if benchmark == "profile":
+        metadata.update(warmups=1, rounds=1, timing="Host time and CUDA stream markers per phase")
+        traces = {"phases": read("./build/cuda-release/phase_trace")}
+        tracer = Path(WORKDIR) / "build/cuda-release/cupti_trace"
+        # Isolate driver failures so the independent instrumented trace survives.
+        if tracer.exists():
+            run = subprocess.run([tracer], cwd=WORKDIR, text=True, capture_output=True)
+            metadata.update(cupti_exit=run.returncode, cupti_log=run.stderr)
+            if run.stdout.strip():
+                traces["cupti"] = run.stdout.strip()
+        else:
+            metadata["cupti_log"] = "CUPTI 12.8 target unavailable"
+        return metadata, traces
     if benchmark == "e1":
         return metadata, {"e1": read("./build/cuda-release/expansion_bench")}
     metadata["timing"] = {
@@ -93,8 +106,8 @@ def measure(benchmark):
 
 @app.local_entrypoint()
 def main(output: str = "", suite: str = "e1"):
-    if suite not in ("e1", "comparison"):
-        raise ValueError("Choose e1 or comparison")
+    if suite not in ("e1", "comparison", "profile"):
+        raise ValueError("Choose e1, comparison or profile")
     if not output:
         smoke.remote()
         return
@@ -116,6 +129,11 @@ def main(output: str = "", suite: str = "e1"):
     # discard the other experiments or require another GPU allocation.
     for name, raw in results.items():
         (directory / f"{name}.jsonl").write_text(raw + "\n")
+    if suite == "profile":
+        subprocess.run([sys.executable, ROOT / "bench/profile_report.py", directory], check=True)
+        if metadata.get("cupti_exit") not in (None, 0, 2):
+            raise RuntimeError("CUPTI process failed, see saved manifest")
+        return
     for name in results:
         args = [sys.executable, ROOT / "bench" / scripts[name], directory / f"{name}.jsonl"]
         if name in ("e1", "latency"):

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "engine/columns.hpp"
+#include "engine/profile.hpp"
 
 namespace warpdb {
 
@@ -34,6 +35,7 @@ struct QueryResult {
     std::vector<std::uint64_t> counts;
     std::vector<std::uint64_t> offsets;
     std::vector<Pair> pairs;
+    ExecutionStats stats;
 };
 
 [[nodiscard]] QueryResult execute(const Dataset& data, const TurnoverPlan& plan = {},

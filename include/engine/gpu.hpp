@@ -16,6 +16,7 @@ struct GpuOptions {
     bool diagnostics = false;
     unsigned workers = 0;
     unsigned threads = 128;
+    Profile* profile = nullptr;
 };
 
 [[nodiscard]] QueryResult execute_gpu(const Dataset&, const TurnoverPlan&, const GpuOptions&);

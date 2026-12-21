@@ -127,7 +127,9 @@ Groups prepare_groups(const Labels& labels, Arena& arena, const Stream& stream) 
     return groups;
 }
 
-std::vector<Group> finish_groups(const Groups& groups, Row limit, Arena& arena, const Stream& stream) {
+std::vector<Group> finish_groups(const Groups& groups, Row limit, Arena& arena, const Stream& stream,
+                                 Row* cardinality) {
+    if (cardinality) *cardinality = 0;
     if (!limit) throw std::invalid_argument("LIMIT must be positive");
     if (!groups.size) return {};
 
@@ -141,6 +143,7 @@ std::vector<Group> finish_groups(const Groups& groups, Row limit, Arena& arena, 
                                      Nonempty{groups.matches}, stream.get());
     });
     const Row size = read_count(count, stream);
+    if (cardinality) *cardinality = size;
     if (!size) return {};
 
     auto* sums = arena.allocate<Sum>(size);
