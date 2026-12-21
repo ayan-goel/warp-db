@@ -510,6 +510,12 @@ Use [per-symbol price offsets](docs/decisions/025-delta-tape.md) on eligible pin
 
 The [price-offset T4 run](reports/fast/README.md) reduced the default pinned median from 4.905 to 1.278 ms versus the original prepared path on that worker. The [graph replay comparison](reports/team8/README.md) measured 3.60× pinned and 3.46× resident speedups at eight A100s for the large input versus one A100. On the smaller input four GPUs had lower latency than eight in both placements.
 
+### Grouped snapshots
+
+Test [line items grouped by order](docs/decisions/027-grouped-orders.md) in pinned and resident placement and [resident trades grouped by symbol](docs/decisions/028-grouped-trades.md). Charge physical reordering to setup. Preserve every line, trade and label. No predicates, query aggregates or ranking may be materialized during preparation. Compare all qualifying plans to the same exact oracle and publish the ungrouped controls.
+
+Install `requirements-plots.txt` alongside `requirements-modal.txt` locally. Use `.venv/bin/modal run -m tools.modal_perf --suite grouped --output /tmp/warpdb-grouped` for the single T4 and `.venv/bin/modal run -m tools.modal_perf --suite rank8 --output /tmp/warpdb-rank8` for the one-host scaling matrix. Use pinned price offsets for trades, grouped orders for Q3 and the five-byte Q6 scan in the comparison chart. Use [Matplotlib](docs/decisions/029-benchmark-publication.md) for README figures and retain the raw samples and executable benchmark harness.
+
 ### Timing and reporting protocol
 
 1. Record commit, build flags, Modal image identifier, toolkit, driver, CPU, GPU model, SM count, available memory, clock policy, interconnect, seed, plan, actual backends and input checksum.

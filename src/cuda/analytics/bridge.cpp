@@ -105,6 +105,23 @@ extern "C" int execute_prepared(Prepared* plan, void* out, std::size_t bytes) no
 
 extern "C" void release_prepared(Prepared* plan) noexcept { delete plan; }
 
+extern "C" int grouped_orders(warpdb::Customers customers, warpdb::Orders orders,
+                              warpdb::LineItems lines, bool resident, Prepared** out) noexcept {
+    return invoke([&] {
+        if (!out) throw std::invalid_argument("missing grouped order handle");
+        *out = warpdb::analytics::prepare_grouped_orders(customers, orders, lines, resident).release();
+        return 0;
+    });
+}
+
+extern "C" int grouped_tape(const warpdb::Tape* tape, bool resident, Prepared** out) noexcept {
+    return invoke([&] {
+        if (!out || !tape) throw std::invalid_argument("missing grouped trade handle");
+        *out = warpdb::analytics::prepare_grouped_tape(*tape, resident).release();
+        return 0;
+    });
+}
+
 extern "C" int fast_scan(warpdb::LineItems lines, bool resident, Prepared** out) noexcept {
     return invoke([&] {
         if (!out) throw std::invalid_argument("missing scan handle");
@@ -135,6 +152,14 @@ extern "C" int prepare_team(const warpdb::Tape* tape, int ranks, bool resident, 
     return invoke([&] {
         if (!out || !tape) throw std::invalid_argument("missing collective handle");
         *out = warpdb::analytics::prepare_collective(*tape, ranks, resident).release();
+        return 0;
+    });
+}
+
+extern "C" int prepare_grouped_team(const warpdb::Tape* tape, int ranks, Prepared** out) noexcept {
+    return invoke([&] {
+        if (!out || !tape) throw std::invalid_argument("missing grouped team handle");
+        *out = warpdb::analytics::prepare_collective(*tape, ranks, true, true).release();
         return 0;
     });
 }

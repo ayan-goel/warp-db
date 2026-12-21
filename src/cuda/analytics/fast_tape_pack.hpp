@@ -28,7 +28,8 @@ inline Shape shape(const Tape& tape) {
     return result;
 }
 
-inline void pack(const Tape& tape, Shape s, Word* trades, unsigned* labels) {
+inline void pack(const Tape& tape, Shape s, Word* trades, unsigned* labels,
+                 unsigned* cursors = nullptr) {
     const auto& [t, l] = tape.data();
     for (unsigned i = 0; i < s.trades; ++i) {
         // Tape already checks nonnegative products and index bounds. Unsigned
@@ -37,8 +38,10 @@ inline void pack(const Tape& tape, Shape s, Word* trades, unsigned* labels) {
         if (delta > 65535 || t.price_ticks[i] >= (1 << 20) || t.qty[i] >= (1 << 12)) {
             throw std::invalid_argument("trade exceeds compact field width");
         }
-        trades[i] = (delta << 48) | (static_cast<Word>(t.price_ticks[i]) << 28)
-                  | (static_cast<Word>(t.qty[i]) << 16) | static_cast<unsigned>(t.symbol_id[i]);
+        const unsigned id = static_cast<unsigned>(t.symbol_id[i]);
+        const unsigned pos = cursors ? cursors[id]++ : i;
+        trades[pos] = (delta << 48) | (static_cast<Word>(t.price_ticks[i]) << 28)
+                    | (static_cast<Word>(t.qty[i]) << 16) | id;
     }
     for (unsigned i = 0; i < s.labels; ++i) {
         labels[i] = (static_cast<unsigned>(l.portfolio_id[i]) << 16)

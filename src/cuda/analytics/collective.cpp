@@ -30,20 +30,20 @@ struct Worker {
     cuda::Event start, end;
     FastTape tape;
     RankGraph graph{tape};
-    Worker(int id, const Tape& input, bool resident) : rank(id), tape(input, resident) {}
+    Worker(int id, const Tape& input, bool resident, bool grouped) : rank(id), tape(input, resident, grouped) {}
     ~Worker() { cudaSetDevice(rank); }
 };
 
 class Collective final : public Prepared {
 public:
-    Collective(const Tape& input, int count, bool resident)
+    Collective(const Tape& input, int count, bool resident, bool grouped)
         : team(team_for(count)), words(2ull * input.portfolios()) {
         if (input.data().trades.size() < static_cast<unsigned>(count)) {
             throw std::invalid_argument("empty trade shard");
         }
         for (int rank = 0; rank < count; ++rank) {
             select(rank);
-            workers.push_back(std::make_unique<Worker>(rank, slice(input, rank, count), resident));
+            workers.push_back(std::make_unique<Worker>(rank, slice(input, rank, count), resident, grouped));
         }
         select(0);
     }
@@ -110,8 +110,8 @@ private:
 };
 } // namespace
 
-Plan prepare_collective(const Tape& input, int ranks, bool resident) {
-    return std::make_unique<Collective>(input, ranks, resident);
+Plan prepare_collective(const Tape& input, int ranks, bool resident, bool grouped) {
+    return std::make_unique<Collective>(input, ranks, resident, grouped);
 }
 
 void replay_collective(Prepared& plan, bool enabled) {

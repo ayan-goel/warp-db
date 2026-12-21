@@ -4,3 +4,11 @@ __pycache__/
 .DS_Store
 .env
 .env.*
+
+# Local benchmark experiments and generated inputs. Keep published runs in reports/.
+/bench/local/
+/bench/**/scratch_*.py
+/bench/**/*.ipynb
+/bench/**/*.npz
+/bench/**/.ipynb_checkpoints/
+/bench/.matplotlib/

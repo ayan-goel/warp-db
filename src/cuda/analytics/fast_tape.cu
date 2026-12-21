@@ -1,5 +1,6 @@
 #include "fast_tape.hpp"
 #include "fast_tape_delta.cuh"
+#include "fast_tape_grouped.cuh"
 #include "arena_layout.hpp"
 
 namespace warpdb::analytics {
@@ -43,13 +44,15 @@ std::unique_ptr<T, Unlock> pinned(std::size_t bytes) {
     return std::unique_ptr<T, Unlock>(p);
 }
 
-Shape admitted(const Tape& tape) {
+Shape admitted(const Tape& tape, bool resident, bool grouped) {
+    if (grouped && !resident) throw std::invalid_argument("grouped trades require resident storage");
     const auto s = shape(tape);
     std::size_t remaining, total;
     check(cudaMemGetInfo(&remaining, &total), "compact tape capacity");
     const auto scratch = 2ull * (s.symbols + s.groups) * sizeof(Word)
                        + 2ull * top * blocks(s.groups) * sizeof(unsigned) + sizeof(Result);
-    if (s.bytes() + scratch > cuda::default_device_budget(remaining)) {
+    const auto directory = grouped ? segment_capacity(s) * sizeof(Segment) : 0;
+    if (s.bytes() + scratch + directory > cuda::default_device_budget(remaining)) {
         throw std::length_error("compact tape exceeds device budget");
     }
     return s;
@@ -68,12 +71,20 @@ struct FastTape::State {
     std::unique_ptr<Word, fast::Unlock> input;
     std::unique_ptr<fast::Result, fast::Unlock> output;
 
-    State(const Tape& tape, bool resident)
-        : s(fast::admitted(tape)), trades(s.trades), sums(2 * (s.symbols + s.groups)),
+    std::unique_ptr<fast::Grouped> grouping;
+
+    State(const Tape& tape, bool resident, bool grouped)
+        : s(fast::admitted(tape, resident, grouped)), trades(s.trades),
+          sums(2 * (s.symbols + s.groups)),
           labels(s.labels), temp(2 * fast::top * fast::blocks(s.groups)),
           input(fast::pinned<Word>(s.bytes())), output(fast::pinned<fast::Result>(result.bytes())) {
         if (!resident) fanout = fast::delta_pack(tape, s, input.get(), label_input());
-        if (!fanout) fast::pack(tape, s, input.get(), label_input());
+        if (grouped) {
+            grouping = std::make_unique<fast::Grouped>(
+                fast::pack_grouped(tape, s, input.get(), label_input()), compute);
+        } else if (!fanout) {
+            fast::pack(tape, s, input.get(), label_input());
+        }
         if (resident) {
             cuda::check(cudaMemcpy(trades.data(), input.get(), trades.bytes(), cudaMemcpyHostToDevice),
                         "load compact trades");
@@ -100,7 +111,8 @@ struct FastTape::State {
     }
 };
 
-FastTape::FastTape(const Tape& tape, bool resident) : state_(std::make_unique<State>(tape, resident)) {}
+FastTape::FastTape(const Tape& tape, bool resident, bool grouped)
+    : state_(std::make_unique<State>(tape, resident, grouped)) {}
 FastTape::~FastTape() = default;
 cudaStream_t FastTape::stream() const { return state_->compute.get(); }
 unsigned long long* FastTape::totals() const { return state_->sums.data() + 2 * state_->s.symbols; }
@@ -116,14 +128,18 @@ void FastTape::enqueue() {
     }
     cuda::check(cudaMemsetAsync(st.sums.data(), 0, st.sums.bytes(), stream()), "clear compact totals");
     if (st.fanout) return fast::enqueue_delta(st, totals());
-    for (unsigned offset = 0; offset < s.trades;) {
-        const auto n = st.input ? std::min(fast::batch, s.trades - offset) : s.trades;
-        auto* chunk = st.trades.data() + offset;
-        if (st.input) st.upload(chunk, st.input.get() + offset, n * sizeof(fast::Word));
-        fast::by_symbol<<<fast::blocks(n), fast::width, 0, stream()>>>(
-            chunk, n, s.epoch, st.sums.data(), s.symbols);
-        cuda::check(cudaGetLastError(), "aggregate compact trades");
-        offset += n;
+    if (st.grouping) {
+        st.grouping->enqueue(st.trades.data(), s, st.sums.data(), stream());
+    } else {
+        for (unsigned offset = 0; offset < s.trades;) {
+            const auto n = st.input ? std::min(fast::batch, s.trades - offset) : s.trades;
+            auto* chunk = st.trades.data() + offset;
+            if (st.input) st.upload(chunk, st.input.get() + offset, n * sizeof(fast::Word));
+            fast::by_symbol<<<fast::blocks(n), fast::width, 0, stream()>>>(
+                chunk, n, s.epoch, st.sums.data(), s.symbols);
+            cuda::check(cudaGetLastError(), "aggregate compact trades");
+            offset += n;
+        }
     }
     if (st.input) st.upload(st.labels.data(), st.label_input(), st.labels.bytes());
     fast::by_portfolio<<<fast::blocks(s.labels), fast::width, 0, stream()>>>(
@@ -156,5 +172,9 @@ int FastTape::execute(void* output, std::size_t bytes) {
 
 Plan prepare_fast_tape(const Tape& tape, bool resident) {
     return std::make_unique<FastTape>(tape, resident);
+}
+
+Plan prepare_grouped_tape(const Tape& tape, bool resident) {
+    return std::make_unique<FastTape>(tape, resident, true);
 }
 } // namespace warpdb::analytics

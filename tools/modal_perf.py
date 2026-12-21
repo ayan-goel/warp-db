@@ -115,8 +115,10 @@ def shards():
 
 
 @app.function(image=sources(analytics_image), gpu="T4", **limits)
-def fast():
+def fast(grouped=False):
     targets = ["gpu_fast_" + name for name in ("tape", "orders", "scan")]
+    if grouped:
+        targets.append("gpu_grouped_orders")
     meta = build(*targets, "gpu_prepared", "gpu_analytics", "gpu_tape")
     for binary in ("gpu_prepared", "gpu_analytics", "gpu_tape", *targets):
         run(bin_dir / binary)
@@ -124,23 +126,24 @@ def fast():
         for tool in ("memcheck", "initcheck", "racecheck", "synccheck"):
             run("compute-sanitizer", "--tool", tool, "--error-exitcode", "1",
                 bin_dir / binary, "--quick")
-    return collect(meta, "compare", "--fast")
+    return collect(meta, "compare", "--grouped" if grouped else "--fast")
 
 
-def measure_team(width):
+def measure_team(width, grouped=False):
     meta = build("gpu_fast_tape", "nccl_exchange")
     meta["width"] = width
     meta["rank_graph"] = True
+    meta["grouped"] = grouped
     # Re-run the previous one/two-device process protocol on this allocation
     # before starting the single-process experiment. Separate process lifetime
     # prevents interference between the two sets of CUDA contexts.
     run(sys.executable, "-m", "bench.engines.scale", "build/results", "--reuse")
-    return collect(meta, "teams", str(width))
+    return collect(meta, "teams", str(width), *(["--grouped"] if grouped else []))
 
 
 @app.function(image=sources(base.pip_install("numpy==2.2.6")), gpu=["T4:8", "L4:8", "A100:8", "H100:8"], **limits)
-def team8():
-    return measure_team(8)
+def team8(grouped=False):
+    return measure_team(8, grouped)
 
 
 @app.function(image=sources(base.pip_install("numpy==2.2.6")), gpu=["T4:4", "L4:4"], **limits)
@@ -173,8 +176,10 @@ def main(suite: str, output: str):
     start = time.monotonic()
     suites = {"e2": experiment, "engines": engines, "scale": scale, "labels": labels,
               "reuse": reuse, "compact": reuse, "shards": shards, "fast": fast,
-              "team8": team8, "team4": team4, "team2": team2}
+              "grouped": fast, "rank8": team8, "team8": team8, "team4": team4, "team2": team2}
     options = {"compact": True} if suite == "compact" else {}
+    if suite in ("grouped", "rank8"):
+        options["grouped"] = True
     meta, records = suites[suite].remote(**options)
     meta.update(commit=revision, suite=suite, remote_seconds=time.monotonic() - start)
     dest.mkdir(parents=True)
@@ -186,10 +191,11 @@ def main(suite: str, output: str):
                "labels": [("engines/label_report.py", dest)],
                "shards": [("engines/shard_report.py", dest)],
                "reuse": [("engines/reuse_report.py", dest)],
+               "grouped": [("engines/fast_report.py", dest)],
                "fast": [("engines/fast_report.py", dest)],
                "compact": [("engines/reuse_report.py", dest)],
                "engines": [("engines/report.py", dest)], "scale": [("engines/scale_report.py", dest)]}
-    if suite.startswith("team"):
+    if suite.startswith(("team", "rank")):
         scripts[suite] = [("engines/team_report.py", dest)]
     for script, path in scripts[suite]:
         subprocess.run([sys.executable, ROOT / "bench" / script, path], check=True)

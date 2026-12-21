@@ -13,9 +13,9 @@ void require(bool ok) {
     if (!ok) throw std::runtime_error("fast tape mismatch");
 }
 
-void compare(const Tape& tape, bool resident, bool repeat = false) {
+void compare(const Tape& tape, bool resident, bool repeat = false, bool grouped = false) {
     const auto expected = execute(tape.data(), {}, JoinStrategy::NestedLoop).rows;
-    analytics::FastTape plan(tape, resident);
+    analytics::FastTape plan(tape, resident, grouped);
     std::array<Group, 10> rows{};
     const auto n = plan.execute(rows.data(), sizeof(rows));
     require(static_cast<std::size_t>(n) == expected.size());
@@ -65,6 +65,31 @@ void boundaries() {
     compare(Tape(data, 65536, 65536), true, true);
     data.trades.ts.assign(4, 110);
     compare(Tape(data, 65536, 65536), false);
+}
+
+void grouped_runs() {
+    Dataset data;
+    auto& [t, l] = data;
+    constexpr std::array sizes{0, 1, 64, 65, 256, 257, 4097};
+    for (unsigned i = 0; i < 4097; ++i) {
+        for (unsigned key = 0; key < sizes.size(); ++key) {
+            if (static_cast<int>(i) >= sizes[key]) continue;
+            t.trade_id.push_back(static_cast<int>(t.size()));
+            t.symbol_id.push_back(static_cast<int>(key));
+            t.ts.push_back(i % 3 == 1 ? 110 : 100);
+            t.price_ticks.push_back(1048575);
+            t.qty.push_back(4095);
+        }
+    }
+    l = {{0, 1, 2, 3, 4, 5, 6, 6}, {0, 1, 2, 3, 4, 5, 6, 6}};
+    const Tape tape(std::move(data), sizes.size(), sizes.size());
+    compare(tape, true, true, true);
+    try {
+        auto plan = analytics::prepare_grouped_tape(tape, false);
+    } catch (const std::invalid_argument&) {
+        return;
+    }
+    throw std::runtime_error("grouped pinned trades accepted");
 }
 
 void invalid() {
@@ -154,6 +179,7 @@ int main(int argc, char** argv) {
     try {
         round_trip();
         boundaries();
+        grouped_runs();
         invalid();
         if (!quick) {
             compare(sample(42, (1u << 18) + 3, 4), false, true);
@@ -161,7 +187,9 @@ int main(int argc, char** argv) {
         }
         for (; seed < (quick ? 4u : 1000u); ++seed) {
             for (bool fallback : {false, true}) delta_case(seed, 9 + seed % 300, 1 + seed % 8, fallback);
-            compare(sample(seed, 1 + seed % 300, 1 + seed % 100), seed % 2 != 0);
+            const auto tape = sample(seed, 1 + seed % 300, 1 + seed % 100);
+            compare(tape, seed % 2 != 0);
+            compare(tape, true, false, true);
         }
     } catch (const std::exception& e) {
         std::cerr << "fast tape seed=" << seed << " " << e.what() << '\n';

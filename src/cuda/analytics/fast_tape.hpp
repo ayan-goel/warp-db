@@ -10,7 +10,7 @@ namespace warpdb::analytics {
 // reduce the sums then counts in place on stream() before finish().
 class FastTape final : public Prepared {
 public:
-    FastTape(const Tape&, bool resident);
+    FastTape(const Tape&, bool resident, bool grouped = false);
     ~FastTape() override;
     void enqueue();
     CUstream_st* stream() const;
@@ -24,4 +24,5 @@ private:
 };
 
 Plan prepare_fast_tape(const Tape&, bool resident);
+Plan prepare_grouped_tape(const Tape&, bool resident);
 } // namespace warpdb::analytics

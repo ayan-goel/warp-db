@@ -20,12 +20,15 @@ def load(root):
     meta = json.loads((root / "manifest.json").read_text())
     info = json.loads((root / "teams.json").read_text())
     width = meta["width"]
-    if width not in (2, 4, 8) or meta["suite"] != f"team{width}" or not meta["commit"]:
+    suite = f"rank{width}" if meta.get("grouped") else f"team{width}"
+    if width not in (2, 4, 8) or meta["suite"] != suite or not meta["commit"]:
         raise ValueError("wrong collective suite")
     sizes = [r for r in (1, 2, 4, 8) if r <= width]
     modes = ["pinned", "resident"]
     if meta.get("rank_graph"):
         modes.extend(["direct-pinned", "direct-resident"])
+    if meta.get("grouped"):
+        modes.extend(["grouped", "direct-grouped"])
     devices = [row.split(",")[0] for row in meta["gpu"].splitlines()[1:]]
     if len(devices) != width or len(set(devices)) != 1:
         raise ValueError("missing or mixed GPUs")
@@ -80,7 +83,19 @@ def write(root):
         "| Placement | GPUs | 1M ms | Speedup | Efficiency | 8M ms | Speedup | Efficiency | Weak ms | Weak change |",
         "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
-    for mode in ("pinned", "resident"):
+    placements = ["pinned", "resident"]
+    if meta.get("grouped"):
+        placements.append("grouped")
+        if __package__:
+            from .figures import scaling
+        else:
+            from figures import scaling
+        scaling(root / "scaling.png", model, sizes, values)
+        lines[4:4] = ["![Scaling relative to one GPU](scaling.png)", ""]
+        lines[lines.index("## Strong and weak scaling") + 2] += (
+            " Grouped is an alternative resident plan with trades laid out by symbol. "
+            "Both resident plans evaluate every trade and label on every call.")
+    for mode in placements:
         def elapsed(n, r):
             return median(values[f"{n}/{r}/{mode}"])
         for r in sizes:

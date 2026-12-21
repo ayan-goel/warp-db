@@ -6,7 +6,7 @@ from .native import Customers, Group, Lines, Orders, Revenue
 
 
 class Prepared:
-    def __init__(self, engine, kind, tables, tape, resident, compact=False, fast=False):
+    def __init__(self, engine, kind, tables, tape, resident, compact=False, fast=False, grouped=False):
         lib = self.lib = engine.lib
         self.handle = c.c_void_p()
         self.kind = kind
@@ -22,13 +22,17 @@ class Prepared:
         lib.fast_scan.argtypes = lib.prepare_scan.argtypes
         lib.fast_orders.argtypes = lib.prepare_orders.argtypes
         lib.fast_tape.argtypes = lib.prepare_turnover.argtypes
+        lib.grouped_tape.argtypes = lib.prepare_turnover.argtypes
+        lib.grouped_orders.argtypes = lib.prepare_orders.argtypes
         args = resident, c.byref(self.handle)
         if kind == "tape":
-            rc = (lib.fast_tape if fast else lib.prepare_turnover)(tape.handle, *args)
+            prepare = lib.fast_tape if fast else lib.prepare_turnover
+            rc = (lib.grouped_tape if grouped else prepare)(tape.handle, *args)
         else:
             buyers, orders, lines = engine.views(kind, tables)
             if kind == "q3":
-                rc = (lib.fast_orders if fast else lib.prepare_orders)(buyers, orders, lines, *args)
+                prepare = lib.fast_orders if fast else lib.prepare_orders
+                rc = (lib.grouped_orders if grouped else prepare)(buyers, orders, lines, *args)
             elif compact:
                 rc = lib.prepare_compact_scan(lines, c.byref(self.handle))
             else:

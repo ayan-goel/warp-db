@@ -56,6 +56,7 @@ if(WARPDB_CUDA)
         src/cuda/analytics/bridge.cpp
         src/cuda/analytics/fast_tape.cu
         src/cuda/analytics/fast_orders.cu
+        src/cuda/analytics/grouped_orders.cu
         src/cuda/analytics/fast_scan.cu
         src/cuda/analytics/q6.cu
         src/cuda/analytics/q3.cu
@@ -93,7 +94,7 @@ if(BUILD_TESTING)
         target_link_libraries(gpu_tests PRIVATE warpdb_gpu)
         add_test(NAME cuda_round_trip COMMAND gpu_tests)
         set_tests_properties(cuda_round_trip PROPERTIES TIMEOUT 60)
-        foreach(suite IN ITEMS analytics tape prepared fast_tape fast_orders fast_scan)
+        foreach(suite IN ITEMS analytics tape prepared fast_tape fast_orders fast_scan grouped_orders)
             add_executable(gpu_${suite} tests/cuda/${suite}.cpp)
             target_link_libraries(gpu_${suite} PRIVATE warpdb_analytics)
             add_test(NAME cuda_${suite} COMMAND gpu_${suite})

@@ -1,6 +1,12 @@
 # WarpDB progress
 
-**Current stage** · Comparing grouped snapshots against the compact plans.
+**Current stage** · Testing grouped snapshots on Modal.
+
+## 2026-12-21 · Add grouped plans and reproducible plots
+
+Added [grouped orders](decisions/027-grouped-orders.md) and [grouped resident trades](decisions/028-grouped-trades.md) alongside the compact controls. Host syntax checks passed. A standalone CPU layout check compared 1,000 grouped tapes with the original sorted records. GPU results are pending. The rank suite interleaves direct and replay dispatch for all three placements.
+
+The [publication rules](decisions/029-benchmark-publication.md) use Matplotlib for README figures and keep the Python benchmark harness reproducible. Local attribute checks excluded only Python under `bench/` from GitHub language detection. Scratch scripts, local notebooks and generated inputs matched the ignore rules. Next verify both matrices, render the plots and check the hosted revision.
 
 ## 2026-12-21 · Validate price offsets and replay
 

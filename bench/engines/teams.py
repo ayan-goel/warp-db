@@ -18,7 +18,7 @@ from .prepared import Prepared
 
 
 class Team(Prepared):
-    def __init__(self, tape_handle, ranks, resident):
+    def __init__(self, tape_handle, ranks, resident, grouped=False):
         self.kind, self.ranks = "tape", ranks
         self.handle = c.c_void_p()
         lib = self.lib = tape_handle.lib
@@ -28,7 +28,12 @@ class Team(Prepared):
         lib.release_prepared.argtypes = [c.c_void_p]
         lib.release_prepared.restype = None
         lib.execute_prepared.argtypes = [c.c_void_p, c.c_void_p, c.c_size_t]
-        if lib.prepare_team(tape_handle.handle, ranks, resident, c.byref(self.handle)):
+        if grouped:
+            lib.prepare_grouped_team.argtypes = [c.c_void_p, c.c_int, c.POINTER(c.c_void_p)]
+            rc = lib.prepare_grouped_team(tape_handle.handle, ranks, c.byref(self.handle))
+        else:
+            rc = lib.prepare_team(tape_handle.handle, ranks, resident, c.byref(self.handle))
+        if rc:
             raise RuntimeError(lib.warpdb_error().decode())
 
     def replay(self, enabled):
@@ -59,7 +64,7 @@ def oracle(tables, groups):
     return rows[:10], totals
 
 
-def prepare(stack, width):
+def prepare(stack, width, grouped):
     engine = Native()
     plans, details, answers, arrays = {}, {}, {}, {}
     sizes = [n for n in (1, 2, 4, 8) if n <= width]
@@ -76,9 +81,10 @@ def prepare(stack, width):
         try:
             for ranks in sizes if scale in (1, 8) else [scale]:
                 print(f"Preparing {scale}x with {ranks} devices", flush=True)
-                for placement in ("pinned", "resident"):
+                placements = ("pinned", "resident", "grouped") if grouped else ("pinned", "resident")
+                for placement in placements:
                     start = perf_counter_ns()
-                    plan = Team(bound, ranks, placement == "resident")
+                    plan = Team(bound, ranks, placement != "pinned", placement == "grouped")
                     cost = (perf_counter_ns() - start) / 1e6
                     stack.callback(plan.close)
                     # Pair dispatch methods on identical buffers and communicators.
@@ -93,10 +99,10 @@ def prepare(stack, width):
     return plans, details, answers, arrays
 
 
-def run(root, width):
+def run(root, width, grouped=False):
     root.mkdir(parents=True, exist_ok=True)
     with ExitStack() as stack, (root / "team.jsonl").open("x") as log:
-        plans, details, answers, arrays = prepare(stack, width)
+        plans, details, answers, arrays = prepare(stack, width, grouped)
         rng = random.Random(42)
         order = list(plans)
         for iteration in range(-6, 30):
@@ -127,5 +133,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("width", type=int, choices=(2, 4, 8))
+    parser.add_argument("--grouped", action="store_true")
     args = parser.parse_args()
-    run(args.output, args.width)
+    run(args.output, args.width, args.grouped)
