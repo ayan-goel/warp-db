@@ -50,8 +50,9 @@ def leader(queue):
     return {"nodes": [node, peer], "runs": runs, "single_gpu_verified": True}
 
 
-@app.function(gpu="L4", **PRIVATE)
+@app.function(gpu=["A10", "L4", "L40S"], **PRIVATE)
 def follower(queue):
+    queue.put(True, partition="scheduled")
     queue.put(checks.prepare(1), partition="ready")
     for _ in CASES:
         endpoint, key = queue.get(partition="start", timeout=180)
@@ -62,6 +63,9 @@ def separate_nodes():
     with modal.Queue.ephemeral() as queue:
         other = follower.spawn(queue)
         try:
+            # Avoid holding a T4 idle while the second GPU waits for capacity.
+            if queue.get(partition="scheduled", timeout=180) is not True:
+                raise TimeoutError("second GPU not scheduled")
             results = leader.remote(queue)
             other.get(timeout=90)
             return results

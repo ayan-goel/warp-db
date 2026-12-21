@@ -1,6 +1,10 @@
 # WarpDB progress
 
-**Current stage** · M8 verified. M9 is waiting for private worker capacity.
+**Current stage** · M8 passed. Retrying M9 with alternate GPU models.
+
+## 2026-12-20 · Limit idle GPU time
+
+The [first paired-host attempt](https://modal.com/apps/ayan-goel/main/ap-F6UKShDno2oYPBzsMBYwME) acquired the T4 but reported unavailable L4 capacity. Stopped the idle worker. [Decision 012](decisions/012-gpu-transport.md) now allows A10, L4 or L40S for rank one and defers starting rank zero until the other worker starts. The topology and correctness checks are unchanged.
 
 ## 2026-12-20 · CUPTI timeline
 
