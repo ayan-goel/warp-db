@@ -1,6 +1,14 @@
 # WarpDB progress
 
-**Current stage** · M0 complete. Next is the first CUDA round trip on Modal.
+**Current stage** · M0 complete. M1 started and awaiting [the first GPU check](../README.md#first-gpu-check).
+
+## 2026-12-20 · M1 transfer test prepared
+
+Added an opt-in CUDA preset, device buffer and stream/event owners, and a [Modal smoke test](decisions/004-cuda-smoke.md) covering 0, 1, 31, 32, 33, 127, 128, and 129 words. It uses changed input for the second pass at each nonempty size.
+
+**Local checks** · The five CPU suites still pass in Release and under both sanitizers. Modal SDK 1.7.1 loaded the launcher. Mocked subprocess checks verified command order and failure propagation.
+
+**Pending** · This Mac lacks `nvcc`. No Modal job was submitted. CUDA compilation, the device round trip, and Compute Sanitizer remain unverified. M1 still requires the device arena and stable filter, scan, and projection operators after the transfer check.
 
 ## 2026-12-20 · M0 CPU reference
 

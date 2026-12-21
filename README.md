@@ -44,6 +44,17 @@ Run a single input on the CPU to check its answer. Omit the seed to keep trades 
 ./build/cpu/query --fixture join-skew --distribution concentrated --shuffle-seed 42
 ```
 
+## First GPU check
+
+The first CUDA round-trip test is ready for validation on Modal. It has not run on hardware yet. With the virtual environment above and an authenticated Modal account, the following command sequence requests one T4 and can incur charges.
+
+```sh
+.venv/bin/python -m pip install -r requirements-modal.txt
+.venv/bin/modal run tools/modal_smoke.py
+```
+
+The [launcher](tools/modal_smoke.py) builds the CPU and CUDA targets, runs CTest, then checks the transfer test with Compute Sanitizer. GPU query operators are still pending.
+
 ## Roadmap
 
 | Release | Scope |

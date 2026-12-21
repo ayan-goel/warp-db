@@ -2,7 +2,7 @@
 
 **Engineering specification · v0.1 · 20 December 2026**
 
-**Status** M0 complete. The CPU reference passes its exit tests. GPU execution is unverified. This file is the source of truth for WarpDB. See the [progress log](docs/progress.md) for completed work and [design decisions](docs/decisions/) for the rationale behind changes.
+**Status** M0 complete. The CPU reference passes its exit tests. M1 has a CUDA round-trip test awaiting its first Modal run. This file is the source of truth for WarpDB. See the [progress log](docs/progress.md) for completed work and [design decisions](docs/decisions/) for the rationale behind changes.
 
 **Target** C++23 on the host and CUDA C++20 on the device, targeting Linux with one NVIDIA GPU for R1. Use [Modal](https://modal.com/) for GPU testing.
 
@@ -12,7 +12,7 @@ Build a columnar query engine with three ways to run the same physical plan. Use
 
 **First demo** Run the same join over two datasets with the same row counts and total matches. Distribute matches evenly in one dataset and concentrate them on a few probe rows in the other. Show how long the slowest workers stay busy, then change the work assignment without changing the answer.
 
-The [CPU commands](#cpu-commands) are implemented. GPU and distributed interfaces remain proposed. No GPU performance numbers are assumed.
+The [CPU commands](#cpu-commands) are implemented. GPU query execution and distributed interfaces remain proposed. No GPU performance numbers are assumed.
 
 ## Contents
 
@@ -509,14 +509,22 @@ ctest --preset cpu --output-on-failure
 ./build/cpu/query --fixture join-skew --distribution single-key --shuffle-seed 42 --limit 1024
 ```
 
-### Proposed GPU commands
+### First GPU validation
+
+The [Modal launcher](tools/modal_smoke.py) requests one T4. Run it with `.venv/bin/modal run tools/modal_smoke.py` after [environment setup](README.md#first-gpu-check). The [smoke test](docs/decisions/004-cuda-smoke.md) checks zero-length handling, transfers, kernel execution, and event reuse across warp and block boundaries. It runs alongside the CPU suites. A successful run also requires Compute Sanitizer memcheck to pass. This covers the first GPU foundation check only.
 
 ```bash
-# Run on a Modal Linux worker with an NVIDIA GPU
+# Build and test inside the Modal worker
 cmake --preset cuda-release
 cmake --build --preset cuda-release
 ctest --preset cuda-release --output-on-failure
 
+compute-sanitizer --tool memcheck --error-exitcode 1 --leak-check full ./build/cuda-release/gpu_tests
+```
+
+### Proposed GPU query commands
+
+```bash
 # Validate the built-in fixture against all implemented modes
 ./build/cuda-release/query --fixture trades-small --backend all --verify
 
