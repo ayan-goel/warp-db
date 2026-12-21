@@ -37,16 +37,21 @@ void check_orders(bool resident) {
 }
 
 void check_tape(bool resident) {
-    analytics::Plan plan;
+    analytics::Plan plan, shard;
     {
         Dataset data;
         data.trades = {{0, 1, 2}, {0, 0, 1}, {100, 110, 109}, {7, 2, 0}, {2, 100, 1}};
         data.labels = {{0, 0, 1}, {1, 1, 0}};
-        plan = analytics::prepare_tape(Tape(std::move(data), 2, 2), resident);
+        Tape tape(std::move(data), 2, 3);
+        plan = analytics::prepare_tape(tape, resident);
+        shard = analytics::prepare_partials(tape, resident, 0);
     }
     // The tape and its backing columns have already been destroyed.
     std::array<Group, 10> rows{};
     for (int i = 0; i < 3; ++i) {
+        std::array<std::int64_t, 6> totals{};
+        require(shard->execute(totals.data(), sizeof(totals)) == 3);
+        require(totals == std::array<std::int64_t, 6>{0, 28, 0, 1, 2, 0});
         require(plan->execute(rows.data(), sizeof(rows)) == 2);
         require(rows[0] == Group{1, 28, 2} && rows[1] == Group{0, 0, 1});
     }

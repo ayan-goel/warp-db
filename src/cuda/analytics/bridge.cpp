@@ -79,6 +79,15 @@ extern "C" int prepare_turnover(const warpdb::Tape* tape, bool resident, Prepare
     });
 }
 
+extern "C" int prepare_shard(const warpdb::Tape* tape, bool resident, int device,
+                             Prepared** out) noexcept {
+    return invoke([&] {
+        if (!out || !tape) throw std::invalid_argument("missing shard handle");
+        *out = warpdb::analytics::prepare_partials(*tape, resident, device).release();
+        return 0;
+    });
+}
+
 extern "C" int execute_prepared(Prepared* plan, void* out, std::size_t bytes) noexcept {
     return invoke([&] {
         if (!plan) throw std::invalid_argument("missing plan");

@@ -28,25 +28,30 @@ def reference(tables):
         return db.execute(sql).fetchall()
 
 
-def rank_task(pipe, rank, inputs, symbols, groups):
+def rank_task(pipe, rank, inputs, symbols, groups, reuse):
     # Spawn instead of forking a live CUDA runtime. Each rank keeps its host
-    # registrations across trials but the native call uploads all inputs anew.
+    # registrations across trials and owns its own GPU resources.
     from .native import Native
 
     engine = Native()
     with pipe, ExitStack() as cleanup:
-        bound = {}
+        bound, prepared, costs = {}, {}, {}
         for name, tables in inputs.items():
             handle = engine.bind_tape(tables, symbols, groups)
             cleanup.callback(handle.close)
             bound[name] = handle
-        pipe.send("ready")
+            if reuse:
+                from .shards import prepare
+                prepared[name], costs[name] = prepare(cleanup, handle, rank, groups)
+        pipe.send(("ready", costs))
         while (request := pipe.recv()) is not None:
             name, layout = request
             handle = bound[name]
             # End the worker interval before serializing partials for IPC.
             start = perf_counter_ns()
-            if layout == "dense":
+            if layout in ("pinned", "resident"):
+                payload, count = prepared[name][layout].run()
+            elif layout == "dense":
                 raw, count = handle.run_buffer(groups, rank, True)
                 payload = pack(raw, count, groups)
             else:
@@ -63,7 +68,7 @@ def receive(pipe):
 
 
 @contextmanager
-def workers(cases, config):
+def workers(cases, config, reuse):
     ctx = multiprocessing.get_context("spawn")
     children = []
     pipes = []
@@ -79,15 +84,18 @@ def workers(cases, config):
                 trades = {k: v[rank * n:(rank + 1) * n] for k, v in tables["trades"].items()}
                 inputs[name] = {"trades": trades, "labels": tables["labels"]}
             parent, child = ctx.Pipe()
-            proc = ctx.Process(target=rank_task, args=(child, rank, inputs, config.symbols, config.groups))
+            proc = ctx.Process(target=rank_task, args=(child, rank, inputs, config.symbols, config.groups, reuse))
             proc.start()
             child.close()
             pipes.append(parent)
             children.append(proc)
+        costs = []
         for pipe in pipes:
-            if receive(pipe) != "ready":
+            state, setup = receive(pipe)
+            if state != "ready":
                 raise RuntimeError("rank failed to register inputs")
-        yield pipes
+            costs.append(setup)
+        yield pipes, costs
         for pipe in pipes:
             pipe.send(None)
         for proc in children:
@@ -109,7 +117,7 @@ def measure(pipes, name, layout, expected):
     for pipe in active:
         pipe.send((name, layout))
     partials = [receive(pipe) for pipe in active]
-    merge = merge_dense if layout == "dense" else merge_rows
+    merge = merge_rows if layout == "rows" else merge_dense
     actual = merge([payload for payload, _, _ in partials])
     elapsed = (perf_counter_ns() - start) / 1e6
     if actual != expected:
@@ -119,7 +127,7 @@ def measure(pipes, name, layout, expected):
                 layout=layout, rank_groups=[n for _, _, n in partials], verified=True)
 
 
-def run(output):
+def run(output, reuse=False):
     config = TapeConfig(rows=BASE)
     base = tape(config)
     weak = tape(TapeConfig(rows=2 * BASE))
@@ -139,8 +147,12 @@ def run(output):
     output.mkdir(parents=True, exist_ok=True)
     with ExitStack() as stack:
         paths = {"rows": "control.jsonl", "dense": "scale.jsonl"}
+        if reuse:
+            paths = {name: f"{name}.jsonl" for name in ("dense", "pinned", "resident")}
         logs = {k: stack.enter_context((output / f).open("x")) for k, f in paths.items()}
-        pipes = stack.enter_context(workers(cases, config))
+        pipes, costs = stack.enter_context(workers(cases, config, reuse))
+        if reuse:
+            (output / "setup.json").write_text(json.dumps(costs, indent=2) + "\n")
         order = [(case, layout) for case in cases for layout in paths]
         rng = random.Random(SEED)
         # Interleave the three cases once per round to distribute temporal
@@ -157,4 +169,6 @@ def run(output):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
-    run(parser.parse_args().output)
+    parser.add_argument("--reuse", action="store_true")
+    args = parser.parse_args()
+    run(args.output, args.reuse)

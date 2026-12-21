@@ -488,6 +488,10 @@ Report median, p95, mean and spread per engine and plan. The primary table choos
 
 Run `.venv/bin/modal run -m tools.modal_perf --suite reuse --output /tmp/warpdb-reuse` on a clean commit. Include preparation costs, first calls, median, p95 and matched controls. Keep the separate timing boundaries visible.
 
+### Prepared rank output
+
+The [direct partials experiment](docs/decisions/019-direct-partials.md) bypasses local sorting for the bounded portfolio domain. Compare the original dense exchange, pinned input and resident input on the same pair of T4s with `.venv/bin/modal run -m tools.modal_perf --suite shards --output /tmp/warpdb-shards`. Check every rank's sums and counts before measuring, then verify the global answer after every call. A one-host scaling measurement cannot establish cross-host speedup.
+
 ### Timing and reporting protocol
 
 1. Record commit, build flags, Modal image identifier, toolkit, driver, CPU, GPU model, SM count, available memory, clock policy, interconnect, seed, plan, actual backends and input checksum.

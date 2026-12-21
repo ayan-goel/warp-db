@@ -104,6 +104,16 @@ def reuse():
     return collect(meta, "compare", "--reuse")
 
 
+@app.function(image=sources(base.pip_install("numpy==2.2.6")), gpu="T4:2", **limits)
+def shards():
+    meta = build("gpu_prepared", "gpu_tape")
+    run(bin_dir / "gpu_tape")
+    run(bin_dir / "gpu_prepared")
+    for tool in ("memcheck", "initcheck", "racecheck", "synccheck"):
+        run("compute-sanitizer", "--tool", tool, "--error-exitcode", "1", bin_dir / "gpu_prepared")
+    return collect(meta, "scale", "--reuse")
+
+
 def collect(metadata, suite, *args):
     run(sys.executable, "-m", f"bench.engines.{suite}", "build/results", *args)
     files = {p.name: gzip.compress(p.read_bytes(), mtime=0)
@@ -122,7 +132,8 @@ def main(suite: str, output: str):
         raise RuntimeError("record from a clean checkout")
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     start = time.monotonic()
-    suites = {"e2": experiment, "engines": engines, "scale": scale, "labels": labels, "reuse": reuse}
+    suites = {"e2": experiment, "engines": engines, "scale": scale, "labels": labels,
+              "reuse": reuse, "shards": shards}
     meta, records = suites[suite].remote()
     meta.update(commit=revision, suite=suite, remote_seconds=time.monotonic() - start)
     dest.mkdir(parents=True)
@@ -132,6 +143,7 @@ def main(suite: str, output: str):
     # Keep measured records even if report validation fails locally.
     scripts = {"e2": [("ablation_report.py", dest), ("holdout_report.py", dest / "holdout.jsonl")],
                "labels": [("engines/label_report.py", dest)],
+               "shards": [("engines/shard_report.py", dest)],
                "reuse": [("engines/reuse_report.py", dest)],
                "engines": [("engines/report.py", dest)], "scale": [("engines/scale_report.py", dest)]}
     for script, path in scripts[suite]:

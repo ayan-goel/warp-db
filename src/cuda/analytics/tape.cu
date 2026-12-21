@@ -30,7 +30,7 @@ template<bool combine>
 __global__ void by_portfolio(unsigned n, const Key* symbol, const Key* portfolio,
                              Totals source, Totals result, Key* keys, unsigned groups) {
     const unsigned i = blockIdx.x * blockDim.x + threadIdx.x;
-    if (i < groups) keys[i] = static_cast<Key>(i);
+    if (keys && i < groups) keys[i] = static_cast<Key>(i);
     Amount weight = 1;
     if constexpr (combine) {
         // The last warp may be partial. Every lane in the ballot must reach
@@ -92,13 +92,14 @@ std::vector<Group> portfolios(const Key* build, const Key* portfolio, unsigned l
                          plan.limit, arena, stream);
 }
 
-analytics::Plan snapshot_tape(const Tape& tape, bool resident) {
+analytics::Plan snapshot_tape(const Tape& tape, bool resident, bool partials) {
     const auto& [t, l] = tape.data();
     if (!t.size() || !l.size()) throw std::invalid_argument("empty tape snapshot");
     const auto symbols = tape.symbols(), groups = tape.portfolios();
     const auto n = static_cast<unsigned>(t.size()), m = static_cast<unsigned>(l.size());
     const auto bytes = 24ull * n + 8ull * m;
-    const auto scratch = (8ull << 20) + 16ull * symbols + 256ull * groups;
+    const auto scratch = partials ? 16ull * (symbols + groups) + 256
+                                  : (8ull << 20) + 16ull * symbols + 256ull * groups;
     auto snapshot = std::make_unique<analytics::Snapshot>(bytes, scratch, resident);
     // Pack wide columns first so odd row counts still align every pointer.
     const auto* ts = snapshot->add(t.ts.data(), n);
@@ -107,18 +108,31 @@ analytics::Plan snapshot_tape(const Tape& tape, bool resident) {
     const auto* qty = snapshot->add(t.qty.data(), n);
     const auto* build = snapshot->add(l.symbol_id.data(), m);
     const auto* portfolio = snapshot->add(l.portfolio_id.data(), m);
-    snapshot->bind<Group>(10, [=](Arena& arena, const Stream& stream, Group* out) {
+    auto accumulate = [=](Arena& arena, const Stream& stream, void* out) {
         auto trades = zeroed(symbols, arena, stream);
         auto output = zeroed(groups, arena, stream);
-        auto* keys = arena.allocate<Key>(groups);
         const TurnoverPlan plan{};
         by_symbol<<<blocks(n), threads, 0, stream.get()>>>(n, symbol, ts, price, qty, plan, trades);
         check(cudaGetLastError(), "aggregate snapshot symbols");
+        if (partials) {
+            // Local order has no meaning before the global sum. Export every
+            // portfolio, including zeros, as contiguous sums then counts.
+            by_portfolio<false><<<blocks(m), threads, 0, stream.get()>>>(
+                m, build, portfolio, trades, output, nullptr, groups);
+            check(cudaGetLastError(), "aggregate rank partials");
+            check(cudaMemcpyAsync(out, output.sum, 2ull * groups * sizeof(Amount),
+                                  cudaMemcpyDeviceToHost, stream.get()), "return dense totals");
+            stream.wait();
+            return static_cast<int>(groups);
+        }
+        auto* keys = arena.allocate<Key>(groups);
         const auto rows = portfolios(build, portfolio, m, groups, trades, output, keys,
                                      plan, arena, stream, false);
-        std::copy(rows.begin(), rows.end(), out);
+        std::copy(rows.begin(), rows.end(), static_cast<Group*>(out));
         return static_cast<int>(rows.size());
-    });
+    };
+    if (partials) snapshot->bind<Amount>(2ull * groups, accumulate);
+    else snapshot->bind<Group>(10, accumulate);
     return snapshot;
 }
 } // namespace
@@ -161,6 +175,11 @@ std::vector<Group> aggregate_tape(const Tape& tape, TurnoverPlan plan, int devic
 }
 
 analytics::Plan analytics::prepare_tape(const Tape& tape, bool resident) {
-    return snapshot_tape(tape, resident);
+    return snapshot_tape(tape, resident, false);
+}
+
+analytics::Plan analytics::prepare_partials(const Tape& tape, bool resident, int device) {
+    cuda::check(cudaSetDevice(device), "select rank device");
+    return snapshot_tape(tape, resident, true);
 }
 } // namespace warpdb

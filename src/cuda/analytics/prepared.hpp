@@ -19,6 +19,7 @@ using Plan = std::unique_ptr<Prepared>;
 Plan prepare_q6(LineItems, bool resident);
 Plan prepare_q3(Customers, Orders, LineItems, bool resident);
 Plan prepare_tape(const Tape&, bool resident);
+Plan prepare_partials(const Tape&, bool resident, int device);
 } // namespace warpdb::analytics
 
 extern "C" {
@@ -26,6 +27,7 @@ int prepare_scan(warpdb::LineItems, bool, warpdb::analytics::Prepared**) noexcep
 int prepare_orders(warpdb::Customers, warpdb::Orders, warpdb::LineItems, bool,
                    warpdb::analytics::Prepared**) noexcept;
 int prepare_turnover(const warpdb::Tape*, bool, warpdb::analytics::Prepared**) noexcept;
+int prepare_shard(const warpdb::Tape*, bool, int, warpdb::analytics::Prepared**) noexcept;
 int execute_prepared(warpdb::analytics::Prepared*, void*, std::size_t) noexcept;
 void release_prepared(warpdb::analytics::Prepared*) noexcept;
 }

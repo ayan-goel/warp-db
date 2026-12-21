@@ -1,6 +1,12 @@
 # WarpDB progress
 
-**Current stage** · Testing explicit pinned and resident snapshots on Modal.
+**Current stage** · Measuring the effect of removing local portfolio ordering and reusing snapshots.
+
+## 2026-12-20 · Eliminate local sorting before the global merge
+
+The [single-device job](https://modal.com/apps/ayan-goel/main/ap-6zU35zm5OlMOnibOCHwwul) passed the randomized CUDA drivers, prepared-plan tests and four Compute Sanitizer checks. A clean archive passed all 11 CPU tests in release and ASan/UBSan. The interleaved engine measurements are running.
+
+Added [direct rank output](decisions/019-direct-partials.md) and a test for the empty, zero-turnover and duplicate-label slots. The C++ host syntax check passed. Use the two-device matched run to verify device behavior and scaling.
 
 ## 2026-12-20 · Reuse allocation and separate transfer costs
 
