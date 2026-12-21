@@ -1,0 +1,6 @@
+[{"portfolio_id":0,"turnover":1024,"matches":1024},{"portfolio_id":1,"turnover":1024,"matches":1024},{"portfolio_id":2,"turnover":1024,"matches":1024},{"portfolio_id":3,"turnover":1024,"matches":1024},{"portfolio_id":4,"turnover":1024,"matches":1024},{"portfolio_id":5,"turnover":1024,"matches":1024},{"portfolio_id":6,"turnover":1024,"matches":1024},{"portfolio_id":7,"turnover":1024,"matches":1024},{"portfolio_id":8,"turnover":1024,"matches":1024},{"portfolio_id":9,"turnover":1024,"matches":1024}]
+FATAL ERROR: /dvs/p4/build/sw/devtools/Agora/Rel/CUDA12.8/QuadD/Target/Daemon/TimeConversion.cpp(312): Throw in function int64_t QuadDDaemon::PostMortemTimeConverter::ConvertGpuTicksToSyncNs(const QuadDCommon::Uuid&, int64_t) const
+Dynamic exception type: boost::wrapexcept<QuadDCommon::InternalErrorException>
+std::exception::what: InternalErrorException
+
+Collecting data...

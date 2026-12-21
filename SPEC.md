@@ -543,7 +543,7 @@ Use `.venv/bin/modal run tools/modal_smoke.py --suite comparison --output report
 
 ### Profiling
 
-Run `.venv/bin/modal run tools/modal_profile.py --output reports/profile` with a new directory for [standalone Nsight captures](tools/modal_profile.py) on the verified concentrated query. Collect the CUDA timeline separately from the persistent kernel counters. Retain both logs and capture status even if one tool fails. A missing capture leaves the profiling requirement open.
+Run `.venv/bin/modal run tools/modal_profile.py --output reports/profile` with a new directory for [standalone Nsight captures](tools/modal_profile.py) on the verified concentrated query. Collect the CUDA timeline separately from the persistent kernel counters. Retain both logs and capture status even if one tool fails. A missing capture leaves the profiling requirement open. Build with CUDA 12.8 and invoke the CUDA 13.2 profiling tools separately to test compatibility with the worker driver.
 
 ### Proposed benchmark and diagnostic commands
 

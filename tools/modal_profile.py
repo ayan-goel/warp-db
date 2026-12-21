@@ -15,7 +15,7 @@ image = (
     .entrypoint([])
     .apt_install("cmake", "g++", "make")
     .pip_install("duckdb==2.0.1")
-    .apt_install("cuda-nsight-systems-12-8")
+    .apt_install("cuda-nsight-systems-13-2", "cuda-nsight-compute-13-2")
 )
 
 # Send just the build inputs. Profiles must never contain local credentials.
@@ -32,7 +32,8 @@ if modal.is_local():
 @app.function(image=image, gpu="T4", cpu=(2, 4), memory=(4096, 12288),
               timeout=600, retries=0, max_containers=1)
 def capture():
-    subprocess.run(["cmake", "--preset", "cuda-release", "-DBUILD_TESTING=OFF"],
+    subprocess.run(["cmake", "--preset", "cuda-release", "-DBUILD_TESTING=OFF",
+                    "-DCMAKE_CUDA_COMPILER=/usr/local/cuda-12.8/bin/nvcc"],
                    cwd=WORKDIR, check=True)
     subprocess.run(["cmake", "--build", "--preset", "cuda-release", "--target", "query",
                     "--parallel", "2"], cwd=WORKDIR, check=True)
@@ -50,13 +51,15 @@ def capture():
                  "--export", "warpdb"], "warpdb.ncu-rep"),
     ):
         try:
-            run = subprocess.run([tool, *flags, *query], cwd=WORKDIR, stdout=subprocess.PIPE,
+            binary = Path("/usr/local/cuda-13.2/bin", tool)
+            version = subprocess.check_output([binary, "--version"], text=True)
+            run = subprocess.run([binary, *flags, *query], cwd=WORKDIR, stdout=subprocess.PIPE,
                                  stderr=subprocess.STDOUT, text=True, timeout=120)
-            log = run.stdout
+            log = version + run.stdout
             artifact = Path(WORKDIR, filename)
             valid = run.returncode == 0 and artifact.is_file() and artifact.stat().st_size > 0
             if valid and tool == "nsys":
-                summary = subprocess.run(["nsys", "stats", "--report",
+                summary = subprocess.run([binary, "stats", "--report",
                                           "cuda_gpu_kern_sum,cuda_gpu_mem_time_sum", filename],
                                          cwd=WORKDIR, capture_output=True, text=True)
                 log += summary.stdout + summary.stderr
