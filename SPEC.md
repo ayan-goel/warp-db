@@ -12,7 +12,7 @@ Build a columnar query engine with three ways to run the same physical plan. Use
 
 **First demo** Run the same join over two datasets with the same row counts and total matches. Distribute matches evenly in one dataset and concentrate them on a few probe rows in the other. Show how long the slowest workers stay busy, then change the work assignment without changing the answer.
 
-The [CPU commands](#cpu-commands) are implemented. GPU execution supports the reference plan. The two-rank worker protocol runs on CPU loopback. GPU exchange and recovery launchers are ready for validation. No GPU performance numbers are assumed.
+The [CPU commands](#cpu-commands) are implemented. GPU execution supports the reference plan. The two-rank worker protocol runs on CPU loopback. M8 passed [16 cases on two T4s](reports/dual/validation.json). Separate-host recovery is next. No GPU performance numbers are assumed.
 
 ## Contents
 
@@ -580,7 +580,7 @@ compute-sanitizer --tool synccheck ./build/cuda-release/gpu_tests --case diamond
 
 ### GPU exchange checks
 
-From a clean checkout with the Modal environment active, choose fresh output directories. Run `.venv/bin/modal run -m tools.modal_cluster --hosts 1 --output reports/dual` first. Check both strategies and all four fixtures against a verified single-device execution. The [optional NCCL path](docs/decisions/012-gpu-transport.md) uses grouped sends and receives between two devices on the same host and host staging between operators. When compiled, repeat the entire matrix with that transport. The private TCP relay is always exercised.
+From a clean checkout with the Modal environment active, choose fresh output directories. Run `.venv/bin/modal run -m tools.modal_cluster --hosts 1 --output reports/dual` first. Check both strategies and all four fixtures against a verified single-device execution. The [optional NCCL path](docs/decisions/012-gpu-transport.md) uses grouped sends and receives between two devices on the same host and host staging between operators. When compiled, repeat the entire matrix with that transport. The private TCP relay is always exercised. Run `.venv/bin/python bench/verify_cluster.py reports/dual/validation.json` to recheck the matrix, counts and final answers against a local CPU build.
 
 Run `.venv/bin/modal run -m tools.modal_cluster --hosts 2 --output reports/recovery` for the separate-host topology. A [launcher](tools/modal_cluster.py) checks disjoint Linux workers, drives rank startup and records the topology and attempt traces. Each invocation requests two GPUs total. Private workers request the same Modal region without pinning a cloud provider.
 

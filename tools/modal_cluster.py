@@ -30,7 +30,7 @@ def leader(queue):
     peer = queue.get(partition="ready", timeout=180)
     # Separate Linux boot identities and GPU models distinguish two machines
     # from two workers placed on the same host.
-    if (node["boot_digest"] == peer["boot_digest"] or node["host"] == peer["host"]
+    if (node["boot_digest"] == peer["boot_digest"]
             or node["gpus"][0].split(",")[0] == peer["gpus"][0].split(",")[0]):
         raise RuntimeError("distinct GPU hosts could not be verified")
     address = socket.getaddrinfo("i6pn.modal.local", None, socket.AF_INET6)[0][4][0]
@@ -43,7 +43,8 @@ def leader(queue):
         queue.put((endpoint, key), partition="start")
         result = checks.coordinate(endpoint, key, strategy, retry)
         checks.validate(result, expected, retry)
-        if [result["ranks"][r]["host"] for r in ("0", "1")] != [node["host"], peer["host"]]:
+        registered = [result["ranks"][r]["boot_digest"] for r in ("0", "1")]
+        if registered != [node["boot_digest"], peer["boot_digest"]]:
             raise RuntimeError("rank map disagrees with worker registration")
         runs.append(result)
     return {"nodes": [node, peer], "runs": runs, "single_gpu_verified": True}

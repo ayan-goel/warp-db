@@ -1,6 +1,10 @@
 # WarpDB progress
 
-**Current stage** · Retrying the paired GPU validation.
+**Current stage** · M8 passed all 16 paired-GPU cases. M9 separate-host testing is next.
+
+## 2026-12-20 · Two T4s verified
+
+[The paired run](../reports/dual/README.md) checked all four fixtures on two T4 GPUs. Both strategies passed under host relay and NCCL. [Independent replay](../bench/verify_cluster.py) agreed with the CPU reference and the expected transfer volumes. Modal reported a generic hostname. The two-host launcher checks the registered boot digests instead, as recorded in [decision 012](decisions/012-gpu-transport.md).
 
 ## 2026-12-20 · Modal placement adjustment
 

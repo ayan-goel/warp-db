@@ -33,6 +33,8 @@ The [reference query](queries/turnover.sql) returns two portfolios. The repeated
 
 The SQL frontend accepts the reference shape with different aliases, timestamps and limits. Use `--explain json` for the plan, estimates, observed counts and rows. The [streaming GPU run](reports/streaming.json) processed 10 MiB of input with an 8 MiB arena. The second command rehearses the two-rank retry over CPU loopback.
 
+The [two-GPU checks](reports/dual/README.md) compare broadcast and hash shuffle on two T4s using both host staging and NCCL. See [the launcher instructions](SPEC.md#gpu-exchange-checks) to reproduce them.
+
 ## The first experiment
 
 Can a GPU redistribute join work fast enough to pay for the extra scheduling and synchronization?

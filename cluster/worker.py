@@ -1,5 +1,6 @@
 """One supervised rank on a single selected device."""
 
+import hashlib
 import multiprocessing
 import os
 import socket
@@ -33,9 +34,13 @@ def connect(endpoint):
 def execute(peer, args, root):
     rank = args.rank
     peer.receive(Stage.HELLO, COORD, ANY)
+    # Container hostnames can be identical across machines. Bind the rank
+    # to the launcher's observed Linux boot identity without logging the raw ID.
+    boot = Path("/proc/sys/kernel/random/boot_id")
+    digest = hashlib.sha256(boot.read_bytes().strip()).hexdigest() if boot.exists() else None
     peer.send(Stage.REGISTER, rank, COORD,
               {"host": socket.gethostname(), "device": args.device, "backend": args.backend,
-               "pid": os.getpid()})
+               "pid": os.getpid(), "boot_digest": digest})
     plan = peer.receive(Stage.PLAN, COORD, rank)
     if plan["transport"] not in ("host", "nccl"):
         raise ValueError("unknown exchange transport")
