@@ -1,100 +1,65 @@
 # WarpDB
 
-WarpDB is a columnar query engine for studying how GPUs handle uneven join workloads. It runs the reference join expansion three ways, using direct CUDA launches, CUDA Graph replay, and a persistent kernel whose thread blocks claim work as they finish.
+WarpDB is a C++23 and CUDA columnar query engine for filtering, joining and aggregating data on NVIDIA GPUs. It runs the same join with direct CUDA launches, CUDA Graph replay or persistent workers. A CPU reference checks exact answers, including duplicate matches and ties.
 
-**Status** · The [CPU reference](SPEC.md#cpu-commands) and [six CUDA expansion configurations](SPEC.md#gpu-query-commands) agree on the reference and skew workloads. [The profiler](reports/instrumented/README.md) captured all seven phases and 62 CUPTI activities on Modal. Nsight is deferred until before final release. [SPEC.md](SPEC.md) is the source of truth.
+[Specification](SPEC.md) · [Engine benchmarks](reports/engines/README.md) · [Scheduling experiments](reports/e2/README.md) · [GPU timeline](reports/instrumented/README.md)
 
-## Run the CPU reference
+## WarpDB vs. DuckDB and cuDF
 
-Use CMake 3.25+, Make, a C++23 compiler with 128-bit integer support (Clang or GCC), and Python 3.11+ for the DuckDB tests. No CUDA toolkit is needed.
+![Median host-to-host latency in milliseconds on seven generated workloads](reports/engines/comparison.svg)
+
+On **1,048,576 trades** targeting 50% timestamp selectivity, WarpDB took **7.443 ms** at the median, DuckDB took **23.995 ms** and cuDF took **46.343 ms**. Aggregating trades by symbol before joining the portfolio labels cut WarpDB's own median from 16.20 ms to 7.44 ms. Every repeated label still contributes to the answer.
+
+- **Trade tapes** · WarpDB led all three medians. DuckDB had lower p95 latency on all three, including 27.48 ms versus WarpDB's 34.78 ms on the default tape.
+- **Filter and reduction** · DuckDB led at both sizes. With 4,194,304 line items, DuckDB took 6.46 ms versus WarpDB's 15.43 ms.
+- **Three-table join** · WarpDB led at 1,048,576 line items. At four times the size, DuckDB and WarpDB were close at 20.69 and 20.97 ms.
+
+### How to read the comparison
+
+The benchmark uses one Modal T4 and four CPU cores. DuckDB 2.0.1 uses four threads and prepared SQL. cuDF 25.10 uses Python dataframe operations. WarpDB runs compiled plans with bounded integer keys. The synthetic order workloads adapt TPC-H Q6 and Q3 to integer arithmetic and generated dates. These measurements have no official TPC-H standing.
+
+Each timer starts with registered host columns and ends with host-readable results. GPU transfers and synchronization count. Input generation, host registration and plan preparation are excluded. Each configuration has five warmups and 30 measured calls in shuffled rounds. The chart selects each engine's faster measured trade plan per input. The [full report](reports/engines/README.md) includes both plans, first calls, p95, resident cuDF timings, exact answers and raw samples.
+
+## Execution
+
+- **Skewed joins** · Splitting 1,048,576 matches into fixed output tiles cut median expansion from 1.317 ms to 0.078 ms on the [concentrated input](reports/e1/e1.md). Fusing expansion and grouping avoided a 16-byte write per pair. Persistent modes are opt-in. Neither met the [full-query routing thresholds](reports/e2/holdout.md).
+- **SQL and streaming** · The SQL frontend accepts the [turnover query](queries/turnover.sql) with configurable aliases, time bounds and limit. The [streaming path](reports/streaming.json) partitions inputs to fit a bounded GPU arena. The order benchmarks use dedicated typed plans.
+- **Distributed queries** · Two ranks can broadcast labels or repartition by key over [NCCL or TCP](reports/dual/README.md). The coordinator restarts both ranks against a fixed snapshot after a worker failure and publishes a single [result](reports/recovery/README.md).
+
+## Scaling across two GPUs
+
+On one host, two T4s processed 1,048,576 trades in **7.41 ms** versus **9.70 ms** with one T4, a **1.31× speedup**. Doubling the trades to keep work per GPU constant raised the median to 10.00 ms.
+
+The [scaling benchmark](reports/scale-dense/scale.md) starts with partitioned host inputs and includes dispatch, uploads, returning all 4,096 portfolio totals per rank and the final merge. Sending dense arrays cut the two-GPU median from 14.30 ms with Python tuples to 7.41 ms. This coordinated run has a different timing boundary from the single-process engine comparison.
+
+## Run locally
+
+Use CMake 3.25+, Make, Clang or GCC with C++23 and 128-bit integer support, and Python 3.12. The CPU build requires no CUDA toolkit.
 
 ```sh
 python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements-test.txt
+.venv/bin/python -m pip install -r requirements-test.txt numpy==2.2.6
 cmake --preset cpu
 cmake --build --preset cpu --parallel
 ctest --preset cpu
-./build/cpu/query --fixture trades-small
-```
-
-The [reference query](queries/turnover.sql) returns two portfolios. The repeated label counts twice for portfolio 7.
-
-| Portfolio | Turnover | Matches |
-| ---: | ---: | ---: |
-| 7 | 940 | 4 |
-| 9 | 540 | 2 |
-
-## Run SQL and inspect the plan
-
-```sh
 .venv/bin/python tools/sql.py --sql-file queries/turnover.sql --explain
-.venv/bin/python -m cluster local --engine build/cpu/rank_engine --exchange shuffle --inject-failure
 ```
 
-The SQL frontend accepts the reference shape with different aliases, timestamps and limits. Use `--explain json` for the plan, estimates, observed counts and rows. The [streaming GPU run](reports/streaming.json) processed 10 MiB of input with an 8 MiB arena. The second command rehearses the two-rank retry over CPU loopback.
-
-The [two-GPU checks](reports/dual/README.md) passed all 16 combinations of input, transport and exchange on paired T4s. The [two-host test](reports/recovery/README.md) recovered from an injected worker exit on separate T4 and A10 hosts using a private Modal queue. Both ranks restarted and the coordinator published one answer. See [the launcher instructions](SPEC.md#gpu-exchange-checks) to reproduce the checks.
-
-## The first experiment
-
-Can a GPU redistribute join work fast enough to pay for the extra scheduling and synchronization?
-
-The benchmark joins trades to portfolio labels and sums turnover by portfolio. Each input has 65,536 trades and produces 1,048,576 matches. The experiment varies how many trades account for those matches.
-
-| Distribution | Trades with matches | Matches per matching trade |
-| --- | ---: | ---: |
-| Uniform | 65,536 | 16 |
-| Concentrated | 1,024 | 1,024 |
-| Single key | 1 | 1,048,576 |
-
-All three inputs must return the same portfolio totals. The first comparison assigns workers either a fixed number of trades or a fixed number of matching pairs. The second lets persistent workers claim batches of pairs as they finish. This separates the benefit of splitting the work from the cost of scheduling it.
-
-Run a single input on the CPU to check its answer. Omit the seed to keep trades in symbol order.
+The small fixture returns portfolios 7 and 9 with turnover of 940 and 540. To regenerate all seven benchmark inputs and check the published answers with single-threaded DuckDB, run the offline verifier.
 
 ```sh
-./build/cpu/query --fixture join-skew --distribution concentrated --shuffle-seed 42
+.venv/bin/python -m bench.engines.verify reports/engines
 ```
 
-## First GPU check
+## Reproduce the GPU measurements
 
-The full query and replay tests passed on a Modal T4. With the virtual environment above and an authenticated Modal account, the following command sequence requests one T4 and can incur charges.
+Use a clean checkout and an authenticated Modal account. Each command creates a new output directory and incurs GPU charges. The scaling run requests two T4s. The other runs request one each.
 
 ```sh
 .venv/bin/python -m pip install -r requirements-modal.txt
-.venv/bin/modal run tools/modal_smoke.py
+.venv/bin/modal run -m tools.modal_perf --suite engines --output /tmp/warpdb-engines
+.venv/bin/modal run -m tools.modal_perf --suite e2 --output /tmp/warpdb-e2
+.venv/bin/modal run -m tools.modal_perf --suite scale --output /tmp/warpdb-scale
 ```
 
-The [launcher](tools/modal_smoke.py) builds the CPU and CUDA targets, runs CTest, then checks bounded cases with Compute Sanitizer.
-
-### First T4 results
-
-With one trade owning all matches, median expansion dropped from 228.71 ms with row assignment to 0.081 ms with fixed output tiles. Persistent workers took 0.082 ms. These [900 verified timings](reports/e1/e1.md) isolate expansion and omit query setup, transfers, and final ordering.
-
-The [complete query comparison](reports/comparison/README.md) includes transfers, graph construction, and a [task-graph backend](docs/decisions/007-task-graph.md) with work stealing. The fastest mode varied across inputs, so dynamic scheduling remains opt-in.
-
-![Median end-to-end query time on one Tesla T4](reports/comparison/latency.svg)
-
-### Where did the time go?
-
-The [instrumented run](reports/instrumented/README.md) records seven phases, arena usage, task counts and a separate persistent-query timeline. Open the chart to inspect individual activity durations.
-
-![GPU activity on the concentrated input](reports/instrumented/timeline.svg)
-
-## Release scope
-
-| Release | Scope |
-| --- | --- |
-| R0 | Build the CPU reference and check answers independently with DuckDB. |
-| R1 | Run the complete query with conventional CUDA kernels on one GPU. |
-| R2 | Compare all three execution modes and publish raw timings, including cases where conventional execution wins. |
-| R3 | Add SQL binding, query plans with cost estimates, and processing for inputs larger than GPU memory. |
-| R4 | Distribute queries across GPUs and hosts, then test recovery from worker failure. |
-
-The target is C++23 on the host and CUDA C++20 on the device. CPU tests run locally. GPU testing, profiling, and benchmarking run on [Modal](docs/decisions/002-modal-gpu-testing.md).
-
-## Project documents
-
-- [Specification](SPEC.md) · Reference query, architecture, experiments, and release criteria
-- [Progress](docs/progress.md) · Completed work, verification, and next milestone
-- [Decisions](docs/decisions/) · Design choices and their tradeoffs
-- [Agent instructions](AGENTS.md) · Workflow, code quality, and testing rules
+See the [workload parameters](docs/decisions/015-engine-comparison.md) for the input distributions, the [profiling guide](SPEC.md#profiling) for phase timing and CUPTI capture, and the [exchange checks](SPEC.md#gpu-exchange-checks) for multi-host execution.

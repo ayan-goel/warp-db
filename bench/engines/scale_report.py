@@ -5,7 +5,7 @@ import json
 import math
 import re
 from pathlib import Path
-from statistics import median
+from statistics import mean, median, stdev
 from typing import NamedTuple
 
 CASES = {"single": (1, 1_048_576), "strong": (2, 1_048_576), "weak": (2, 2_097_152)}
@@ -17,6 +17,8 @@ class Summary(NamedTuple):
     p95: float
     slowest: float
     rank_ms: tuple
+    average: float
+    deviation: float
 
 
 def summarize(samples):
@@ -26,7 +28,7 @@ def summarize(samples):
     ranks = zip(*(row["rank_ms"] for row in samples))
     return Summary(median(times), times[math.ceil(0.95 * SAMPLES) - 1],
                    median(row["slowest_rank_ms"] for row in samples),
-                   tuple(median(rank) for rank in ranks))
+                   tuple(median(rank) for rank in ranks), mean(times), stdev(times))
 
 
 def load(path, layout=None, checksums=None):
@@ -135,8 +137,17 @@ def report(stats, control=None):
             old = control[case]
             lines.append(f"| {case.title()} | {old.elapsed:.4f} | {old.p95:.4f} | "
                          f"{row.elapsed:.4f} | {row.p95:.4f} | {old.elapsed/row.elapsed:.3f}× |")
+    lines += ["", "## Variability", "",
+              "| Layout | Case | Mean ms | Sample SD ms |", "|---|---|---:|---:|"]
+    layouts = [("Dense", stats), ("Tuples", control)] if control else [("Tuples", stats)]
+    for label, series in layouts:
+        for case, row in series.items():
+            lines.append(f"| {label} | {case.title()} | {row.average:.4f} | {row.deviation:.4f} |")
     lines.extend([
         "", "## What the clock includes", "",
+        "The generator targets 50% timestamp selectivity and draws 80% of trades from the "
+        "hottest 1% of symbols. The remaining draws cover all symbols. Both T4s communicate "
+        "through the host coordinator. See the manifest for the physical topology probe.", "",
         "Each worker process starts with a disjoint host trade slice and a full copy of the "
         "262,144 labels. Generation, partitioning, replication, and host registration precede timing. "
         "The same one-GPU measurement is the baseline for both comparisons.", "",

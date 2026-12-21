@@ -12,7 +12,17 @@ At fixed input size, the median two-GPU speedup was **0.936×** with **46.8%** p
 | Strong | 2 | 1,048,576 | 524,288 | 14.508 | 34.715 | 6.7726, 6.7511 | 7.2444 |
 | Weak | 2 | 2,097,152 | 1,048,576 | 17.975 | 43.28 | 10.425, 9.8478 | 10.425 |
 
+## Variability
+
+| Layout | Case | Mean ms | Sample SD ms |
+|---|---|---:|---:|
+| Tuples | Single | 20.8316 | 12.3350 |
+| Tuples | Strong | 19.8681 | 9.4305 |
+| Tuples | Weak | 22.8751 | 8.9940 |
+
 ## What the clock includes
+
+The generator targets 50% timestamp selectivity and draws 80% of trades from the hottest 1% of symbols. The remaining draws cover all symbols. Both T4s communicate through the host coordinator. See the manifest for the physical topology probe.
 
 Each worker process starts with a disjoint host trade slice and a full copy of the 262,144 labels. Generation, partitioning, replication, and host registration precede timing. The same one-GPU measurement is the baseline for both comparisons.
 

@@ -12,7 +12,7 @@ Build a columnar query engine with three ways to run the same physical plan. Use
 
 **First demo** Run the same join over two datasets with the same row counts and total matches. Distribute matches evenly in one dataset and concentrate them on a few probe rows in the other. Show how long the slowest workers stay busy, then change the work assignment without changing the answer.
 
-The [CPU commands](#cpu-commands) are implemented. GPU execution supports the reference plan. Two-rank execution supports CPU loopback, two GPUs on one host and separate Modal hosts. The successful recovery run used the queue relay. Direct private IPv6 connectivity remains unverified.
+The [CPU commands](#cpu-commands) are implemented. GPU execution supports the reference plan and [compiled analytics](#engine-comparisons). Two-rank execution supports CPU loopback, two GPUs on one host and separate Modal hosts. The successful recovery run used the queue relay. Direct private IPv6 connectivity remains unverified.
 
 ## Contents
 
@@ -466,10 +466,12 @@ Sweep 128 and 256 threads per block and 256, 1,024, 4,096 and 16,384 matches per
 
 [Decision 015](docs/decisions/015-engine-comparison.md) fixes the data distributions, the host-to-host comparison, the separately reported resident cuDF run and the coordinated scaling boundary. The workload shapes are [turnover](queries/turnover.sql), [preaggregated turnover](queries/turnover_preaggregate.sql), [Q6-derived](queries/q6_derived.sql) and [Q3-derived](queries/q3_derived.sql). They do not require external data. The generators and runner live in [bench/engines](bench/engines/).
 
-Use Python 3.12 with NumPy 2.2.6 and DuckDB 2.0.1 for local input reproduction. Use the authenticated Modal environment for GPU execution. Choose new output directories to retain prior evidence.
+Use Python 3.12 with NumPy 2.2.6 and DuckDB 2.0.1 for local input reproduction. Install them with `.venv/bin/python -m pip install -r requirements-test.txt numpy==2.2.6`. Use the authenticated Modal environment for GPU execution. Choose new output directories to retain prior evidence.
 
 ```sh
 .venv/bin/python -m unittest discover -s tests -p engines_test.py
+.venv/bin/python -m unittest discover -s tests -p partials_test.py
+.venv/bin/python -m unittest discover -s tests -p evidence_test.py
 .venv/bin/python -m bench.engines.verify reports/engines
 .venv/bin/python -m bench.engines.datasets tape /tmp/tape.npz --rows 1048576 --skew 0.8
 .venv/bin/python -m bench.engines.datasets commerce /tmp/orders.npz --rows 4194304
@@ -477,7 +479,7 @@ Use Python 3.12 with NumPy 2.2.6 and DuckDB 2.0.1 for local input reproduction. 
 .venv/bin/modal run -m tools.modal_perf --suite scale --output /tmp/warpdb-scale
 ```
 
-Report median, p95, mean and spread per engine and plan. The primary table chooses each engine's lower observed median for the two join rewrites on each tape. Keep first calls separate and exclude resident cuDF from this comparison. A correctness failure invalidates the run. Scaling uses a separate host coordinator over prepartitioned trades, with all groups returned and merged before limiting. The [tuple baseline](reports/scale/scale.md) measured 0.936× strong scaling. Compare it with dense totals by interleaving both layouts within the same run per [decision 016](docs/decisions/016-portfolio-exchange.md).
+Report median, p95, mean and spread per engine and plan. The primary table chooses each engine's lower observed median for the two join rewrites on each tape. Keep first calls separate and exclude resident cuDF from this comparison. A correctness failure invalidates the run. Scaling uses a separate host coordinator over prepartitioned trades, with all groups returned and merged before limiting. The [tuple baseline](reports/scale/scale.md) measured 0.936× strong scaling. In the [paired experiment](reports/scale-dense/scale.md), dense exchange took 7.410 ms with two T4s and 9.703 ms with one. The two-T4 tuple control took 14.295 ms on the same allocation. Compare it with dense totals by interleaving both layouts within the same run per [decision 016](docs/decisions/016-portfolio-exchange.md).
 
 ### Timing and reporting protocol
 
@@ -576,7 +578,7 @@ Run `.venv/bin/modal run tools/modal_smoke.py --output reports/e1` from a clean 
 
 ### E1 and E2 measurements
 
-Use `.venv/bin/modal run tools/modal_smoke.py --suite comparison --output reports/comparison` with a new directory. The [measurement design](docs/decisions/008-measurement.md) separates complete queries, the 128/256-thread expansion sweep, and instrumented worker intervals. The task graph uses 128 threads only. A first call per configuration shares process state with other modes. It does not measure Modal startup.
+Use `.venv/bin/modal run tools/modal_smoke.py --suite comparison --output reports/comparison` with a new directory. The [measurement design](docs/decisions/008-measurement.md) separates complete queries, the 128/256-thread expansion sweep, and instrumented worker intervals. The original full-query task graph uses 128 threads. The separate [scheduler sweep](reports/e2/ablations.md) tests both 128 and 256 threads. A first call per configuration shares process state with other modes. It does not measure Modal startup.
 
 ### Profiling
 

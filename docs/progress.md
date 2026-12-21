@@ -1,6 +1,14 @@
 # WarpDB progress
 
-**Current stage** · Measured one-host scaling and implemented dense group exchange for comparison.
+**Current stage** · Verified scaling and engine comparisons. Evaluating the duplicate-label guardrail.
+
+## 2026-12-20 · Paired measurements and reader documentation
+
+The [paired two-T4 job](https://modal.com/apps/ayan-goel/main/ap-FvTVcL6kGZyPKKsAKoACvK) returned 180 exact results. [Dense totals](../reports/scale-dense/scale.md) reduced the two-rank median from 14.295 to 7.410 ms. Strong speedup was 1.309× and doubling work at constant rows per GPU raised latency 3.0%. The single-rank p95 regressed from 46.12 to 50.81 ms. The physical PCIe fabric was hidden. The comparison uses process pipes on one host.
+
+Rebuilt all 270 scaling input hashes and the seven engine datasets locally. Eight Python tests passed including damaged evidence and malformed partials. A clean archive passed 11 CPU tests each in release and ASan/UBSan, plus 16 recorded two-GPU checks. Regenerated and visually inspected the engine and scaling plots. The [README](../README.md) presents product behavior, tradeoffs, benchmark results and reproduction commands. All jobs stopped with $0.68 metered and $0 billed at this check.
+
+The engine comparison combines trades by symbol. Check the separate build-label multiplicity variant in section 5 without changing the shared comparison matrix.
 
 ## 2026-12-20 · Local coordination cost
 

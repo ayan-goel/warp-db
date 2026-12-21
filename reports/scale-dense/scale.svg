@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="930" height="385" viewBox="0 0 930 385">
+<title>One-host strong and weak scaling of the tape query</title>
+<rect width="930" height="385" fill="white"/>
+<g font-family="Arial,sans-serif" fill="#18324a" font-size="16">
+<text x="26" y="34" font-size="23" font-weight="bold">End-to-end latency</text>
+<text x="26" y="62">Bars show median time in milliseconds. Dots show p95. Lower is faster.</text>
+<text x="26" y="100" font-weight="bold">Strong scaling · 1,048,576 trades total</text>
+<text x="26" y="143">1 GPU</text>
+<rect x="120" y="126" width="113.63" height="24" fill="#1662a7"/>
+<circle cx="715.00" cy="138" r="6" fill="#142d43" stroke="white"/>
+<text x="737" y="143">9.703 · p95 50.81</text>
+<text x="26" y="186">2 GPUs</text>
+<rect x="120" y="169" width="86.78" height="24" fill="#1662a7"/>
+<circle cx="472.44" cy="181" r="6" fill="#142d43" stroke="white"/>
+<text x="737" y="186">7.41 · p95 30.1</text>
+<text x="26" y="245" font-weight="bold">Weak scaling · 1,048,576 trades per GPU</text>
+<text x="26" y="288">1 GPU</text>
+<rect x="120" y="271" width="113.63" height="24" fill="#00766b"/>
+<circle cx="715.00" cy="283" r="6" fill="#142d43" stroke="white"/>
+<text x="737" y="288">9.703 · p95 50.81</text>
+<text x="26" y="331">2 GPUs</text>
+<rect x="120" y="314" width="117.05" height="24" fill="#00766b"/>
+<circle cx="555.36" cy="326" r="6" fill="#142d43" stroke="white"/>
+<text x="737" y="331">9.996 · p95 37.18</text>
+</g></svg>
