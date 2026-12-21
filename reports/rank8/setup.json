@@ -1,0 +1,26 @@
+[
+  {
+    "single": {
+      "pinned": 14.047765,
+      "resident": 4.421135
+    },
+    "strong": {
+      "pinned": 6.610051,
+      "resident": 1.864281
+    },
+    "weak": {
+      "pinned": 7.46136,
+      "resident": 2.523599
+    }
+  },
+  {
+    "strong": {
+      "pinned": 4.018579,
+      "resident": 1.463061
+    },
+    "weak": {
+      "pinned": 6.842721,
+      "resident": 2.492937
+    }
+  }
+]

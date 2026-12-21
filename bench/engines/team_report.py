@@ -21,6 +21,10 @@ def load(root):
     info = json.loads((root / "teams.json").read_text())
     width = meta["width"]
     suite = f"rank{width}" if meta.get("grouped") else f"team{width}"
+    if meta.get("symbols"):
+        if width != 8 or not meta.get("grouped") or not meta.get("rank_graph"):
+            raise ValueError("incomplete symbol-partition controls")
+        suite = "symbols"
     if width not in (2, 4, 8) or meta["suite"] != suite or not meta["commit"]:
         raise ValueError("wrong collective suite")
     sizes = [r for r in (1, 2, 4, 8) if r <= width]
@@ -29,6 +33,8 @@ def load(root):
         modes.extend(["direct-pinned", "direct-resident"])
     if meta.get("grouped"):
         modes.extend(["grouped", "direct-grouped"])
+    if meta.get("symbols"):
+        modes.extend(["symbol-pinned", "symbol-resident", "symbol-grouped"])
     devices = [row.split(",")[0] for row in meta["gpu"].splitlines()[1:]]
     if len(devices) != width or len(set(devices)) != 1:
         raise ValueError("missing or mixed GPUs")
@@ -64,19 +70,22 @@ def write(root):
     meta, sizes, info, values, prior = load(root)
     model = meta["gpu"].splitlines()[1].split(",")[0]
     method = "CUDA Graph replay" if meta.get("rank_graph") else "direct CUDA launches"
+    distribution = ("Symbol plans split trades and all 262,144 labels by symbol. The controls "
+                    "split trades by row and replicate all labels. " if meta.get("symbols") else
+                    "Each GPU receives disjoint trades and replicates the 262,144 labels. ")
+    per_device = "per device on average" if meta.get("symbols") else "per device"
     lines = [
         "# Single-host scaling with NCCL", "",
         "[Hardware](manifest.json) · [Inputs, setup and rank diagnostics](teams.json) · "
         "[Raw timings](team.jsonl) · [Method](../../docs/decisions/024-device-reduction.md)", "",
         f"One worker with {meta['width']} {model} GPUs and {method}, using the same "
         "prefix of devices at each size. "
-        "All times are milliseconds. Each GPU receives disjoint trades and replicates the 262,144 "
-        "labels. The tape targets 50% selectivity and samples 80% of trades from the hottest "
+        f"All times are milliseconds. {distribution}The tape targets 50% selectivity and samples 80% of trades from the hottest "
         "1% of symbols. Only rank zero orders portfolios after the 4,096 sums and counts are reduced. "
         "Every timed result matches DuckDB. All slots are checked outside timing.", "",
         "## Strong and weak scaling", "",
         "Strong speedup divides the one-GPU median by the median at the stated device count. "
-        "Weak scaling keeps 1,048,576 trades per device. The host clock includes dispatch, "
+        f"Weak scaling keeps 1,048,576 trades {per_device}. The host clock includes dispatch, "
         "pinned uploads where applicable, GPU work, reduction and returning the final ten rows. "
         "Resident queries skip input transfers. Setup includes host partitioning, creating the "
         "snapshot and any initial communicator construction. It is excluded from timed calls.", "",
@@ -90,7 +99,13 @@ def write(root):
             from .figures import scaling
         else:
             from figures import scaling
-        scaling(root / "scaling.png", model, sizes, values)
+        chart = values
+        if meta.get("symbols"):
+            placements.extend(["symbol-pinned", "symbol-resident", "symbol-grouped"])
+            chart = {k.replace("/symbol-", "/"): v for k, v in values.items() if "/symbol-" in k}
+            lines[4] += (" The chart uses [symbol partitioning](../../docs/decisions/030-symbol-shards.md). "
+                         "All symbol plans use replay. Direct comparisons use replicated labels.")
+        scaling(root / "scaling.png", model, sizes, chart)
         lines[4:4] = ["![Scaling relative to one GPU](scaling.png)", ""]
         lines[lines.index("## Strong and weak scaling") + 2] += (
             " Grouped is an alternative resident plan with trades laid out by symbol. "
@@ -114,7 +129,7 @@ def write(root):
         ]
         for key, samples in values.items():
             n, r, p = key.split("/")
-            if p.startswith("direct-"):
+            if p.startswith(("direct-", "symbol-")):
                 continue
             direct = median(values[f"{n}/{r}/direct-{p}"])
             graph = median(samples)

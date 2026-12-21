@@ -22,7 +22,7 @@ Plan prepare_fast_scan(LineItems, bool resident);
 Plan prepare_fast_orders(Customers, Orders, LineItems, bool resident);
 Plan prepare_fast_tape(const Tape&, bool resident);
 #ifdef WARPDB_NCCL
-Plan prepare_collective(const Tape&, int ranks, bool resident, bool grouped = false);
+Plan prepare_collective(const Tape&, int ranks, bool resident, bool grouped = false, bool partition = false);
 void replay_collective(Prepared&, bool);
 void audit_collective(Prepared&, std::uint64_t*, std::size_t, float*, int);
 #endif

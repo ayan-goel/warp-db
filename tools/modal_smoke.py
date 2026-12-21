@@ -21,6 +21,15 @@ base = (
 
 # Limit the upload to build inputs. Developer credentials, .git, and local
 # build products must stay on the host.
+def ignore_source(path):
+    # A clean checkout can still contain ignored local experiments. Keep
+    # private scratch code out of both the image and the recorded revision.
+    source = path.relative_to(ROOT) if path.is_relative_to(ROOT) else path
+    return (source.suffix not in {".cpp", ".hpp", ".cu", ".cuh", ".sql", ".py"}
+            or "local" in source.parts or source.name.startswith("scratch_")
+            or ".ipynb_checkpoints" in source.parts)
+
+
 def sources(image):
     if not modal.is_local():
         return image
@@ -31,7 +40,7 @@ def sources(image):
     for name in ("apps", "src", "include", "tests", "queries", "bench", "cluster"):
         image = image.add_local_dir(
             ROOT / name, f"{WORKDIR}/{name}",
-            ignore=lambda path: path.suffix not in {".cpp", ".hpp", ".cu", ".cuh", ".sql", ".py"},
+            ignore=ignore_source,
         )
     return image
 

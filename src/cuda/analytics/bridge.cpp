@@ -164,6 +164,15 @@ extern "C" int prepare_grouped_team(const warpdb::Tape* tape, int ranks, Prepare
     });
 }
 
+extern "C" int prepare_symbol_team(const warpdb::Tape* tape, int ranks, bool resident,
+                                   bool grouped, Prepared** out) noexcept {
+    return invoke([&] {
+        if (!out || !tape) throw std::invalid_argument("missing symbol team handle");
+        *out = warpdb::analytics::prepare_collective(*tape, ranks, resident, grouped, true).release();
+        return 0;
+    });
+}
+
 extern "C" int replay_team(Prepared* plan, bool enabled) noexcept {
     return invoke([&] {
         if (!plan) throw std::invalid_argument("missing plan");

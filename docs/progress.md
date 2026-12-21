@@ -1,6 +1,14 @@
 # WarpDB progress
 
-**Current stage** · Testing grouped snapshots on Modal.
+**Current stage** · Checking partitioned labels against the replicated plans.
+
+## 2026-12-21 · Remove label replication from symbol partitions
+
+The [eight-A100 run](https://modal.com/apps/ayan-goel/main/ap-lsi2HYFRIiss20UAf0nuES) matched DuckDB for [60 configurations](../reports/rank8/README.md), including offline checks of the four input hashes and top tens. Grouping cut the one-device resident median 5.60× on the large tape. Eight GPUs lost to four there. Added [symbol partitioning](decisions/030-symbol-shards.md) to evaluate the cost of redundant label processing. Standalone CPU checks passed nonuniform symbols, tied outcomes, duplicate labels and empty-shard rejection.
+
+The [single T4](https://modal.com/apps/ayan-goel/main/ap-SsBJGBTCQD2U0CiEDsQDx1) passed seven drivers and all 16 quick Compute Sanitizer checks. Offline verification matched all seven [grouped inputs and answers](../reports/grouped/README.md) and validated 77 configurations. Grouped orders improved both scales and placements. Grouped trades lost on the selective resident tape. No automatic routing change.
+
+Applied the [scratch-file exclusions](decisions/029-benchmark-publication.md) to Modal uploads as well as Git. Check the complete CPU and GPU builds and publish the paired results next.
 
 ## 2026-12-21 · Add grouped plans and reproducible plots
 

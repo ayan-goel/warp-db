@@ -118,7 +118,7 @@ if(BUILD_TESTING)
         endforeach()
     endif()
 
-    foreach(suite IN ITEMS fixtures cpu randomized skew arena_layout task_graph tape)
+    foreach(suite IN ITEMS fixtures cpu randomized skew arena_layout task_graph tape symbol_shards)
         add_executable(test_${suite} tests/${suite}.cpp)
         target_link_libraries(test_${suite} PRIVATE warpdb_cpu)
         add_test(NAME ${suite} COMMAND test_${suite})

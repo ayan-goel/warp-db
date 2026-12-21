@@ -18,7 +18,7 @@ from .prepared import Prepared
 
 
 class Team(Prepared):
-    def __init__(self, tape_handle, ranks, resident, grouped=False):
+    def __init__(self, tape_handle, ranks, placement):
         self.kind, self.ranks = "tape", ranks
         self.handle = c.c_void_p()
         lib = self.lib = tape_handle.lib
@@ -28,7 +28,13 @@ class Team(Prepared):
         lib.release_prepared.argtypes = [c.c_void_p]
         lib.release_prepared.restype = None
         lib.execute_prepared.argtypes = [c.c_void_p, c.c_void_p, c.c_size_t]
-        if grouped:
+        layout = placement.removeprefix("symbol-")
+        resident = layout != "pinned"
+        if placement.startswith("symbol-"):
+            lib.prepare_symbol_team.argtypes = [c.c_void_p, c.c_int, c.c_bool, c.c_bool, c.POINTER(c.c_void_p)]
+            rc = lib.prepare_symbol_team(tape_handle.handle, ranks, resident, layout == "grouped",
+                                         c.byref(self.handle))
+        elif layout == "grouped":
             lib.prepare_grouped_team.argtypes = [c.c_void_p, c.c_int, c.POINTER(c.c_void_p)]
             rc = lib.prepare_grouped_team(tape_handle.handle, ranks, c.byref(self.handle))
         else:
@@ -64,7 +70,7 @@ def oracle(tables, groups):
     return rows[:10], totals
 
 
-def prepare(stack, width, grouped):
+def prepare(stack, width, grouped, symbols):
     engine = Native()
     plans, details, answers, arrays = {}, {}, {}, {}
     sizes = [n for n in (1, 2, 4, 8) if n <= width]
@@ -82,14 +88,17 @@ def prepare(stack, width, grouped):
             for ranks in sizes if scale in (1, 8) else [scale]:
                 print(f"Preparing {scale}x with {ranks} devices", flush=True)
                 placements = ("pinned", "resident", "grouped") if grouped else ("pinned", "resident")
+                if symbols:
+                    placements += tuple("symbol-" + p for p in placements)
                 for placement in placements:
                     start = perf_counter_ns()
-                    plan = Team(bound, ranks, placement != "pinned", placement == "grouped")
+                    plan = Team(bound, ranks, placement)
                     cost = (perf_counter_ns() - start) / 1e6
                     stack.callback(plan.close)
                     # Pair dispatch methods on identical buffers and communicators.
                     # Setup is shared, including the cost of building the graph.
-                    for mode in (placement, "direct-" + placement):
+                    modes = (placement,) if placement.startswith("symbol-") else (placement, "direct-" + placement)
+                    for mode in modes:
                         key = f"{scale}/{ranks}/{mode}"
                         plans[key] = plan
                         details[key] = dict(scale=scale, ranks=ranks, placement=mode,
@@ -99,10 +108,10 @@ def prepare(stack, width, grouped):
     return plans, details, answers, arrays
 
 
-def run(root, width, grouped=False):
+def run(root, width, grouped=False, symbols=False):
     root.mkdir(parents=True, exist_ok=True)
     with ExitStack() as stack, (root / "team.jsonl").open("x") as log:
-        plans, details, answers, arrays = prepare(stack, width, grouped)
+        plans, details, answers, arrays = prepare(stack, width, grouped, symbols)
         rng = random.Random(42)
         order = list(plans)
         for iteration in range(-6, 30):
@@ -134,5 +143,6 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     parser.add_argument("width", type=int, choices=(2, 4, 8))
     parser.add_argument("--grouped", action="store_true")
+    parser.add_argument("--symbols", action="store_true")
     args = parser.parse_args()
-    run(args.output, args.width, args.grouped)
+    run(args.output, args.width, args.grouped, args.symbols)

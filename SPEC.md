@@ -516,6 +516,10 @@ Test [line items grouped by order](docs/decisions/027-grouped-orders.md) in pinn
 
 Install `requirements-plots.txt` alongside `requirements-modal.txt` locally. Use `.venv/bin/modal run -m tools.modal_perf --suite grouped --output /tmp/warpdb-grouped` for the single T4 and `.venv/bin/modal run -m tools.modal_perf --suite rank8 --output /tmp/warpdb-rank8` for the one-host scaling matrix. Use pinned price offsets for trades, grouped orders for Q3 and the five-byte Q6 scan in the comparison chart. Use [Matplotlib](docs/decisions/029-benchmark-publication.md) for README figures and retain the raw samples and executable benchmark harness.
 
+The [single-device comparison](reports/grouped/README.md) recorded 4.4363 ms pinned and 0.1984 ms resident on the 4× grouped order plan. On the selective tape, grouping resident trades took 0.2261 ms versus 0.1757 ms with ordinary compact rows.
+
+The [grouped rank run](reports/rank8/README.md) measured 0.1311 ms for 8,388,608 trades grouped on one A100, compared with 0.7339 ms on the compact resident layout on that A100. The grouped median reached 0.1198 ms at four GPUs. To test whether replicating labels limits scaling, interleave [symbol partitioning](docs/decisions/030-symbol-shards.md) and replicated labels in `.venv/bin/modal run -m tools.modal_perf --suite symbols --output /tmp/warpdb-symbols`. The symbol partition benchmark includes partitioning in setup and replays local graphs on the same worker as the controls.
+
 ### Timing and reporting protocol
 
 1. Record commit, build flags, Modal image identifier, toolkit, driver, CPU, GPU model, SM count, available memory, clock policy, interconnect, seed, plan, actual backends and input checksum.
@@ -585,7 +589,7 @@ The [recorded run](reports/streaming.json) used 32 batches for 10 MiB of input. 
 
 ### GPU validation
 
-The [Modal launcher](tools/modal_smoke.py) requests one T4. Run it with `.venv/bin/modal run tools/modal_smoke.py` after [environment setup](README.md#reproduce-the-gpu-measurements). The [smoke test](docs/decisions/004-cuda-smoke.md) checks zero-length handling, transfers, kernel execution, and event reuse across warp and block boundaries. It runs alongside the CPU suites. A successful run also requires Compute Sanitizer memcheck to pass. The [M1 suite](docs/decisions/005-selection.md) also checks arena capacity, stable selection, signed projection and a hierarchical scan against CUB. It runs the four section 9 sanitizer tools on short scan and selection cases.
+The [Modal launcher](tools/modal_smoke.py) requests one T4. Keep local benchmark experiments and notebook checkpoints out of the upload even when Git ignores them. Run it with `.venv/bin/modal run tools/modal_smoke.py` after [environment setup](README.md#reproduce-the-gpu-measurements). The [smoke test](docs/decisions/004-cuda-smoke.md) checks zero-length handling, transfers, kernel execution, and event reuse across warp and block boundaries. It runs alongside the CPU suites. A successful run also requires Compute Sanitizer memcheck to pass. The [M1 suite](docs/decisions/005-selection.md) also checks arena capacity, stable selection, signed projection and a hierarchical scan against CUB. It runs the four section 9 sanitizer tools on short scan and selection cases.
 
 ```bash
 # Build and test inside the Modal worker

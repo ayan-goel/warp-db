@@ -2,6 +2,7 @@
 #include "prepared.hpp"
 #include "rank_graph.hpp"
 #include "team.hpp"
+#include "symbol_shards.hpp"
 
 #include <algorithm>
 #include <vector>
@@ -36,14 +37,18 @@ struct Worker {
 
 class Collective final : public Prepared {
 public:
-    Collective(const Tape& input, int count, bool resident, bool grouped)
+    Collective(const Tape& input, int count, bool resident, bool grouped, bool partition)
         : team(team_for(count)), words(2ull * input.portfolios()) {
         if (input.data().trades.size() < static_cast<unsigned>(count)) {
             throw std::invalid_argument("empty trade shard");
         }
+        // Partition both inputs once so repeated queries need no key exchange.
+        // The ordinary path retains replicated labels and contiguous trade slices.
+        auto shards = partition ? symbol_shards(input, count) : std::vector<Tape>{};
         for (int rank = 0; rank < count; ++rank) {
             select(rank);
-            workers.push_back(std::make_unique<Worker>(rank, slice(input, rank, count), resident, grouped));
+            if (partition) workers.push_back(std::make_unique<Worker>(rank, shards[rank], resident, grouped));
+            else workers.push_back(std::make_unique<Worker>(rank, slice(input, rank, count), resident, grouped));
         }
         select(0);
     }
@@ -110,8 +115,8 @@ private:
 };
 } // namespace
 
-Plan prepare_collective(const Tape& input, int ranks, bool resident, bool grouped) {
-    return std::make_unique<Collective>(input, ranks, resident, grouped);
+Plan prepare_collective(const Tape& input, int ranks, bool resident, bool grouped, bool partition) {
+    return std::make_unique<Collective>(input, ranks, resident, grouped, partition);
 }
 
 void replay_collective(Prepared& plan, bool enabled) {

@@ -50,7 +50,7 @@ def engines(path, labels, chart):
         ax.scatter(points, y, s=44, marker=MARKERS[j], color=COLORS[j], label=name)
         for value, row in zip(points, y):
             ax.annotate(f"{value:.2f}", (value, row), xytext=(8, 0), textcoords="offset points",
-                        va="center", fontsize=9, color=COLORS[j], weight="semibold")
+                        va="center", fontsize=9, color=COLORS[j], weight="bold")
     finish(fig, ax, path)
 
 

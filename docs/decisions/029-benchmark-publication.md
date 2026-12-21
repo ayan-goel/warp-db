@@ -10,7 +10,7 @@ The Python measurement harness and report generators account for a large share o
 
 Use [Matplotlib](../../bench/engines/figures.py) with a headless backend for the README. Plot medians after validation. Use a labeled logarithmic axis for the engine latency range. Plot each scaling series relative to its own one-device median, retaining sub-unit observations. Pin the plotting dependency separately from the engine and CPU test requirements.
 
-Keep every reproducibility script in version control. Use the [GitHub Linguist override](https://github.com/github-linguist/linguist/blob/main/docs/overrides.md) for Python files under `bench/` only. Leave the SQL tools, cluster runtime and tests subject to ordinary detection. Ignore local scratch scripts, generated datasets, local notebooks, plot caches and the optional `bench/local/` directory.
+Keep every reproducibility script in version control. Use the [GitHub Linguist override](https://github.com/github-linguist/linguist/blob/main/docs/overrides.md) for Python files under `bench/` only. Leave the SQL tools, cluster runtime and tests subject to ordinary detection. Ignore local scratch scripts, generated datasets, local notebooks, plot caches and the optional `bench/local/` directory. Exclude scratch scripts and local experiments from the Modal source upload too.
 
 ## Tradeoffs
 
