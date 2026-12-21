@@ -12,16 +12,22 @@ PLANS = ("WarpDB CPU 4", "WarpDB CPU 1", "WarpDB GPU", "WarpDB histogram", "Warp
          "DuckDB regular", "DuckDB narrow", "cuDF full", "cuDF filtered")
 
 
+BULK = "WarpDB bulk"
+
+
 def configure(lib):
     args = [c.c_uint64, *([c.c_void_p] * 5)]
     lib.warpdb_market_cpu.argtypes = [*args, c.c_uint]
     lib.warpdb_market_gpu.argtypes = args
+    lib.warpdb_market_bulk.argtypes = args
 
 
 def direct(lib, trades, threads=4):
     arrays = checked(trades, ("symbol_id", "ts", "price_ticks", "qty"), ("ts", "price_ticks"))
     buf = (c.c_uint64 * (2 * PAIR_COUNT))()
-    if threads:
+    if threads == -1:
+        count = lib.warpdb_market_bulk(*arrays, buf)
+    elif threads:
         count = lib.warpdb_market_cpu(*arrays, buf, threads)
     else:
         count = lib.warpdb_market_gpu(*arrays, buf)
@@ -61,8 +67,8 @@ def packed(data, force_sort):
 def execute(label, db, lib, data):
     if label in ("WarpDB histogram", "WarpDB sort"):
         return packed(data, label == "WarpDB sort")
-    if label in ("WarpDB CPU 4", "WarpDB CPU 1", "WarpDB GPU"):
-        threads = {"WarpDB CPU 4": 4, "WarpDB CPU 1": 1, "WarpDB GPU": 0}
+    if label in ("WarpDB CPU 4", "WarpDB CPU 1", "WarpDB GPU", BULK):
+        threads = {"WarpDB CPU 4": 4, "WarpDB CPU 1": 1, "WarpDB GPU": 0, BULK: -1}
         return direct(lib, data, threads[label]), {}
     if label in ("DuckDB regular", "DuckDB narrow"):
         return query(db, data, label == "DuckDB narrow"), {}

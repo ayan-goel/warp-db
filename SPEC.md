@@ -670,7 +670,7 @@ The coordinator emits one JSON record with both attempts, topology, shard digest
 
 ### One-off historical turnover
 
-Follow [decision 049](docs/decisions/049-one-off-market.md) to include all per-query setup and teardown, starting at the full decoded host columns. Evaluate one- and four-thread synchronous CPU calls, CUDA reduction, and both packed plan builders against two DuckDB and two cuDF paths. Preserve all integer sums and counts. Execute the [comparison](bench/engines/once.py) on Modal with `--suite once`. Keep execution-only medians separate.
+Follow [decision 049](docs/decisions/049-one-off-market.md) to include all per-query setup and teardown, starting at the full decoded host columns. Evaluate one- and four-thread synchronous CPU calls, CUDA reduction, and both packed plan builders against two DuckDB and two cuDF paths. Preserve all integer sums and counts. Execute the [comparison](bench/engines/once.py) on Modal with `--suite once`. Keep execution-only medians separate. The [first measurements](reports/once/README.md) use three bulk strips for GPU validation. Compare them with incremental strip submission under the same native CPU flags on the second run. Verify both raw schedules against the archived trades.
 
 ### Historical spot trades
 

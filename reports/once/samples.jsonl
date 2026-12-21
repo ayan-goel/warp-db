@@ -1,0 +1,648 @@
+{"day": "2024-01-11", "iteration": -6, "plan": "WarpDB histogram", "ms": 292.24494, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 94.692442, "preparation_ms": 194.435452, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": -6, "plan": "DuckDB narrow", "ms": 15.968658, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": -6, "plan": "cuDF full", "ms": 156.232283, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": -6, "plan": "WarpDB sort", "ms": 741.287681, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 92.573912, "preparation_ms": 646.196204, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": -6, "plan": "cuDF filtered", "ms": 65.60065, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": -6, "plan": "WarpDB GPU", "ms": 16.14412, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": -6, "plan": "DuckDB regular", "ms": 20.982667, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": -6, "plan": "WarpDB CPU 4", "ms": 4.738284, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": -6, "plan": "WarpDB CPU 1", "ms": 15.552043, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": -5, "plan": "WarpDB CPU 4", "ms": 5.027261, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": -5, "plan": "cuDF full", "ms": 47.072232, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": -5, "plan": "WarpDB GPU", "ms": 15.053761, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": -5, "plan": "DuckDB regular", "ms": 20.589954, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": -5, "plan": "WarpDB histogram", "ms": 274.157853, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 85.087085, "preparation_ms": 184.487612, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": -5, "plan": "WarpDB sort", "ms": 723.194068, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 92.585421, "preparation_ms": 628.076041, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": -5, "plan": "cuDF filtered", "ms": 62.33608, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": -5, "plan": "DuckDB narrow", "ms": 15.148399, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": -5, "plan": "WarpDB CPU 1", "ms": 15.658179, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": -4, "plan": "WarpDB GPU", "ms": 14.697759, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": -4, "plan": "WarpDB sort", "ms": 711.157984, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 83.942202, "preparation_ms": 624.24468, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": -4, "plan": "DuckDB narrow", "ms": 14.731386, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": -4, "plan": "WarpDB CPU 1", "ms": 15.632289, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": -4, "plan": "cuDF filtered", "ms": 63.34128, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": -4, "plan": "cuDF full", "ms": 48.106023, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": -4, "plan": "WarpDB histogram", "ms": 274.266186, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 87.084108, "preparation_ms": 184.265233, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": -4, "plan": "WarpDB CPU 4", "ms": 6.090386, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": -4, "plan": "DuckDB regular", "ms": 20.50219, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": -3, "plan": "DuckDB regular", "ms": 19.73805, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": -3, "plan": "WarpDB CPU 4", "ms": 4.760151, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": -3, "plan": "cuDF full", "ms": 47.209991, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": -3, "plan": "DuckDB narrow", "ms": 14.574188, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": -3, "plan": "WarpDB CPU 1", "ms": 13.462095, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": -3, "plan": "WarpDB sort", "ms": 719.661613, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 91.575605, "preparation_ms": 625.325499, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": -3, "plan": "WarpDB histogram", "ms": 266.526551, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 89.862642, "preparation_ms": 174.225919, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": -3, "plan": "WarpDB GPU", "ms": 15.942083, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": -3, "plan": "cuDF filtered", "ms": 66.475397, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": -2, "plan": "WarpDB CPU 1", "ms": 13.691811, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": -2, "plan": "cuDF full", "ms": 44.927313, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": -2, "plan": "WarpDB CPU 4", "ms": 4.975619, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": -2, "plan": "WarpDB GPU", "ms": 15.728215, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": -2, "plan": "cuDF filtered", "ms": 63.396945, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": -2, "plan": "WarpDB histogram", "ms": 287.71209, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 95.278944, "preparation_ms": 189.648361, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": -2, "plan": "DuckDB regular", "ms": 21.331273, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": -2, "plan": "WarpDB sort", "ms": 722.596256, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 90.391311, "preparation_ms": 629.132189, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": -2, "plan": "DuckDB narrow", "ms": 14.995199, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": -1, "plan": "WarpDB CPU 4", "ms": 4.622245, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": -1, "plan": "DuckDB regular", "ms": 20.663655, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": -1, "plan": "cuDF full", "ms": 45.958783, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": -1, "plan": "WarpDB sort", "ms": 726.786163, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 89.591535, "preparation_ms": 634.67686, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": -1, "plan": "DuckDB narrow", "ms": 15.097998, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": -1, "plan": "WarpDB GPU", "ms": 15.197049, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": -1, "plan": "WarpDB histogram", "ms": 268.249905, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 91.580824, "preparation_ms": 174.087272, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": -1, "plan": "WarpDB CPU 1", "ms": 15.895612, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": -1, "plan": "cuDF filtered", "ms": 65.424636, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 0, "plan": "DuckDB regular", "ms": 21.108185, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 0, "plan": "WarpDB CPU 4", "ms": 4.813397, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 0, "plan": "WarpDB sort", "ms": 710.323685, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 83.808954, "preparation_ms": 623.528069, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 0, "plan": "cuDF full", "ms": 48.566801, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 0, "plan": "WarpDB CPU 1", "ms": 15.994662, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 0, "plan": "WarpDB GPU", "ms": 14.943411, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 0, "plan": "WarpDB histogram", "ms": 281.762653, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 92.021367, "preparation_ms": 187.111587, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 0, "plan": "DuckDB narrow", "ms": 14.670112, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 0, "plan": "cuDF filtered", "ms": 63.362822, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 1, "plan": "WarpDB histogram", "ms": 270.659704, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 86.29666, "preparation_ms": 180.992118, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 1, "plan": "WarpDB CPU 1", "ms": 13.071299, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 1, "plan": "cuDF full", "ms": 50.020392, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 1, "plan": "DuckDB narrow", "ms": 14.379198, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 1, "plan": "WarpDB sort", "ms": 747.569471, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 95.231017, "preparation_ms": 649.649711, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 1, "plan": "cuDF filtered", "ms": 63.546027, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 1, "plan": "WarpDB GPU", "ms": 14.134386, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 1, "plan": "DuckDB regular", "ms": 21.511202, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 1, "plan": "WarpDB CPU 4", "ms": 5.091072, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 2, "plan": "WarpDB histogram", "ms": 266.369772, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 85.701699, "preparation_ms": 177.534156, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 2, "plan": "DuckDB regular", "ms": 23.499227, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 2, "plan": "WarpDB CPU 4", "ms": 16.430604, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 2, "plan": "WarpDB CPU 1", "ms": 13.96487, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 2, "plan": "cuDF full", "ms": 47.154711, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 2, "plan": "cuDF filtered", "ms": 64.272438, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 2, "plan": "DuckDB narrow", "ms": 14.836171, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 2, "plan": "WarpDB sort", "ms": 717.092842, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 84.353184, "preparation_ms": 629.77096, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 2, "plan": "WarpDB GPU", "ms": 14.892107, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 3, "plan": "WarpDB GPU", "ms": 14.359615, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 3, "plan": "WarpDB sort", "ms": 736.78851, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 93.038121, "preparation_ms": 641.098182, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 3, "plan": "WarpDB CPU 4", "ms": 4.5309, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 3, "plan": "DuckDB regular", "ms": 20.430025, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 3, "plan": "WarpDB histogram", "ms": 265.374155, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 87.704438, "preparation_ms": 175.181462, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 3, "plan": "DuckDB narrow", "ms": 14.529501, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 3, "plan": "cuDF filtered", "ms": 63.505873, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 3, "plan": "cuDF full", "ms": 49.631916, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 3, "plan": "WarpDB CPU 1", "ms": 14.583908, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 4, "plan": "WarpDB GPU", "ms": 14.471475, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 4, "plan": "cuDF filtered", "ms": 56.931186, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 4, "plan": "DuckDB narrow", "ms": 13.937634, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 4, "plan": "WarpDB sort", "ms": 713.002334, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 88.77543, "preparation_ms": 621.33304, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 4, "plan": "WarpDB histogram", "ms": 275.404783, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 91.712798, "preparation_ms": 181.175806, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 4, "plan": "WarpDB CPU 1", "ms": 14.259838, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 4, "plan": "DuckDB regular", "ms": 20.24877, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 4, "plan": "cuDF full", "ms": 47.204396, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 4, "plan": "WarpDB CPU 4", "ms": 4.30975, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 5, "plan": "WarpDB histogram", "ms": 275.552579, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 92.431276, "preparation_ms": 180.655795, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 5, "plan": "WarpDB CPU 1", "ms": 14.549081, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 5, "plan": "cuDF filtered", "ms": 60.375981, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 5, "plan": "cuDF full", "ms": 46.394399, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 5, "plan": "DuckDB narrow", "ms": 14.532679, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 5, "plan": "WarpDB CPU 4", "ms": 4.354142, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 5, "plan": "DuckDB regular", "ms": 20.55392, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 5, "plan": "WarpDB sort", "ms": 751.160679, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 83.026876, "preparation_ms": 664.976388, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 5, "plan": "WarpDB GPU", "ms": 15.102846, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 6, "plan": "WarpDB histogram", "ms": 277.593601, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 90.192061, "preparation_ms": 184.887356, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 6, "plan": "DuckDB regular", "ms": 21.142638, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 6, "plan": "cuDF filtered", "ms": 62.726564, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 6, "plan": "DuckDB narrow", "ms": 14.145786, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 6, "plan": "WarpDB GPU", "ms": 14.558339, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 6, "plan": "WarpDB sort", "ms": 725.048068, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 84.732411, "preparation_ms": 637.157719, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 6, "plan": "WarpDB CPU 1", "ms": 14.891062, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 6, "plan": "WarpDB CPU 4", "ms": 4.552707, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 6, "plan": "cuDF full", "ms": 46.492127, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 7, "plan": "WarpDB histogram", "ms": 281.314702, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 91.886768, "preparation_ms": 186.725407, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 7, "plan": "WarpDB sort", "ms": 707.151908, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 90.732919, "preparation_ms": 613.98911, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 7, "plan": "DuckDB narrow", "ms": 15.209719, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 7, "plan": "cuDF full", "ms": 46.215469, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 7, "plan": "WarpDB CPU 4", "ms": 4.589817, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 7, "plan": "WarpDB CPU 1", "ms": 14.375319, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 7, "plan": "DuckDB regular", "ms": 20.577131, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 7, "plan": "WarpDB GPU", "ms": 14.285235, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 7, "plan": "cuDF filtered", "ms": 61.805737, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 8, "plan": "WarpDB GPU", "ms": 14.508534, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 8, "plan": "DuckDB narrow", "ms": 14.485204, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 8, "plan": "WarpDB histogram", "ms": 269.935553, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 83.29652, "preparation_ms": 183.778991, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 8, "plan": "cuDF full", "ms": 46.263098, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 8, "plan": "WarpDB CPU 4", "ms": 4.511081, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 8, "plan": "cuDF filtered", "ms": 63.044841, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 8, "plan": "WarpDB sort", "ms": 721.7925, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 87.433747, "preparation_ms": 631.038567, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 8, "plan": "WarpDB CPU 1", "ms": 14.965433, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 8, "plan": "DuckDB regular", "ms": 20.693196, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 9, "plan": "WarpDB CPU 4", "ms": 4.843215, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 9, "plan": "WarpDB CPU 1", "ms": 14.590433, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 9, "plan": "WarpDB sort", "ms": 727.773293, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 93.527838, "preparation_ms": 631.541582, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 9, "plan": "WarpDB GPU", "ms": 15.086011, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 9, "plan": "cuDF full", "ms": 48.128564, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 9, "plan": "DuckDB regular", "ms": 20.926013, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 9, "plan": "cuDF filtered", "ms": 60.303021, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 9, "plan": "WarpDB histogram", "ms": 274.552032, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 87.777142, "preparation_ms": 183.813862, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 9, "plan": "DuckDB narrow", "ms": 14.509157, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 10, "plan": "cuDF filtered", "ms": 62.451816, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 10, "plan": "WarpDB CPU 1", "ms": 13.911798, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 10, "plan": "WarpDB GPU", "ms": 14.919735, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 10, "plan": "WarpDB sort", "ms": 739.373341, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 86.025663, "preparation_ms": 648.560562, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 10, "plan": "DuckDB regular", "ms": 20.666179, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 10, "plan": "WarpDB CPU 4", "ms": 4.688286, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 10, "plan": "DuckDB narrow", "ms": 14.653978, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 10, "plan": "cuDF full", "ms": 47.65093, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 10, "plan": "WarpDB histogram", "ms": 279.61854, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 93.257497, "preparation_ms": 181.288294, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 11, "plan": "cuDF full", "ms": 50.836171, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 11, "plan": "WarpDB CPU 4", "ms": 4.596732, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 11, "plan": "WarpDB GPU", "ms": 14.262701, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 11, "plan": "cuDF filtered", "ms": 62.694713, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 11, "plan": "DuckDB narrow", "ms": 14.841102, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 11, "plan": "WarpDB histogram", "ms": 268.600953, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 85.500884, "preparation_ms": 179.935339, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 11, "plan": "WarpDB sort", "ms": 721.942507, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 90.590435, "preparation_ms": 628.83084, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 11, "plan": "DuckDB regular", "ms": 20.735038, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 11, "plan": "WarpDB CPU 1", "ms": 15.191815, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 12, "plan": "WarpDB sort", "ms": 729.209792, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 92.319399, "preparation_ms": 634.350435, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 12, "plan": "cuDF filtered", "ms": 59.40258, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 12, "plan": "WarpDB histogram", "ms": 262.45186, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 83.450312, "preparation_ms": 176.023999, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 12, "plan": "WarpDB CPU 4", "ms": 4.782842, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 12, "plan": "DuckDB regular", "ms": 21.939528, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 12, "plan": "cuDF full", "ms": 48.02523, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 12, "plan": "DuckDB narrow", "ms": 14.128452, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 12, "plan": "WarpDB GPU", "ms": 14.732351, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 12, "plan": "WarpDB CPU 1", "ms": 14.055569, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 13, "plan": "cuDF full", "ms": 47.538864, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 13, "plan": "cuDF filtered", "ms": 62.100338, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 13, "plan": "DuckDB narrow", "ms": 13.934366, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 13, "plan": "WarpDB GPU", "ms": 15.018352, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 13, "plan": "WarpDB CPU 4", "ms": 4.549101, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 13, "plan": "WarpDB CPU 1", "ms": 13.970712, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 13, "plan": "DuckDB regular", "ms": 20.139636, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 13, "plan": "WarpDB sort", "ms": 716.549327, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 87.185003, "preparation_ms": 626.484642, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 13, "plan": "WarpDB histogram", "ms": 274.686356, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 89.26355, "preparation_ms": 182.891768, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 14, "plan": "DuckDB narrow", "ms": 14.161919, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 14, "plan": "WarpDB CPU 1", "ms": 14.909407, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 14, "plan": "WarpDB sort", "ms": 723.324271, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 93.210439, "preparation_ms": 627.613486, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 14, "plan": "DuckDB regular", "ms": 20.290445, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 14, "plan": "WarpDB histogram", "ms": 268.122714, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 89.136182, "preparation_ms": 176.486642, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 14, "plan": "cuDF filtered", "ms": 61.458607, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 14, "plan": "cuDF full", "ms": 47.562633, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 14, "plan": "WarpDB GPU", "ms": 14.713426, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 14, "plan": "WarpDB CPU 4", "ms": 4.77569, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 15, "plan": "DuckDB narrow", "ms": 14.230439, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 15, "plan": "WarpDB GPU", "ms": 14.653993, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 15, "plan": "WarpDB histogram", "ms": 268.48134, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 87.131204, "preparation_ms": 178.445172, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 15, "plan": "cuDF full", "ms": 48.505504, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 15, "plan": "DuckDB regular", "ms": 19.899889, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 15, "plan": "cuDF filtered", "ms": 62.947475, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 15, "plan": "WarpDB CPU 4", "ms": 4.693942, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 15, "plan": "WarpDB sort", "ms": 715.121273, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 86.614494, "preparation_ms": 625.715087, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 15, "plan": "WarpDB CPU 1", "ms": 14.238487, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 16, "plan": "DuckDB narrow", "ms": 14.413568, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 16, "plan": "DuckDB regular", "ms": 19.636887, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 16, "plan": "WarpDB GPU", "ms": 15.009421, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 16, "plan": "WarpDB CPU 4", "ms": 4.708428, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 16, "plan": "WarpDB sort", "ms": 720.675908, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 87.747199, "preparation_ms": 630.482488, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 16, "plan": "WarpDB histogram", "ms": 263.629308, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 88.480989, "preparation_ms": 172.695449, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 16, "plan": "cuDF filtered", "ms": 60.593694, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 16, "plan": "WarpDB CPU 1", "ms": 14.140318, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 16, "plan": "cuDF full", "ms": 49.564165, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 17, "plan": "cuDF filtered", "ms": 57.337425, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 17, "plan": "WarpDB CPU 1", "ms": 14.858175, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 17, "plan": "WarpDB sort", "ms": 716.452587, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 91.473082, "preparation_ms": 622.460446, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 17, "plan": "WarpDB histogram", "ms": 267.816236, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 89.432475, "preparation_ms": 175.890539, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 17, "plan": "WarpDB GPU", "ms": 15.126033, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 17, "plan": "DuckDB narrow", "ms": 14.368199, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 17, "plan": "cuDF full", "ms": 47.717445, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 17, "plan": "WarpDB CPU 4", "ms": 4.736434, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 17, "plan": "DuckDB regular", "ms": 20.216934, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 18, "plan": "DuckDB regular", "ms": 19.867055, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 18, "plan": "WarpDB sort", "ms": 716.83976, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 91.056862, "preparation_ms": 623.319861, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 18, "plan": "WarpDB GPU", "ms": 15.202029, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 18, "plan": "WarpDB CPU 1", "ms": 14.964407, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 18, "plan": "cuDF full", "ms": 48.403589, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 18, "plan": "DuckDB narrow", "ms": 14.062376, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 18, "plan": "WarpDB CPU 4", "ms": 4.514429, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 18, "plan": "cuDF filtered", "ms": 61.976002, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 18, "plan": "WarpDB histogram", "ms": 274.033162, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 86.376408, "preparation_ms": 185.076126, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 19, "plan": "WarpDB histogram", "ms": 275.884227, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 86.542268, "preparation_ms": 186.349617, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 19, "plan": "WarpDB CPU 4", "ms": 4.957834, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 19, "plan": "DuckDB regular", "ms": 20.70484, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 19, "plan": "WarpDB CPU 1", "ms": 13.881365, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 19, "plan": "WarpDB GPU", "ms": 14.698974, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 19, "plan": "cuDF filtered", "ms": 58.201951, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 19, "plan": "cuDF full", "ms": 47.631387, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 19, "plan": "WarpDB sort", "ms": 702.842798, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 83.025182, "preparation_ms": 616.997928, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 19, "plan": "DuckDB narrow", "ms": 14.162787, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 20, "plan": "WarpDB GPU", "ms": 14.373757, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 20, "plan": "DuckDB regular", "ms": 19.722722, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 20, "plan": "WarpDB histogram", "ms": 273.280125, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 91.068597, "preparation_ms": 179.753506, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 20, "plan": "WarpDB CPU 4", "ms": 4.77485, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 20, "plan": "cuDF filtered", "ms": 61.27124, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 20, "plan": "DuckDB narrow", "ms": 14.232517, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 20, "plan": "cuDF full", "ms": 47.412792, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 20, "plan": "WarpDB CPU 1", "ms": 13.995368, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 20, "plan": "WarpDB sort", "ms": 722.960379, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 83.750002, "preparation_ms": 635.747354, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 21, "plan": "DuckDB regular", "ms": 20.818464, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 21, "plan": "cuDF filtered", "ms": 61.523711, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 21, "plan": "WarpDB histogram", "ms": 267.421602, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 83.2448, "preparation_ms": 181.067514, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 21, "plan": "WarpDB GPU", "ms": 14.764213, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 21, "plan": "WarpDB CPU 1", "ms": 14.077185, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 21, "plan": "WarpDB sort", "ms": 715.130242, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 89.396518, "preparation_ms": 623.151615, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 21, "plan": "WarpDB CPU 4", "ms": 5.600479, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 21, "plan": "DuckDB narrow", "ms": 14.924004, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 21, "plan": "cuDF full", "ms": 48.955902, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 22, "plan": "WarpDB GPU", "ms": 14.930332, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 22, "plan": "DuckDB narrow", "ms": 14.007335, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 22, "plan": "WarpDB CPU 1", "ms": 13.732624, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 22, "plan": "cuDF filtered", "ms": 61.932128, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 22, "plan": "cuDF full", "ms": 46.518051, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 22, "plan": "WarpDB histogram", "ms": 272.572677, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 85.7087, "preparation_ms": 183.588744, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 22, "plan": "WarpDB sort", "ms": 752.001056, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 95.166809, "preparation_ms": 650.7634, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 22, "plan": "WarpDB CPU 4", "ms": 8.036406, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 22, "plan": "DuckDB regular", "ms": 22.634239, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 23, "plan": "WarpDB histogram", "ms": 277.588348, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 95.454791, "preparation_ms": 179.740686, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 23, "plan": "WarpDB GPU", "ms": 15.153929, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 23, "plan": "cuDF full", "ms": 49.315548, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 23, "plan": "WarpDB CPU 1", "ms": 14.223586, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 23, "plan": "WarpDB sort", "ms": 718.757868, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 90.774095, "preparation_ms": 625.577396, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 23, "plan": "cuDF filtered", "ms": 58.598178, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 23, "plan": "DuckDB narrow", "ms": 14.998696, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 23, "plan": "WarpDB CPU 4", "ms": 4.546303, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 23, "plan": "DuckDB regular", "ms": 20.68298, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 24, "plan": "DuckDB regular", "ms": 20.293266, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 24, "plan": "WarpDB CPU 1", "ms": 13.85294, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 24, "plan": "cuDF full", "ms": 46.540956, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 24, "plan": "cuDF filtered", "ms": 60.186192, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 24, "plan": "WarpDB histogram", "ms": 279.843827, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 92.397764, "preparation_ms": 184.793849, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 24, "plan": "WarpDB sort", "ms": 712.289573, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 88.533872, "preparation_ms": 621.324022, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 24, "plan": "DuckDB narrow", "ms": 14.430851, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 24, "plan": "WarpDB CPU 4", "ms": 4.294401, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 24, "plan": "WarpDB GPU", "ms": 14.684331, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 25, "plan": "cuDF full", "ms": 47.981966, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 25, "plan": "DuckDB narrow", "ms": 13.911226, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 25, "plan": "DuckDB regular", "ms": 19.742365, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 25, "plan": "WarpDB histogram", "ms": 274.033464, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 91.453185, "preparation_ms": 180.171574, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 25, "plan": "WarpDB sort", "ms": 722.438677, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 90.892961, "preparation_ms": 629.089859, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 25, "plan": "WarpDB CPU 4", "ms": 5.118969, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 25, "plan": "WarpDB GPU", "ms": 14.653629, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 25, "plan": "cuDF filtered", "ms": 60.318071, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 25, "plan": "WarpDB CPU 1", "ms": 14.638927, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 26, "plan": "WarpDB CPU 4", "ms": 4.778706, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 26, "plan": "WarpDB sort", "ms": 726.153148, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 85.378713, "preparation_ms": 637.713729, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 26, "plan": "DuckDB narrow", "ms": 14.365864, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 26, "plan": "cuDF filtered", "ms": 66.273131, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 26, "plan": "WarpDB GPU", "ms": 14.426715, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 26, "plan": "WarpDB CPU 1", "ms": 13.984713, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 26, "plan": "WarpDB histogram", "ms": 264.539696, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 85.272935, "preparation_ms": 176.834486, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 26, "plan": "DuckDB regular", "ms": 20.704364, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 26, "plan": "cuDF full", "ms": 57.621534, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 27, "plan": "cuDF filtered", "ms": 60.20269, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 27, "plan": "WarpDB GPU", "ms": 14.239094, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 27, "plan": "WarpDB CPU 4", "ms": 4.549994, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 27, "plan": "WarpDB CPU 1", "ms": 14.637124, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 27, "plan": "DuckDB narrow", "ms": 14.338058, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 27, "plan": "cuDF full", "ms": 48.965583, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 27, "plan": "WarpDB sort", "ms": 726.160173, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 85.586106, "preparation_ms": 637.713046, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 27, "plan": "DuckDB regular", "ms": 20.398264, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 27, "plan": "WarpDB histogram", "ms": 275.332538, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 90.702773, "preparation_ms": 181.992178, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 28, "plan": "WarpDB histogram", "ms": 272.302295, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 89.661225, "preparation_ms": 180.19204, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 28, "plan": "WarpDB CPU 4", "ms": 4.796262, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 28, "plan": "WarpDB sort", "ms": 720.798122, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 91.19618, "preparation_ms": 627.114216, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 28, "plan": "WarpDB GPU", "ms": 14.791777, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 28, "plan": "WarpDB CPU 1", "ms": 14.010477, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 28, "plan": "DuckDB narrow", "ms": 14.36641, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 28, "plan": "DuckDB regular", "ms": 19.93974, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 28, "plan": "cuDF filtered", "ms": 61.201668, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 28, "plan": "cuDF full", "ms": 45.601406, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 29, "plan": "DuckDB regular", "ms": 20.59383, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 29, "plan": "cuDF full", "ms": 49.173741, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 29, "plan": "DuckDB narrow", "ms": 14.527347, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 29, "plan": "WarpDB GPU", "ms": 14.194547, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 29, "plan": "cuDF filtered", "ms": 56.794656, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 29, "plan": "WarpDB histogram", "ms": 268.560608, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 89.07556, "preparation_ms": 176.999886, "sizes": [64244704, 18448872]}
+{"day": "2024-01-11", "iteration": 29, "plan": "WarpDB CPU 1", "ms": 14.260836, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 29, "plan": "WarpDB CPU 4", "ms": 4.852938, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8"}
+{"day": "2024-01-11", "iteration": 29, "plan": "WarpDB sort", "ms": 715.174095, "verified": true, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "registration_ms": 91.135353, "preparation_ms": 621.553163, "sizes": [64244704, 18448872]}
+{"day": "2024-01-14", "iteration": -6, "plan": "WarpDB histogram", "ms": 126.661786, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 41.513029, "preparation_ms": 83.465014, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": -6, "plan": "DuckDB narrow", "ms": 8.783384, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": -6, "plan": "cuDF full", "ms": 26.046651, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": -6, "plan": "WarpDB sort", "ms": 296.117857, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 30.833442, "preparation_ms": 263.557119, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": -6, "plan": "cuDF filtered", "ms": 27.943794, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": -6, "plan": "WarpDB GPU", "ms": 7.544144, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": -6, "plan": "DuckDB regular", "ms": 10.811127, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": -6, "plan": "WarpDB CPU 4", "ms": 2.285963, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": -6, "plan": "WarpDB CPU 1", "ms": 6.583572, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": -5, "plan": "WarpDB CPU 4", "ms": 2.123691, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": -5, "plan": "cuDF full", "ms": 25.073261, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": -5, "plan": "WarpDB GPU", "ms": 6.26911, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": -5, "plan": "DuckDB regular", "ms": 10.856612, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": -5, "plan": "WarpDB histogram", "ms": 111.600584, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 31.113737, "preparation_ms": 78.848575, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": -5, "plan": "WarpDB sort", "ms": 295.439765, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 31.038944, "preparation_ms": 262.659431, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": -5, "plan": "cuDF filtered", "ms": 28.14471, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": -5, "plan": "DuckDB narrow", "ms": 8.093976, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": -5, "plan": "WarpDB CPU 1", "ms": 5.599213, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": -4, "plan": "WarpDB GPU", "ms": 6.544987, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": -4, "plan": "WarpDB sort", "ms": 297.50152, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 30.508008, "preparation_ms": 265.144822, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": -4, "plan": "DuckDB narrow", "ms": 8.285964, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": -4, "plan": "WarpDB CPU 1", "ms": 5.963089, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": -4, "plan": "cuDF filtered", "ms": 33.506659, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": -4, "plan": "cuDF full", "ms": 24.437328, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": -4, "plan": "WarpDB histogram", "ms": 109.197831, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 29.942117, "preparation_ms": 77.631821, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": -4, "plan": "WarpDB CPU 4", "ms": 2.728398, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": -4, "plan": "DuckDB regular", "ms": 11.241417, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": -3, "plan": "DuckDB regular", "ms": 10.418759, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": -3, "plan": "WarpDB CPU 4", "ms": 2.100643, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": -3, "plan": "cuDF full", "ms": 26.723399, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": -3, "plan": "DuckDB narrow", "ms": 7.706063, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": -3, "plan": "WarpDB CPU 1", "ms": 5.439722, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": -3, "plan": "WarpDB sort", "ms": 292.733388, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 30.18426, "preparation_ms": 260.752116, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": -3, "plan": "WarpDB histogram", "ms": 108.29722, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 30.905687, "preparation_ms": 75.60877, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": -3, "plan": "WarpDB GPU", "ms": 6.838724, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": -3, "plan": "cuDF filtered", "ms": 27.660526, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": -2, "plan": "WarpDB CPU 1", "ms": 5.843141, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": -2, "plan": "cuDF full", "ms": 28.855026, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": -2, "plan": "WarpDB CPU 4", "ms": 2.385906, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": -2, "plan": "WarpDB GPU", "ms": 6.976326, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": -2, "plan": "cuDF filtered", "ms": 27.818269, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": -2, "plan": "WarpDB histogram", "ms": 119.899686, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 35.515471, "preparation_ms": 82.761005, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": -2, "plan": "DuckDB regular", "ms": 11.720338, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": -2, "plan": "WarpDB sort", "ms": 295.682269, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 30.29787, "preparation_ms": 263.653239, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": -2, "plan": "DuckDB narrow", "ms": 8.451903, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": -1, "plan": "WarpDB CPU 4", "ms": 2.224737, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": -1, "plan": "DuckDB regular", "ms": 11.015307, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": -1, "plan": "cuDF full", "ms": 24.561003, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": -1, "plan": "WarpDB sort", "ms": 325.382958, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 29.664865, "preparation_ms": 293.901279, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": -1, "plan": "DuckDB narrow", "ms": 8.628758, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": -1, "plan": "WarpDB GPU", "ms": 7.592833, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": -1, "plan": "WarpDB histogram", "ms": 122.434473, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 42.05774, "preparation_ms": 78.661439, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": -1, "plan": "WarpDB CPU 1", "ms": 5.831171, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": -1, "plan": "cuDF filtered", "ms": 28.309314, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 0, "plan": "DuckDB regular", "ms": 11.168682, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 0, "plan": "WarpDB CPU 4", "ms": 2.331593, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 0, "plan": "WarpDB sort", "ms": 303.49473, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 31.48691, "preparation_ms": 270.284253, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 0, "plan": "cuDF full", "ms": 27.602942, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 0, "plan": "WarpDB CPU 1", "ms": 7.117662, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 0, "plan": "WarpDB GPU", "ms": 6.833184, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 0, "plan": "WarpDB histogram", "ms": 110.821833, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 30.545175, "preparation_ms": 78.745408, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 0, "plan": "DuckDB narrow", "ms": 7.735466, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 0, "plan": "cuDF filtered", "ms": 27.651273, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 1, "plan": "WarpDB histogram", "ms": 111.617326, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 30.747774, "preparation_ms": 79.33972, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 1, "plan": "WarpDB CPU 1", "ms": 5.948841, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 1, "plan": "cuDF full", "ms": 25.715873, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 1, "plan": "DuckDB narrow", "ms": 7.926194, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 1, "plan": "WarpDB sort", "ms": 294.370399, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 31.156541, "preparation_ms": 261.605492, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 1, "plan": "cuDF filtered", "ms": 27.753458, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 1, "plan": "WarpDB GPU", "ms": 7.141813, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 1, "plan": "DuckDB regular", "ms": 10.873571, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 1, "plan": "WarpDB CPU 4", "ms": 1.998348, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 2, "plan": "WarpDB histogram", "ms": 108.694077, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 30.346421, "preparation_ms": 76.728145, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 2, "plan": "DuckDB regular", "ms": 11.388042, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 2, "plan": "WarpDB CPU 4", "ms": 2.147782, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 2, "plan": "WarpDB CPU 1", "ms": 5.753701, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 2, "plan": "cuDF full", "ms": 30.046458, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 2, "plan": "cuDF filtered", "ms": 30.543733, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 2, "plan": "DuckDB narrow", "ms": 7.85463, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 2, "plan": "WarpDB sort", "ms": 291.088255, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 29.332341, "preparation_ms": 260.179609, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 2, "plan": "WarpDB GPU", "ms": 7.674564, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 3, "plan": "WarpDB GPU", "ms": 6.915766, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 3, "plan": "WarpDB sort", "ms": 294.968355, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 29.992163, "preparation_ms": 263.311272, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 3, "plan": "WarpDB CPU 4", "ms": 3.008867, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 3, "plan": "DuckDB regular", "ms": 11.230683, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 3, "plan": "WarpDB histogram", "ms": 111.400761, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 30.692181, "preparation_ms": 79.148874, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 3, "plan": "DuckDB narrow", "ms": 7.894589, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 3, "plan": "cuDF filtered", "ms": 26.773287, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 3, "plan": "cuDF full", "ms": 26.956963, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 3, "plan": "WarpDB CPU 1", "ms": 6.122777, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 4, "plan": "WarpDB GPU", "ms": 6.586959, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 4, "plan": "cuDF filtered", "ms": 27.240843, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 4, "plan": "DuckDB narrow", "ms": 7.937499, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 4, "plan": "WarpDB sort", "ms": 295.312206, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 30.578734, "preparation_ms": 263.041637, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 4, "plan": "WarpDB histogram", "ms": 110.262811, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 30.20889, "preparation_ms": 78.544263, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 4, "plan": "WarpDB CPU 1", "ms": 5.780312, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 4, "plan": "DuckDB regular", "ms": 11.087022, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 4, "plan": "cuDF full", "ms": 25.992533, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 4, "plan": "WarpDB CPU 4", "ms": 2.293588, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 5, "plan": "WarpDB histogram", "ms": 110.577922, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 31.079865, "preparation_ms": 77.849983, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 5, "plan": "WarpDB CPU 1", "ms": 7.215519, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 5, "plan": "cuDF filtered", "ms": 28.348793, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 5, "plan": "cuDF full", "ms": 24.295191, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 5, "plan": "DuckDB narrow", "ms": 8.07639, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 5, "plan": "WarpDB CPU 4", "ms": 2.030011, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 5, "plan": "DuckDB regular", "ms": 10.381861, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 5, "plan": "WarpDB sort", "ms": 295.940493, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 31.022997, "preparation_ms": 263.204258, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 5, "plan": "WarpDB GPU", "ms": 6.364806, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 6, "plan": "WarpDB histogram", "ms": 111.209317, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 29.496137, "preparation_ms": 80.163503, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 6, "plan": "DuckDB regular", "ms": 11.235007, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 6, "plan": "cuDF filtered", "ms": 27.845357, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 6, "plan": "DuckDB narrow", "ms": 7.838445, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 6, "plan": "WarpDB GPU", "ms": 7.478491, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 6, "plan": "WarpDB sort", "ms": 295.267913, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 31.144081, "preparation_ms": 262.527689, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 6, "plan": "WarpDB CPU 1", "ms": 5.939617, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 6, "plan": "WarpDB CPU 4", "ms": 2.286085, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 6, "plan": "cuDF full", "ms": 26.82896, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 7, "plan": "WarpDB histogram", "ms": 109.581296, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 30.328654, "preparation_ms": 77.377421, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 7, "plan": "WarpDB sort", "ms": 309.399914, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 31.566702, "preparation_ms": 272.512626, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 7, "plan": "DuckDB narrow", "ms": 8.428248, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 7, "plan": "cuDF full", "ms": 25.633581, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 7, "plan": "WarpDB CPU 4", "ms": 2.053088, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 7, "plan": "WarpDB CPU 1", "ms": 6.49481, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 7, "plan": "DuckDB regular", "ms": 10.952644, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 7, "plan": "WarpDB GPU", "ms": 7.04276, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 7, "plan": "cuDF filtered", "ms": 26.64963, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 8, "plan": "WarpDB GPU", "ms": 7.178211, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 8, "plan": "DuckDB narrow", "ms": 7.830966, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 8, "plan": "WarpDB histogram", "ms": 111.54915, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 30.597513, "preparation_ms": 79.338347, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 8, "plan": "cuDF full", "ms": 35.009, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 8, "plan": "WarpDB CPU 4", "ms": 2.329248, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 8, "plan": "cuDF filtered", "ms": 26.378116, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 8, "plan": "WarpDB sort", "ms": 297.06029, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 31.463648, "preparation_ms": 263.893518, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 8, "plan": "WarpDB CPU 1", "ms": 7.24665, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 8, "plan": "DuckDB regular", "ms": 11.82711, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 9, "plan": "WarpDB CPU 4", "ms": 2.085631, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 9, "plan": "WarpDB CPU 1", "ms": 6.360058, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 9, "plan": "WarpDB sort", "ms": 297.163126, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 30.892337, "preparation_ms": 264.526704, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 9, "plan": "WarpDB GPU", "ms": 7.586953, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 9, "plan": "cuDF full", "ms": 26.657882, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 9, "plan": "DuckDB regular", "ms": 11.26785, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 9, "plan": "cuDF filtered", "ms": 29.331322, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 9, "plan": "WarpDB histogram", "ms": 110.742923, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 31.796637, "preparation_ms": 77.26813, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 9, "plan": "DuckDB narrow", "ms": 7.966452, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 10, "plan": "cuDF filtered", "ms": 27.744999, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 10, "plan": "WarpDB CPU 1", "ms": 5.952472, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 10, "plan": "WarpDB GPU", "ms": 6.406942, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 10, "plan": "WarpDB sort", "ms": 291.849566, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 29.820017, "preparation_ms": 260.368981, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 10, "plan": "DuckDB regular", "ms": 11.280284, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 10, "plan": "WarpDB CPU 4", "ms": 2.243782, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 10, "plan": "DuckDB narrow", "ms": 7.82935, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 10, "plan": "cuDF full", "ms": 24.089985, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 10, "plan": "WarpDB histogram", "ms": 109.398405, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 29.774971, "preparation_ms": 78.021687, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 11, "plan": "cuDF full", "ms": 24.661323, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 11, "plan": "WarpDB CPU 4", "ms": 2.369854, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 11, "plan": "WarpDB GPU", "ms": 6.389802, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 11, "plan": "cuDF filtered", "ms": 31.820875, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 11, "plan": "DuckDB narrow", "ms": 8.161714, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 11, "plan": "WarpDB histogram", "ms": 113.152426, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 31.316935, "preparation_ms": 80.084128, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 11, "plan": "WarpDB sort", "ms": 296.233159, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 31.276064, "preparation_ms": 263.234298, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 11, "plan": "DuckDB regular", "ms": 11.139652, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 11, "plan": "WarpDB CPU 1", "ms": 6.630161, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 12, "plan": "WarpDB sort", "ms": 293.149128, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 30.800326, "preparation_ms": 260.60104, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 12, "plan": "cuDF filtered", "ms": 27.988272, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 12, "plan": "WarpDB histogram", "ms": 117.207721, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 32.580792, "preparation_ms": 82.637468, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 12, "plan": "WarpDB CPU 4", "ms": 2.462737, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 12, "plan": "DuckDB regular", "ms": 11.161085, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 12, "plan": "cuDF full", "ms": 24.782476, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 12, "plan": "DuckDB narrow", "ms": 8.242288, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 12, "plan": "WarpDB GPU", "ms": 7.231074, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 12, "plan": "WarpDB CPU 1", "ms": 6.430511, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 13, "plan": "cuDF full", "ms": 27.246465, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 13, "plan": "cuDF filtered", "ms": 28.526356, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 13, "plan": "DuckDB narrow", "ms": 8.121132, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 13, "plan": "WarpDB GPU", "ms": 7.319396, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 13, "plan": "WarpDB CPU 4", "ms": 2.08578, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 13, "plan": "WarpDB CPU 1", "ms": 6.10611, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 13, "plan": "DuckDB regular", "ms": 10.816136, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 13, "plan": "WarpDB sort", "ms": 302.220107, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 31.598065, "preparation_ms": 265.833693, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 13, "plan": "WarpDB histogram", "ms": 113.093247, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 31.372413, "preparation_ms": 80.066246, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 14, "plan": "DuckDB narrow", "ms": 8.109823, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 14, "plan": "WarpDB CPU 1", "ms": 7.14535, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 14, "plan": "WarpDB sort", "ms": 295.769459, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 31.543316, "preparation_ms": 262.463999, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 14, "plan": "DuckDB regular", "ms": 11.384029, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 14, "plan": "WarpDB histogram", "ms": 109.130962, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 30.024207, "preparation_ms": 77.418345, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 14, "plan": "cuDF filtered", "ms": 27.809704, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 14, "plan": "cuDF full", "ms": 24.915951, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 14, "plan": "WarpDB GPU", "ms": 6.590222, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 14, "plan": "WarpDB CPU 4", "ms": 1.931371, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 15, "plan": "DuckDB narrow", "ms": 7.880037, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 15, "plan": "WarpDB GPU", "ms": 6.168568, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 15, "plan": "WarpDB histogram", "ms": 108.348057, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 30.06293, "preparation_ms": 76.633817, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 15, "plan": "cuDF full", "ms": 27.960539, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 15, "plan": "DuckDB regular", "ms": 11.448304, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 15, "plan": "cuDF filtered", "ms": 25.879405, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 15, "plan": "WarpDB CPU 4", "ms": 2.231024, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 15, "plan": "WarpDB sort", "ms": 291.153782, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 29.593742, "preparation_ms": 259.860508, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 15, "plan": "WarpDB CPU 1", "ms": 6.724177, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 16, "plan": "DuckDB narrow", "ms": 8.178237, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 16, "plan": "DuckDB regular", "ms": 10.327608, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 16, "plan": "WarpDB GPU", "ms": 6.908975, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 16, "plan": "WarpDB CPU 4", "ms": 2.03618, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 16, "plan": "WarpDB sort", "ms": 293.583545, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 29.828562, "preparation_ms": 262.052601, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 16, "plan": "WarpDB histogram", "ms": 109.376376, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 31.164641, "preparation_ms": 76.575066, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 16, "plan": "cuDF filtered", "ms": 27.328871, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 16, "plan": "WarpDB CPU 1", "ms": 6.768468, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 16, "plan": "cuDF full", "ms": 26.74882, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 17, "plan": "cuDF filtered", "ms": 26.751668, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 17, "plan": "WarpDB CPU 1", "ms": 7.07758, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 17, "plan": "WarpDB sort", "ms": 314.404199, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 41.416861, "preparation_ms": 271.234211, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 17, "plan": "WarpDB histogram", "ms": 114.638873, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 31.75596, "preparation_ms": 81.240594, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 17, "plan": "WarpDB GPU", "ms": 7.538447, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 17, "plan": "DuckDB narrow", "ms": 8.315101, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 17, "plan": "cuDF full", "ms": 26.970795, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 17, "plan": "WarpDB CPU 4", "ms": 2.427277, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 17, "plan": "DuckDB regular", "ms": 10.741682, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 18, "plan": "DuckDB regular", "ms": 10.475044, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 18, "plan": "WarpDB sort", "ms": 293.787753, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 30.561539, "preparation_ms": 261.502136, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 18, "plan": "WarpDB GPU", "ms": 7.389645, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 18, "plan": "WarpDB CPU 1", "ms": 7.235202, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 18, "plan": "cuDF full", "ms": 26.505566, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 18, "plan": "DuckDB narrow", "ms": 8.399403, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 18, "plan": "WarpDB CPU 4", "ms": 2.176883, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 18, "plan": "cuDF filtered", "ms": 25.879433, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 18, "plan": "WarpDB histogram", "ms": 120.084056, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 30.616119, "preparation_ms": 82.957995, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 19, "plan": "WarpDB histogram", "ms": 125.015313, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 30.847132, "preparation_ms": 90.715544, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 19, "plan": "WarpDB CPU 4", "ms": 3.056845, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 19, "plan": "DuckDB regular", "ms": 10.993314, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 19, "plan": "WarpDB CPU 1", "ms": 6.460534, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 19, "plan": "WarpDB GPU", "ms": 13.385161, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 19, "plan": "cuDF filtered", "ms": 53.175441, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 19, "plan": "cuDF full", "ms": 37.307173, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 19, "plan": "WarpDB sort", "ms": 292.141482, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 31.164708, "preparation_ms": 259.265705, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 19, "plan": "DuckDB narrow", "ms": 7.97208, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 20, "plan": "WarpDB GPU", "ms": 6.910461, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 20, "plan": "DuckDB regular", "ms": 10.902637, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 20, "plan": "WarpDB histogram", "ms": 108.248973, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 29.831847, "preparation_ms": 76.690953, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 20, "plan": "WarpDB CPU 4", "ms": 2.189492, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 20, "plan": "cuDF filtered", "ms": 25.63283, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 20, "plan": "DuckDB narrow", "ms": 7.492868, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 20, "plan": "cuDF full", "ms": 26.069759, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 20, "plan": "WarpDB CPU 1", "ms": 6.365314, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 20, "plan": "WarpDB sort", "ms": 295.301679, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 30.414112, "preparation_ms": 262.969615, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 21, "plan": "DuckDB regular", "ms": 10.93439, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 21, "plan": "cuDF filtered", "ms": 26.137766, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 21, "plan": "WarpDB histogram", "ms": 108.602029, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 30.544885, "preparation_ms": 76.445882, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 21, "plan": "WarpDB GPU", "ms": 7.191981, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 21, "plan": "WarpDB CPU 1", "ms": 6.408343, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 21, "plan": "WarpDB sort", "ms": 295.401916, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 31.031267, "preparation_ms": 262.513087, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 21, "plan": "WarpDB CPU 4", "ms": 2.378415, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 21, "plan": "DuckDB narrow", "ms": 7.742489, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 21, "plan": "cuDF full", "ms": 26.455368, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 22, "plan": "WarpDB GPU", "ms": 6.513094, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 22, "plan": "DuckDB narrow", "ms": 7.818657, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 22, "plan": "WarpDB CPU 1", "ms": 5.344995, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 22, "plan": "cuDF filtered", "ms": 26.81862, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 22, "plan": "cuDF full", "ms": 23.809819, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 22, "plan": "WarpDB histogram", "ms": 110.207647, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 29.551471, "preparation_ms": 78.702624, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 22, "plan": "WarpDB sort", "ms": 291.931528, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 30.022083, "preparation_ms": 260.213822, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 22, "plan": "WarpDB CPU 4", "ms": 3.613203, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 22, "plan": "DuckDB regular", "ms": 10.656034, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 23, "plan": "WarpDB histogram", "ms": 108.502419, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 31.170351, "preparation_ms": 75.719352, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 23, "plan": "WarpDB GPU", "ms": 7.381374, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 23, "plan": "cuDF full", "ms": 26.52971, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 23, "plan": "WarpDB CPU 1", "ms": 6.39525, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 23, "plan": "WarpDB sort", "ms": 292.318605, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 30.896619, "preparation_ms": 259.710008, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 23, "plan": "cuDF filtered", "ms": 26.953969, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 23, "plan": "DuckDB narrow", "ms": 7.728206, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 23, "plan": "WarpDB CPU 4", "ms": 2.178193, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 23, "plan": "DuckDB regular", "ms": 10.330786, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 24, "plan": "DuckDB regular", "ms": 9.781098, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 24, "plan": "WarpDB CPU 1", "ms": 6.156993, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 24, "plan": "cuDF full", "ms": 25.757775, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 24, "plan": "cuDF filtered", "ms": 27.389125, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 24, "plan": "WarpDB histogram", "ms": 111.298917, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 30.949974, "preparation_ms": 78.634516, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 24, "plan": "WarpDB sort", "ms": 295.25532, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 31.317911, "preparation_ms": 262.272981, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 24, "plan": "DuckDB narrow", "ms": 8.05506, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 24, "plan": "WarpDB CPU 4", "ms": 2.363649, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 24, "plan": "WarpDB GPU", "ms": 7.221986, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 25, "plan": "cuDF full", "ms": 26.664896, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 25, "plan": "DuckDB narrow", "ms": 8.196405, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 25, "plan": "DuckDB regular", "ms": 10.571425, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 25, "plan": "WarpDB histogram", "ms": 111.484769, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 30.932404, "preparation_ms": 78.725054, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 25, "plan": "WarpDB sort", "ms": 297.259529, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 31.706024, "preparation_ms": 263.830939, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 25, "plan": "WarpDB CPU 4", "ms": 3.433168, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 25, "plan": "WarpDB GPU", "ms": 7.007026, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 25, "plan": "cuDF filtered", "ms": 26.54486, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 25, "plan": "WarpDB CPU 1", "ms": 6.47541, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 26, "plan": "WarpDB CPU 4", "ms": 2.21172, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 26, "plan": "WarpDB sort", "ms": 306.269466, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 29.593346, "preparation_ms": 274.856512, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 26, "plan": "DuckDB narrow", "ms": 9.642313, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 26, "plan": "cuDF filtered", "ms": 28.135347, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 26, "plan": "WarpDB GPU", "ms": 6.648455, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 26, "plan": "WarpDB CPU 1", "ms": 5.561939, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 26, "plan": "WarpDB histogram", "ms": 111.091226, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 30.16565, "preparation_ms": 79.124285, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 26, "plan": "DuckDB regular", "ms": 10.758502, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 26, "plan": "cuDF full", "ms": 25.808848, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 27, "plan": "cuDF filtered", "ms": 26.688571, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 27, "plan": "WarpDB GPU", "ms": 7.335732, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 27, "plan": "WarpDB CPU 4", "ms": 1.946554, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 27, "plan": "WarpDB CPU 1", "ms": 5.271192, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 27, "plan": "DuckDB narrow", "ms": 7.776038, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 27, "plan": "cuDF full", "ms": 24.419097, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 27, "plan": "WarpDB sort", "ms": 290.475984, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 30.013954, "preparation_ms": 258.737762, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 27, "plan": "DuckDB regular", "ms": 11.018897, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 27, "plan": "WarpDB histogram", "ms": 109.939286, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 31.285697, "preparation_ms": 77.021599, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 28, "plan": "WarpDB histogram", "ms": 109.834093, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 30.67204, "preparation_ms": 77.522198, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 28, "plan": "WarpDB CPU 4", "ms": 2.928878, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 28, "plan": "WarpDB sort", "ms": 297.298761, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 29.801767, "preparation_ms": 265.76094, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 28, "plan": "WarpDB GPU", "ms": 6.643205, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 28, "plan": "WarpDB CPU 1", "ms": 5.581036, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 28, "plan": "DuckDB narrow", "ms": 8.237482, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 28, "plan": "DuckDB regular", "ms": 9.806648, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 28, "plan": "cuDF filtered", "ms": 27.179569, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 28, "plan": "cuDF full", "ms": 24.13428, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 29, "plan": "DuckDB regular", "ms": 10.595883, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 29, "plan": "cuDF full", "ms": 24.51853, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 29, "plan": "DuckDB narrow", "ms": 7.383055, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 29, "plan": "WarpDB GPU", "ms": 7.301665, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 29, "plan": "cuDF filtered", "ms": 26.854349, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 29, "plan": "WarpDB histogram", "ms": 110.894545, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 29.251731, "preparation_ms": 80.020382, "sizes": [27524900, 7447064]}
+{"day": "2024-01-14", "iteration": 29, "plan": "WarpDB CPU 1", "ms": 5.776325, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 29, "plan": "WarpDB CPU 4", "ms": 2.228966, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd"}
+{"day": "2024-01-14", "iteration": 29, "plan": "WarpDB sort", "ms": 296.973765, "verified": true, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "registration_ms": 32.030587, "preparation_ms": 263.130724, "sizes": [27524900, 7447064]}

@@ -1,6 +1,10 @@
 # WarpDB progress
 
-**Current stage** · One-off historical query validation
+**Current stage** · GPU transfer overlap comparison
+
+## 2026-12-21 · Verify one-off results and pipeline GPU validation
+
+The [first worker](https://modal.com/apps/ayan-goel/main/ap-6mtEvfPci8l7Z5D3T1Pny7) passed the CPU tests, four CUDA suites and eight Compute Sanitizer checks. Replayed both days of the [first comparison](../reports/once/README.md). All 540 post-warmup observations matched, with 108 first or warmup calls also verified. The CPU medians were 4.722 and 2.237 ms. Bulk GPU reduction trailed DuckDB on January 11. The detached container was released after verification. Added [incremental validation](decisions/049-one-off-market.md) and tests of late sparse and unordered fallback. Both CPU builds passed 18 tests each. Next check the two GPU policies on a single worker.
 
 ## 2026-12-21 · Eliminate snapshot creation for single requests
 

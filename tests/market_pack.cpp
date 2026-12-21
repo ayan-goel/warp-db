@@ -100,6 +100,17 @@ int main(int argc, char** argv) {
         if (!market::try_histogram(input, output)) return 1;
         check(input);
     }
+    // A sparse final price or an inversion must discard the fast path
+    // before it can append even the first pair to the fallback image.
+    for (bool sparse : {false, true}) {
+        auto data = ordered(7).data();
+        if (sparse) data.trades.price_ticks.back() = wide_flag - 1;
+        else data.trades.symbol_id.back() = 0;
+        const Tape input(std::move(data), 3, 3);
+        PriceImage output;
+        if (market::try_histogram(input, output) || !output.image.buckets[0].words.empty()) return 1;
+        check(input);
+    }
     for (unsigned i = 0; i < (quick ? 3u : 1000u); ++i) check(sample(i));
     for (unsigned which = 0; which < 3; ++which) {
         auto data = sample(1).data();

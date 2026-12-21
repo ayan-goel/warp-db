@@ -122,6 +122,7 @@ To verify the historical results, download and check the pinned archives, then r
 
 ```sh
 .venv/bin/python -m bench.engines.market_evidence reports/market
+.venv/bin/python -m bench.engines.once_evidence reports/once
 ```
 
 ## Reproduce the GPU measurements
@@ -132,6 +133,7 @@ Regenerate the [Matplotlib plots](bench/engines/figures.py) from the saved resul
 .venv/bin/python -m pip install -r requirements-plots.txt
 .venv/bin/python -m bench.engines.fast_report reports/grouped
 .venv/bin/python -m bench.engines.market_report reports/market
+.venv/bin/python -m bench.engines.once_report reports/once
 .venv/bin/python -m bench.engines.team_report reports/symbols
 .venv/bin/python -m bench.engines.host_report reports/hosts
 for run in blocks certified holdout; do
@@ -143,12 +145,13 @@ for run in local price_local prices; do
 done
 ```
 
-For fresh measurements, use a clean checkout and an authenticated Modal account. These commands incur charges and require new output directories. The synthetic engine comparison requests one T4. The historical comparison requests one A10 and downloads the pinned archives on the worker. The scaling suite requests eight GPUs on a single host and records the actual model. The multi-host runs request A10 candidates in US West and release unused workers before building. Check the recorded host count in each manifest.
+For fresh measurements, use a clean checkout and an authenticated Modal account. These commands incur charges and require new output directories. The synthetic engine comparison requests one T4. Each historical comparison requests one A10 and downloads the pinned archives on the worker. The scaling suite requests eight GPUs on a single host and records the actual model. The multi-host runs request A10 candidates in US West and release unused workers before building. Check the recorded host count in each manifest.
 
 ```sh
 .venv/bin/python -m pip install -r requirements-modal.txt -r requirements-plots.txt
 .venv/bin/modal run -m tools.modal_perf --suite grouped --output /tmp/warpdb-grouped
 .venv/bin/modal run -m tools.modal_perf --suite market --output /tmp/warpdb-market
+.venv/bin/modal run -m tools.modal_perf --suite once --output /tmp/warpdb-once
 .venv/bin/modal run -m tools.modal_perf --suite symbols --output /tmp/warpdb-symbols
 .venv/bin/modal run -m tools.modal_hosts --hosts 4 --candidates 8 --output /tmp/warpdb-hosts
 .venv/bin/modal run -m tools.modal_hosts --blocks --hosts 8 --candidates 10 --output /tmp/warpdb-blocks

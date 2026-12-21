@@ -15,6 +15,10 @@ Use the same two days, exact numerical units and 12 keys. Start from the same de
 - [Reusable layout](../../src/cuda/analytics/market_histogram.hpp) checks for ordered pair and half-day runs. Assign exact price and width bins, pad their last words and scatter trades directly. Limit scratch to 16 MiB per range and fall back to sorting for sparse or unordered data. Compare with forced sorting. Include registration, packing, graph creation, one execution and destruction for both.
 - [Competitors](../../bench/engines/once_plans.py) get the full day too. Register and unregister DuckDB views per request, comparing ordinary group keys with an unsigned byte cast that permits perfect hashing. Compare cuDF filtering on device with host selection before upload. Use the fastest median per competitor on each day.
 
+## Overlap control
+
+On the [first worker](../../reports/once/README.md), waiting for a full third of the input before submitting a strip left GPU latency near DuckDB. On the next worker compare that bulk policy with 262,144-row chunks distributed round-robin across three validators. Each release publishes one immutable directory and the submitter acquires it before reading. The submitter can copy selected rows while the validators scan later chunks. More frequent launches trade off against shorter startup and earlier transfers. Use native host instructions for both policies. Keep both in the same shuffled schedule.
+
 ## Tradeoffs
 
 The direct paths specialize in one query and hold no reusable index. They do not assume ordering, but mixed keys can defeat vectorization and increase traffic. Multiple calls on an immutable snapshot can still benefit from prepared GPU data. Keep the two timing protocols separate. A fresh request measures neither a new OS process nor the cost of reading CSV files.

@@ -40,6 +40,10 @@ def validate(case):
     total, prefix = case["sizes"]
     if any(type(x) is not int for x in (total, prefix)) or not 0 < prefix < total:
         raise ValueError("invalid market image size")
+    validate_inputs(case)
+
+
+def validate_inputs(case):
     counts = case["counts"]
     if (not re.fullmatch("[0-9a-f]{64}", case["checksum"])
             or set(counts) != {key + "USDT" for key in LOTS}
@@ -88,6 +92,10 @@ def load(root):
 
 def verify(root, cache):
     info, _ = load(root)
+    replay(info, cache)
+
+
+def replay(info, cache):
     for day in DAYS:
         trades, rebuilt = snapshot(cache, day)
         case = info["cases"][day]

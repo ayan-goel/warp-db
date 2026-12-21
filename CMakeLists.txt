@@ -78,6 +78,8 @@ if(WARPDB_CUDA)
         src/cuda/analytics/tape.cu
         src/cuda/analytics/tape_api.cpp)
     target_link_libraries(warpdb_analytics PUBLIC warpdb_gpu PRIVATE market_cpu Threads::Threads)
+    set_source_files_properties(src/cuda/analytics/market_once.cu PROPERTIES
+        COMPILE_OPTIONS "$<$<CONFIG:Release>:-Xcompiler=-march=native>")
     if(TARGET nccl_exchange)
         target_sources(warpdb_analytics PRIVATE src/cuda/analytics/collective.cpp)
         target_compile_definitions(warpdb_analytics PRIVATE WARPDB_NCCL)

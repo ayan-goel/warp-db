@@ -1,3 +1,5 @@
+#include "engine/market_once.hpp"
+
 #include <algorithm>
 #include <array>
 #include <cstdint>
@@ -10,7 +12,7 @@ using I32 = std::int32_t;
 using I64 = std::int64_t;
 using U64 = std::uint64_t;
 
-extern "C" int warpdb_market_gpu(U64, const I32*, const I64*, const I64*, const I32*, U64*) noexcept;
+extern "C" int warpdb_market_bulk(U64, const I32*, const I64*, const I64*, const I32*, U64*) noexcept;
 
 namespace {
 constexpr I64 noon = 43'200'000;
@@ -39,11 +41,14 @@ struct Trades {
                 ++expected[pair + 12];
             }
         }
-        const int rc = warpdb_market_gpu(id.size(), id.data(), ms.data(), price.data(), qty.data(), actual.data());
-        // Failure must leave even the first output untouched. The guard
-        // after the counts also catches writes beyond the ABI's 24 slots.
-        if (rc != (valid ? 12 : -1) || actual != expected)
-            throw std::runtime_error("incorrect one-off GPU result");
+        for (auto run : {warpdb_market_gpu, warpdb_market_bulk}) {
+            actual.fill(1234);
+            const int rc = run(id.size(), id.data(), ms.data(), price.data(), qty.data(), actual.data());
+            // Failure must leave even the first output untouched. The guard
+            // after the counts also catches writes beyond the ABI's 24 slots.
+            if (rc != (valid ? 12 : -1) || actual != expected)
+                throw std::runtime_error("incorrect one-off GPU result");
+        }
     }
 };
 

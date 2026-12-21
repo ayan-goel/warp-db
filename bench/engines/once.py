@@ -13,7 +13,7 @@ from .market import ROUNDS, SEED, WARMUPS, schedule
 from .market_data import DAYS, snapshot
 from .market_plans import rank
 from .native import Native
-from .once_plans import PLANS, configure, execute, sql
+from .once_plans import BULK, PLANS, configure, execute, sql
 
 
 def measure(log, day, data, case, lib):
@@ -21,7 +21,7 @@ def measure(log, day, data, case, lib):
 
     with duckdb.connect(config={"threads": 4}) as db:
         expected = case["totals"]
-        for i, label in schedule(PLANS):
+        for i, label in schedule((*PLANS, BULK)):
             gpu = not label.startswith(("DuckDB", "WarpDB CPU"))
             # Keep the process and contexts warm. Every request binds its
             # own data and pays for all ephemeral buffers and their release.
@@ -48,7 +48,7 @@ def main(output):
     import cupy
 
     output.mkdir(parents=True)
-    info = dict(threads=4, python=sys.version, duckdb=duckdb.__version__, numpy=np.__version__,
+    info = dict(streamed=True, threads=4, python=sys.version, duckdb=duckdb.__version__, numpy=np.__version__,
                 cudf=cudf.__version__, cupy=cupy.__version__, rounds=ROUNDS, seed=SEED, warmups=WARMUPS, cases={})
     lib = Native().lib
     configure(lib)
