@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 490" role="img">
+<title>Median end-to-end query time by expansion mode and input</title>
+<rect width="1140" height="490" fill="white"/>
+<g font-family="Arial, sans-serif" font-size="17" fill="#17334d">
+<text x="28" y="40" font-size="25" font-weight="bold">Median query latency</text>
+<text x="28" y="71">Milliseconds · 30 samples per cell · darker cells indicate slower queries on a log scale</text>
+<text x="329" y="112" text-anchor="middle">Rows</text>
+<text x="28" y="158">Ordered · Uniform</text>
+<rect x="260" y="127" width="138" height="50" rx="5" fill="rgb(209, 229, 230)"/>
+<text x="329" y="158" text-anchor="middle" font-weight="bold" fill="#05111f">9.3941</text>
+<text x="28" y="213">Ordered · Concentrated</text>
+<rect x="260" y="182" width="138" height="50" rx="5" fill="rgb(198, 220, 223)"/>
+<text x="329" y="213" text-anchor="middle" font-weight="bold" fill="#05111f">11.25</text>
+<text x="28" y="268">Ordered · Single key</text>
+<rect x="260" y="237" width="138" height="50" rx="5" fill="rgb(17, 64, 101)"/>
+<text x="329" y="268" text-anchor="middle" font-weight="bold" fill="white">244.66</text>
+<text x="28" y="333">Shuffled · Uniform</text>
+<rect x="260" y="302" width="138" height="50" rx="5" fill="rgb(218, 237, 237)"/>
+<text x="329" y="333" text-anchor="middle" font-weight="bold" fill="#05111f">8.0064</text>
+<text x="28" y="388">Shuffled · Concentrated</text>
+<rect x="260" y="357" width="138" height="50" rx="5" fill="rgb(209, 229, 230)"/>
+<text x="329" y="388" text-anchor="middle" font-weight="bold" fill="#05111f">9.4345</text>
+<text x="28" y="443">Shuffled · Single key</text>
+<rect x="260" y="412" width="138" height="50" rx="5" fill="rgb(19, 66, 102)"/>
+<text x="329" y="443" text-anchor="middle" font-weight="bold" fill="white">237.22</text>
+<text x="472" y="112" text-anchor="middle">Tiles</text>
+<rect x="403" y="127" width="138" height="50" rx="5" fill="rgb(215, 234, 234)"/>
+<text x="472" y="158" text-anchor="middle" font-weight="bold" fill="#05111f">8.5333</text>
+<rect x="403" y="182" width="138" height="50" rx="5" fill="rgb(200, 222, 225)"/>
+<text x="472" y="213" text-anchor="middle" font-weight="bold" fill="#05111f">10.898</text>
+<rect x="403" y="237" width="138" height="50" rx="5" fill="rgb(218, 237, 237)"/>
+<text x="472" y="268" text-anchor="middle" font-weight="bold" fill="#05111f">8.0056</text>
+<rect x="403" y="302" width="138" height="50" rx="5" fill="rgb(225, 243, 241)"/>
+<text x="472" y="333" text-anchor="middle" font-weight="bold" fill="#05111f">7.1314</text>
+<rect x="403" y="357" width="138" height="50" rx="5" fill="rgb(212, 232, 232)"/>
+<text x="472" y="388" text-anchor="middle" font-weight="bold" fill="#05111f">8.929</text>
+<rect x="403" y="412" width="138" height="50" rx="5" fill="rgb(217, 236, 236)"/>
+<text x="472" y="443" text-anchor="middle" font-weight="bold" fill="#05111f">8.2255</text>
+<text x="615" y="112" text-anchor="middle">Graph</text>
+<rect x="546" y="127" width="138" height="50" rx="5" fill="rgb(216, 235, 235)"/>
+<text x="615" y="158" text-anchor="middle" font-weight="bold" fill="#05111f">8.3608</text>
+<rect x="546" y="182" width="138" height="50" rx="5" fill="rgb(192, 214, 219)"/>
+<text x="615" y="213" text-anchor="middle" font-weight="bold" fill="#05111f">12.607</text>
+<rect x="546" y="237" width="138" height="50" rx="5" fill="rgb(214, 234, 234)"/>
+<text x="615" y="268" text-anchor="middle" font-weight="bold" fill="#05111f">8.6175</text>
+<rect x="546" y="302" width="138" height="50" rx="5" fill="rgb(220, 239, 238)"/>
+<text x="615" y="333" text-anchor="middle" font-weight="bold" fill="#05111f">7.8225</text>
+<rect x="546" y="357" width="138" height="50" rx="5" fill="rgb(208, 228, 230)"/>
+<text x="615" y="388" text-anchor="middle" font-weight="bold" fill="#05111f">9.5768</text>
+<rect x="546" y="412" width="138" height="50" rx="5" fill="rgb(215, 234, 235)"/>
+<text x="615" y="443" text-anchor="middle" font-weight="bold" fill="#05111f">8.4733</text>
+<text x="758" y="112" text-anchor="middle">Grid-stride</text>
+<rect x="689" y="127" width="138" height="50" rx="5" fill="rgb(215, 235, 235)"/>
+<text x="758" y="158" text-anchor="middle" font-weight="bold" fill="#05111f">8.4269</text>
+<rect x="689" y="182" width="138" height="50" rx="5" fill="rgb(183, 207, 213)"/>
+<text x="758" y="213" text-anchor="middle" font-weight="bold" fill="#05111f">14.591</text>
+<rect x="689" y="237" width="138" height="50" rx="5" fill="rgb(224, 242, 241)"/>
+<text x="758" y="268" text-anchor="middle" font-weight="bold" fill="#05111f">7.244</text>
+<rect x="689" y="302" width="138" height="50" rx="5" fill="rgb(224, 242, 240)"/>
+<text x="758" y="333" text-anchor="middle" font-weight="bold" fill="#05111f">7.3081</text>
+<rect x="689" y="357" width="138" height="50" rx="5" fill="rgb(225, 243, 241)"/>
+<text x="758" y="388" text-anchor="middle" font-weight="bold" fill="#05111f">7.1834</text>
+<rect x="689" y="412" width="138" height="50" rx="5" fill="rgb(217, 236, 236)"/>
+<text x="758" y="443" text-anchor="middle" font-weight="bold" fill="#05111f">8.1841</text>
+<text x="901" y="112" text-anchor="middle">Persistent</text>
+<rect x="832" y="127" width="138" height="50" rx="5" fill="rgb(221, 240, 239)"/>
+<text x="901" y="158" text-anchor="middle" font-weight="bold" fill="#05111f">7.666</text>
+<rect x="832" y="182" width="138" height="50" rx="5" fill="rgb(204, 225, 227)"/>
+<text x="901" y="213" text-anchor="middle" font-weight="bold" fill="#05111f">10.153</text>
+<rect x="832" y="237" width="138" height="50" rx="5" fill="rgb(219, 238, 237)"/>
+<text x="901" y="268" text-anchor="middle" font-weight="bold" fill="#05111f">7.8655</text>
+<rect x="832" y="302" width="138" height="50" rx="5" fill="rgb(220, 239, 238)"/>
+<text x="901" y="333" text-anchor="middle" font-weight="bold" fill="#05111f">7.8027</text>
+<rect x="832" y="357" width="138" height="50" rx="5" fill="rgb(212, 232, 233)"/>
+<text x="901" y="388" text-anchor="middle" font-weight="bold" fill="#05111f">8.9172</text>
+<rect x="832" y="412" width="138" height="50" rx="5" fill="rgb(226, 244, 242)"/>
+<text x="901" y="443" text-anchor="middle" font-weight="bold" fill="#05111f">7.0215</text>
+<text x="1044" y="112" text-anchor="middle">Tasks</text>
+<rect x="975" y="127" width="138" height="50" rx="5" fill="rgb(210, 230, 231)"/>
+<text x="1044" y="158" text-anchor="middle" font-weight="bold" fill="#05111f">9.2812</text>
+<rect x="975" y="182" width="138" height="50" rx="5" fill="rgb(206, 226, 228)"/>
+<text x="1044" y="213" text-anchor="middle" font-weight="bold" fill="#05111f">9.9172</text>
+<rect x="975" y="237" width="138" height="50" rx="5" fill="rgb(218, 237, 237)"/>
+<text x="1044" y="268" text-anchor="middle" font-weight="bold" fill="#05111f">8.0488</text>
+<rect x="975" y="302" width="138" height="50" rx="5" fill="rgb(215, 235, 235)"/>
+<text x="1044" y="333" text-anchor="middle" font-weight="bold" fill="#05111f">8.4366</text>
+<rect x="975" y="357" width="138" height="50" rx="5" fill="rgb(206, 227, 228)"/>
+<text x="1044" y="388" text-anchor="middle" font-weight="bold" fill="#05111f">9.8929</text>
+<rect x="975" y="412" width="138" height="50" rx="5" fill="rgb(209, 229, 231)"/>
+<text x="1044" y="443" text-anchor="middle" font-weight="bold" fill="#05111f">9.3582</text>
+</g></svg>

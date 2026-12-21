@@ -2,6 +2,10 @@
 
 **Current stage** · M0–M5 correctness checks passed. M6 measurements are in progress.
 
+## 2026-12-20 · M6 full-query comparisons
+
+The [T4 run](https://modal.com/apps/ayan-goel/main/ap-gPyfZkKX2bUwuOB5nwHIhY) at `3d6345c` passed all 14 tests including the follow-up graph checks and 256-thread replay. The [comparison](../reports/comparison/README.md) records 1,080 measured full queries, 36 first calls, 2,880 tile sweep samples and 2,304 per-block intervals. All measured results were verified. Recomputed medians independently from the raw records. Grid-stride had the lowest ordered single-key median. Persistent counter workers won the shuffled single-key case. The sampled inputs are not independent holdouts, so automatic routing remains disabled.
+
 ## 2026-12-20 · M6 profiler setup
 
 Added a [separate profiling command](../SPEC.md#profiling) to keep probe overhead out of the timing runs. The local CLI loaded successfully. The hardware run must verify timeline and counter access independently.

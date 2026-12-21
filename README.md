@@ -59,7 +59,9 @@ The [launcher](tools/modal_smoke.py) builds the CPU and CUDA targets, runs CTest
 
 With one trade owning all matches, median expansion dropped from 228.71 ms with row assignment to 0.081 ms with fixed output tiles. Persistent workers took 0.082 ms. These [900 verified timings](reports/e1/e1.md) isolate expansion and omit query setup, transfers, and final ordering.
 
-The [task-graph backend](docs/decisions/007-task-graph.md) adds dependencies, work stealing, and split tasks. It is tested separately from this initial comparison.
+The [complete query comparison](reports/comparison/README.md) includes transfers, graph construction, and a [task-graph backend](docs/decisions/007-task-graph.md) with work stealing. The fastest mode varied across inputs, so dynamic scheduling remains opt-in.
+
+![Median end-to-end query time on one Tesla T4](reports/comparison/latency.svg)
 
 ## Roadmap
 
@@ -71,7 +73,7 @@ The [task-graph backend](docs/decisions/007-task-graph.md) adds dependencies, wo
 | R3 | Add SQL binding, query plans with cost estimates, and processing for inputs larger than GPU memory. |
 | R4 | Distribute queries across GPUs and hosts, then test recovery from worker failure. |
 
-The target is C++23 on the host and CUDA C++20 on the device. CPU tests run locally. GPU testing, profiling, and benchmarking will run on [Modal](docs/decisions/002-modal-gpu-testing.md).
+The target is C++23 on the host and CUDA C++20 on the device. CPU tests run locally. GPU testing, profiling, and benchmarking run on [Modal](docs/decisions/002-modal-gpu-testing.md).
 
 ## Project documents
 
