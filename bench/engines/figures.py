@@ -34,7 +34,7 @@ def finish(fig, ax, path):
 
 def engines(path, labels, chart):
     fig, (ax,) = canvas("Query latency on one T4",
-                        "Host input to host results   /   Four CPU cores   /   30 rounds   /   Lower is faster")
+                        "Host input to host results")
     ax.set_xscale("log")
     ax.set_xlim(.45, max(max(row) for row in chart.values()) * 1.55)
     ax.set_xticks([x for x in (.5, 1, 2, 5, 10, 20, 50, 100) if x < ax.get_xlim()[1]])

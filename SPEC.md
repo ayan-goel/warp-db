@@ -510,6 +510,8 @@ Use [per-symbol price offsets](docs/decisions/025-delta-tape.md) on eligible pin
 
 The [price-offset T4 run](reports/fast/README.md) reduced the default pinned median from 4.905 to 1.278 ms versus the original prepared path on that worker. The [graph replay comparison](reports/team8/README.md) measured 3.60× pinned and 3.46× resident speedups at eight A100s for the large input versus one A100. On the smaller input four GPUs had lower latency than eight in both placements.
 
+The [engine chart](reports/grouped/comparison.png) labels the timing boundary in its subtitle. Keep CPU allocation, repetition count and timing interpretation in the [comparison text](README.md#what-the-timer-includes).
+
 ### Grouped snapshots
 
 Test [line items grouped by order](docs/decisions/027-grouped-orders.md) in pinned and resident placement and [resident trades grouped by symbol](docs/decisions/028-grouped-trades.md). Charge physical reordering to setup. Preserve every line, trade and label. No predicates, query aggregates or ranking may be materialized during preparation. Compare all qualifying plans to the same exact oracle and publish the ungrouped controls.
