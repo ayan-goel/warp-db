@@ -6,6 +6,7 @@ import duckdb
 import numpy as np
 
 from bench.engines.datasets import TapeConfig, checksum, commerce, tape
+from bench.engines.labels import work
 from bench.engines.native import checked
 from bench.engines.plans import sql
 
@@ -62,6 +63,15 @@ class EngineInputs(unittest.TestCase):
             top = sorted([(*k, v) for k, v in groups.items()], key=lambda r: (-r[3], r[1], r[0]))[:10]
             self.assertEqual(oracle("q6", data), [(revenue,)])
             self.assertEqual(oracle("q3", data), top)
+
+    def test_label_multiplicity(self):
+        # Two active symbols share portfolio 0. Only the 32 identical keys
+        # in the first warp can collapse into a single portfolio update.
+        trades = {"symbol_id": np.array([0, 0, 1, 2]), "ts": np.array([100, 109, 101, 110])}
+        labels = {"symbol_id": np.array([0] * 33 + [1, 2]),
+                  "portfolio_id": np.zeros(35, dtype=np.int32)}
+        self.assertEqual(work({"trades": trades, "labels": labels}, 3, 1),
+                         dict(logical=67, labels=35, active=34, combined=3))
 
     def test_bounds(self):
         for config in (TapeConfig(rows=0), TapeConfig(skew=2), TapeConfig(fanout=-1)):

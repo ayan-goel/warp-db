@@ -10,6 +10,8 @@ WarpDB is a C++23 and CUDA columnar query engine for filtering, joining and aggr
 
 On **1,048,576 trades** targeting 50% timestamp selectivity, WarpDB took **7.443 ms** at the median, DuckDB took **23.995 ms** and cuDF took **46.343 ms**. Aggregating trades by symbol before joining the portfolio labels cut WarpDB's own median from 16.20 ms to 7.44 ms. Every repeated label still contributes to the answer.
 
+The same WarpDB symbol plan took **13.58 ms** on another T4 allocation in the [duplicate-label experiment](reports/labels/README.md). The chart compares engines on a shared worker. Absolute timings varied across workers.
+
 - **Trade tapes** · WarpDB led all three medians. DuckDB had lower p95 latency on all three, including 27.48 ms versus WarpDB's 34.78 ms on the default tape.
 - **Filter and reduction** · DuckDB led at both sizes. With 4,194,304 line items, DuckDB took 6.46 ms versus WarpDB's 15.43 ms.
 - **Three-table join** · WarpDB led at 1,048,576 line items. At four times the size, DuckDB and WarpDB were close at 20.69 and 20.97 ms.
@@ -60,6 +62,7 @@ Use a clean checkout and an authenticated Modal account. Each command creates a 
 .venv/bin/modal run -m tools.modal_perf --suite engines --output /tmp/warpdb-engines
 .venv/bin/modal run -m tools.modal_perf --suite e2 --output /tmp/warpdb-e2
 .venv/bin/modal run -m tools.modal_perf --suite scale --output /tmp/warpdb-scale
+.venv/bin/modal run -m tools.modal_perf --suite labels --output /tmp/warpdb-labels
 ```
 
 See the [workload parameters](docs/decisions/015-engine-comparison.md) for the input distributions, the [profiling guide](SPEC.md#profiling) for phase timing and CUPTI capture, and the [exchange checks](SPEC.md#gpu-exchange-checks) for multi-host execution.

@@ -1,6 +1,12 @@
 # WarpDB progress
 
-**Current stage** · Testing the warp-local label plan on Modal.
+**Current stage** · E2 and the realistic workload, engine and scaling experiments are complete. Persistent routing and label combination remain opt-in.
+
+## 2026-12-20 · Weighted labels and final evidence checks
+
+The [label job](https://modal.com/apps/ayan-goel/main/ap-iI6H8fOPLRn0XARbZbQurY) passed 1,000 randomized checks for both dense paths, four bounded Compute Sanitizer tools and 279 recorded query calls. The [label report](../reports/labels/README.md) separates logical pairs, active labels and weighted updates. Fewer updates gave mixed results, including a slower selective median and worse hot-tape p95. [Decision 017](decisions/017-label-multiplicity.md) keeps the variant opt-in. The same default tape had materially different times on separate workers. The [three-engine comparison](../reports/engines/README.md) uses only the shared allocation.
+
+The final source archive passed all 11 CPU tests in release and sanitizer configurations. Nine Python tests cover the data, numerical references, warp boundaries, dense exchange and corrupted records. The engine verifier replayed all input checksums and answers. All WarpDB Modal apps stopped. The meter read $0.69 before credits and $0 billed. The physical two-GPU link is unavailable through the topology probe. Repeat measurements across hosts before generalizing performance. Nsight remains deferred per [decision 009](decisions/009-profiling.md).
 
 ## 2026-12-20 · Count label multiplicity before updating portfolios
 

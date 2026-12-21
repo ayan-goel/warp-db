@@ -230,7 +230,7 @@ For a flattened output position `p < M`, the owning probe row is `upper_bound(of
 
 For the hybrid policy, classify each row once. A short row is processed by its owner. A long row is processed only by split tasks. Precompute the required descriptor count or use a bounded pool with inline execution on exhaustion. Write each materialized pair to its predetermined slot. For aggregate-only queries, emit a contribution per match without allocating the pair array.
 
-**Optimization guardrail.** On some queries duplicate rows can be combined before expansion. Include a preaggregated build variant that groups identical `(symbol_id, portfolio_id)` pairs with multiplicity and multiplies their contribution. Compare against this legal alternative and report logical matches separately from pairs actually visited. [Decision 017](docs/decisions/017-label-multiplicity.md) defines a forced warp-local variant that weights repeated pairs on the three trade tapes.
+**Optimization guardrail.** On some queries duplicate rows can be combined before expansion. Include a preaggregated build variant that groups identical `(symbol_id, portfolio_id)` pairs with multiplicity and multiplies their contribution. Compare against this legal alternative and report logical matches separately from pairs actually visited. [Decision 017](docs/decisions/017-label-multiplicity.md) defines a forced warp-local variant that weights repeated pairs on the three trade tapes. The [matched comparison](reports/labels/README.md) reduced hot-tape portfolio updates from 136,480 to 88,566. Median latency fell 5.1% there but p95 rose 21.1%. Keep this policy opt-in.
 
 ### Grouping and ordering
 
