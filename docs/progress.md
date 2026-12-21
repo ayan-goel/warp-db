@@ -2,6 +2,10 @@
 
 **Current stage** · M0–M4 correctness checks passed. Next is the first scheduling experiment.
 
+## 2026-12-20 · Controlled E1 harness
+
+Added an opt-in [Modal benchmark](../SPEC.md#initial-e1-comparison) and offline report generator. The five expansion modes reuse input buffers and run in seeded, interleaved order. Schedule preparation and verification stay outside the CUDA event interval. Synthetic report validation passed. Hardware timing is pending.
+
 ## 2026-12-20 · M2–M4 full query and replay
 
 [Modal validation](https://modal.com/apps/ayan-goel/main/ap-n94hFHIhDXehYBcrvoufRn) passed all 12 CTest suites on the T4 with CUDA 12.8.1. The [expansion stage](decisions/006-expansion.md) was tested in row, tiled, graph, grid-stride, persistent and one-block persistent configurations. Each ran 100 seeded random plans and all six ordered/shuffled E1 cases. DuckDB checked the small query and all 1,024 E1 groups against the CPU and GPU modes. Replays with changed payloads matched the CPU.

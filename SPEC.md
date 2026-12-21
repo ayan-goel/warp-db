@@ -531,6 +531,10 @@ The [five expansion configurations](docs/decisions/006-expansion.md) share direc
 ./build/cuda-release/query --fixture join-skew --distribution concentrated --backend persistent --workers 1 --verify
 ```
 
+### Initial E1 comparison
+
+Run `.venv/bin/modal run tools/modal_smoke.py --output reports/e1` from a clean commit with a new output directory. This runs CTest and the expansion-only experiment. The normal invocation without `--output` runs the sanitizer suite. The [benchmark](bench/expansion.cpp) keeps inputs resident and verifies all 1,024 portfolios after each launch. It records schedule construction separately. The [report generator](bench/report.py) validates 900 measured samples. End-to-end, worker traces, policy sweeps and the routing decision remain separate requirements.
+
 ### Proposed benchmark and diagnostic commands
 
 ```bash

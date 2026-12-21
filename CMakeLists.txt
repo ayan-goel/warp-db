@@ -34,6 +34,8 @@ if(WARPDB_CUDA)
     target_link_libraries(warpdb_gpu PUBLIC warpdb_cpu CUDA::cudart)
     target_link_libraries(query PRIVATE warpdb_gpu)
     target_compile_definitions(query PRIVATE WARPDB_CUDA)
+    add_executable(expansion_bench bench/expansion.cpp)
+    target_link_libraries(expansion_bench PRIVATE warpdb_gpu)
 endif()
 
 include(CTest)
