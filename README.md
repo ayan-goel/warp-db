@@ -33,7 +33,7 @@ The [reference query](queries/turnover.sql) returns two portfolios. The repeated
 
 The SQL frontend accepts the reference shape with different aliases, timestamps and limits. Use `--explain json` for the plan, estimates, observed counts and rows. The [streaming GPU run](reports/streaming.json) processed 10 MiB of input with an 8 MiB arena. The second command rehearses the two-rank retry over CPU loopback.
 
-The [two-GPU checks](reports/dual/README.md) compare broadcast and hash shuffle on two T4s using both host staging and NCCL. See [the launcher instructions](SPEC.md#gpu-exchange-checks) to reproduce them.
+The [two-GPU checks](reports/dual/README.md) passed all 16 combinations of input, transport and exchange on paired T4s. The [two-host test](reports/recovery/README.md) recovered from an injected worker exit on separate T4 and A10 hosts using a private Modal queue. Both ranks restarted and the coordinator published one answer. See [the launcher instructions](SPEC.md#gpu-exchange-checks) to reproduce the checks.
 
 ## The first experiment
 
@@ -80,7 +80,7 @@ The [instrumented run](reports/instrumented/README.md) records seven phases, are
 
 ![GPU activity on the concentrated input](reports/instrumented/timeline.svg)
 
-## Roadmap
+## Release scope
 
 | Release | Scope |
 | --- | --- |

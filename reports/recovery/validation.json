@@ -1,0 +1,518 @@
+{
+  "route": "queue",
+  "nodes": [
+    {
+      "gpus": [
+        "Tesla T4, GPU-612503e0-7723-c8e9-2e0c-48385bb654fb, 620.70.10, 15360 MiB"
+      ],
+      "host": "modal",
+      "kernel": "4.19.0-gvisor",
+      "boot_digest": "f5713f4807d03b609968211e1740fe5d73fe2f8606212fe44c889dba03c4658f",
+      "cuda": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2025 NVIDIA Corporation\nBuilt on Fri_Feb_21_20:23:50_PST_2025\nCuda compilation tools, release 12.8, V12.8.93\nBuild cuda_12.8.r12.8/compiler.35583870_0",
+      "compiler": "c++ (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0",
+      "targets": [
+        "query",
+        "rank_engine"
+      ]
+    },
+    {
+      "gpus": [
+        "NVIDIA A10, GPU-a0516502-4256-9637-ba74-281ced6f62cb, 620.70.10, 23028 MiB"
+      ],
+      "host": "modal",
+      "kernel": "4.19.0-gvisor",
+      "boot_digest": "d982d1b09478446d2c1edba03635387feb265bd2f8d05e7f19f04e15affdfadd",
+      "cuda": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2025 NVIDIA Corporation\nBuilt on Fri_Feb_21_20:23:50_PST_2025\nCuda compilation tools, release 12.8, V12.8.93\nBuild cuda_12.8.r12.8/compiler.35583870_0",
+      "compiler": "c++ (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0",
+      "targets": [
+        "query",
+        "rank_engine"
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "attempt": 1,
+      "attempt_seconds": 4.185059058999997,
+      "backend": "direct",
+      "exchange": "broadcast",
+      "failures": [],
+      "fixture": "concentrated",
+      "input_counts": [
+        [
+          [
+            32768,
+            0
+          ],
+          [
+            524288,
+            524288
+          ]
+        ],
+        [
+          [
+            0,
+            32768
+          ],
+          [
+            524288,
+            524288
+          ]
+        ]
+      ],
+      "input_transfer": {
+        "frames": 72,
+        "payload_bytes": 18874368,
+        "relay_body_bytes": 37748736,
+        "relay_seconds": 3.5383402599999982
+      },
+      "partial_counts": [
+        [
+          [
+            512,
+            512
+          ]
+        ],
+        [
+          [
+            512,
+            512
+          ]
+        ]
+      ],
+      "partial_transfer": {
+        "frames": 4,
+        "payload_bytes": 40960,
+        "relay_body_bytes": 81920,
+        "relay_seconds": 0.06634723199999826
+      },
+      "query_id": 3030339721884792781,
+      "rank_timings": [
+        {
+          "join_and_pack_seconds": 0.4924905989999928,
+          "merge_seconds": 0.0013326290000037488,
+          "shard_and_pack_seconds": 0.049044477999999
+        },
+        {
+          "join_and_pack_seconds": 0.2644880499999971,
+          "merge_seconds": 0.000928607999995279,
+          "shard_and_pack_seconds": 0.029639015000000768
+        }
+      ],
+      "ranks": {
+        "0": {
+          "backend": "direct",
+          "boot_digest": "f5713f4807d03b609968211e1740fe5d73fe2f8606212fe44c889dba03c4658f",
+          "device": 0,
+          "host": "modal",
+          "pid": 615
+        },
+        "1": {
+          "backend": "direct",
+          "boot_digest": "d982d1b09478446d2c1edba03635387feb265bd2f8d05e7f19f04e15affdfadd",
+          "device": 0,
+          "host": "modal",
+          "pid": 609
+        }
+      },
+      "rows": [
+        {
+          "matches": 1024,
+          "portfolio_id": 0,
+          "turnover": 1024
+        },
+        {
+          "matches": 1024,
+          "portfolio_id": 1,
+          "turnover": 1024
+        },
+        {
+          "matches": 1024,
+          "portfolio_id": 2,
+          "turnover": 1024
+        },
+        {
+          "matches": 1024,
+          "portfolio_id": 3,
+          "turnover": 1024
+        },
+        {
+          "matches": 1024,
+          "portfolio_id": 4,
+          "turnover": 1024
+        },
+        {
+          "matches": 1024,
+          "portfolio_id": 5,
+          "turnover": 1024
+        },
+        {
+          "matches": 1024,
+          "portfolio_id": 6,
+          "turnover": 1024
+        },
+        {
+          "matches": 1024,
+          "portfolio_id": 7,
+          "turnover": 1024
+        },
+        {
+          "matches": 1024,
+          "portfolio_id": 8,
+          "turnover": 1024
+        },
+        {
+          "matches": 1024,
+          "portfolio_id": 9,
+          "turnover": 1024
+        }
+      ],
+      "snapshot": [
+        [
+          "431bcd278e6fe354c381e8955ad8f5c4ead597e96e007603e79bda5fbb94b094",
+          "0c8340eca3ab40cb340a38fcc1c4258f1b6f9e10254a2f4845f752b047a88b26"
+        ],
+        [
+          "7b348a3344bd2c0bc2177ee067c54b20a00c2a3f320b68cac895372b3b33d9db",
+          "130c1f0a016084d82ab3a1b4a1fa9b0b7a143e0cb7e55578519816b7da157430"
+        ]
+      ],
+      "transport": "host",
+      "verified": true
+    },
+    {
+      "attempt": 1,
+      "attempt_seconds": 3.394392745999994,
+      "backend": "direct",
+      "exchange": "shuffle",
+      "failures": [],
+      "fixture": "concentrated",
+      "input_counts": [
+        [
+          [
+            32768,
+            0
+          ],
+          [
+            262144,
+            262144
+          ]
+        ],
+        [
+          [
+            0,
+            32768
+          ],
+          [
+            262144,
+            262144
+          ]
+        ]
+      ],
+      "input_transfer": {
+        "frames": 40,
+        "payload_bytes": 10485760,
+        "relay_body_bytes": 20971520,
+        "relay_seconds": 2.2108411190000083
+      },
+      "partial_counts": [
+        [
+          [
+            512,
+            512
+          ]
+        ],
+        [
+          [
+            512,
+            512
+          ]
+        ]
+      ],
+      "partial_transfer": {
+        "frames": 4,
+        "payload_bytes": 40960,
+        "relay_body_bytes": 81920,
+        "relay_seconds": 0.0752306429999976
+      },
+      "query_id": 9565044250502595684,
+      "rank_timings": [
+        {
+          "join_and_pack_seconds": 0.542763027999996,
+          "merge_seconds": 0.001333922000000598,
+          "shard_and_pack_seconds": 0.552323426000001
+        },
+        {
+          "join_and_pack_seconds": 0.24576660300000697,
+          "merge_seconds": 0.0009713660000016944,
+          "shard_and_pack_seconds": 0.2636171209999958
+        }
+      ],
+      "ranks": {
+        "0": {
+          "backend": "direct",
+          "boot_digest": "f5713f4807d03b609968211e1740fe5d73fe2f8606212fe44c889dba03c4658f",
+          "device": 0,
+          "host": "modal",
+          "pid": 625
+        },
+        "1": {
+          "backend": "direct",
+          "boot_digest": "d982d1b09478446d2c1edba03635387feb265bd2f8d05e7f19f04e15affdfadd",
+          "device": 0,
+          "host": "modal",
+          "pid": 619
+        }
+      },
+      "rows": [
+        {
+          "matches": 1024,
+          "portfolio_id": 0,
+          "turnover": 1024
+        },
+        {
+          "matches": 1024,
+          "portfolio_id": 1,
+          "turnover": 1024
+        },
+        {
+          "matches": 1024,
+          "portfolio_id": 2,
+          "turnover": 1024
+        },
+        {
+          "matches": 1024,
+          "portfolio_id": 3,
+          "turnover": 1024
+        },
+        {
+          "matches": 1024,
+          "portfolio_id": 4,
+          "turnover": 1024
+        },
+        {
+          "matches": 1024,
+          "portfolio_id": 5,
+          "turnover": 1024
+        },
+        {
+          "matches": 1024,
+          "portfolio_id": 6,
+          "turnover": 1024
+        },
+        {
+          "matches": 1024,
+          "portfolio_id": 7,
+          "turnover": 1024
+        },
+        {
+          "matches": 1024,
+          "portfolio_id": 8,
+          "turnover": 1024
+        },
+        {
+          "matches": 1024,
+          "portfolio_id": 9,
+          "turnover": 1024
+        }
+      ],
+      "snapshot": [
+        [
+          "431bcd278e6fe354c381e8955ad8f5c4ead597e96e007603e79bda5fbb94b094",
+          "0c8340eca3ab40cb340a38fcc1c4258f1b6f9e10254a2f4845f752b047a88b26"
+        ],
+        [
+          "7b348a3344bd2c0bc2177ee067c54b20a00c2a3f320b68cac895372b3b33d9db",
+          "130c1f0a016084d82ab3a1b4a1fa9b0b7a143e0cb7e55578519816b7da157430"
+        ]
+      ],
+      "transport": "host",
+      "verified": true
+    },
+    {
+      "attempt": 2,
+      "attempt_seconds": 3.1940776060000076,
+      "backend": "direct",
+      "exchange": "shuffle",
+      "failures": [
+        {
+          "attempt": 1,
+          "error": "injected rank 1 exit after input counts",
+          "query_id": 8086978584879421320,
+          "ranks": {
+            "0": {
+              "backend": "direct",
+              "boot_digest": "f5713f4807d03b609968211e1740fe5d73fe2f8606212fe44c889dba03c4658f",
+              "device": 0,
+              "host": "modal",
+              "pid": 640
+            },
+            "1": {
+              "backend": "direct",
+              "boot_digest": "d982d1b09478446d2c1edba03635387feb265bd2f8d05e7f19f04e15affdfadd",
+              "device": 0,
+              "host": "modal",
+              "pid": 633
+            }
+          },
+          "snapshot": [
+            [
+              "431bcd278e6fe354c381e8955ad8f5c4ead597e96e007603e79bda5fbb94b094",
+              "0c8340eca3ab40cb340a38fcc1c4258f1b6f9e10254a2f4845f752b047a88b26"
+            ],
+            [
+              "7b348a3344bd2c0bc2177ee067c54b20a00c2a3f320b68cac895372b3b33d9db",
+              "130c1f0a016084d82ab3a1b4a1fa9b0b7a143e0cb7e55578519816b7da157430"
+            ]
+          ]
+        }
+      ],
+      "fixture": "concentrated",
+      "input_counts": [
+        [
+          [
+            32768,
+            0
+          ],
+          [
+            262144,
+            262144
+          ]
+        ],
+        [
+          [
+            0,
+            32768
+          ],
+          [
+            262144,
+            262144
+          ]
+        ]
+      ],
+      "input_transfer": {
+        "frames": 40,
+        "payload_bytes": 10485760,
+        "relay_body_bytes": 20971520,
+        "relay_seconds": 2.131730148999992
+      },
+      "partial_counts": [
+        [
+          [
+            512,
+            512
+          ]
+        ],
+        [
+          [
+            512,
+            512
+          ]
+        ]
+      ],
+      "partial_transfer": {
+        "frames": 4,
+        "payload_bytes": 40960,
+        "relay_body_bytes": 81920,
+        "relay_seconds": 0.0633079799999905
+      },
+      "query_id": 8086978584879421320,
+      "rank_timings": [
+        {
+          "join_and_pack_seconds": 0.44106385999999986,
+          "merge_seconds": 0.0012878770000099848,
+          "shard_and_pack_seconds": 0.5425768690000012
+        },
+        {
+          "join_and_pack_seconds": 0.2467056240000005,
+          "merge_seconds": 0.0009387740000050826,
+          "shard_and_pack_seconds": 0.2537283249999973
+        }
+      ],
+      "ranks": {
+        "0": {
+          "backend": "direct",
+          "boot_digest": "f5713f4807d03b609968211e1740fe5d73fe2f8606212fe44c889dba03c4658f",
+          "device": 0,
+          "host": "modal",
+          "pid": 648
+        },
+        "1": {
+          "backend": "direct",
+          "boot_digest": "d982d1b09478446d2c1edba03635387feb265bd2f8d05e7f19f04e15affdfadd",
+          "device": 0,
+          "host": "modal",
+          "pid": 640
+        }
+      },
+      "rows": [
+        {
+          "matches": 1024,
+          "portfolio_id": 0,
+          "turnover": 1024
+        },
+        {
+          "matches": 1024,
+          "portfolio_id": 1,
+          "turnover": 1024
+        },
+        {
+          "matches": 1024,
+          "portfolio_id": 2,
+          "turnover": 1024
+        },
+        {
+          "matches": 1024,
+          "portfolio_id": 3,
+          "turnover": 1024
+        },
+        {
+          "matches": 1024,
+          "portfolio_id": 4,
+          "turnover": 1024
+        },
+        {
+          "matches": 1024,
+          "portfolio_id": 5,
+          "turnover": 1024
+        },
+        {
+          "matches": 1024,
+          "portfolio_id": 6,
+          "turnover": 1024
+        },
+        {
+          "matches": 1024,
+          "portfolio_id": 7,
+          "turnover": 1024
+        },
+        {
+          "matches": 1024,
+          "portfolio_id": 8,
+          "turnover": 1024
+        },
+        {
+          "matches": 1024,
+          "portfolio_id": 9,
+          "turnover": 1024
+        }
+      ],
+      "snapshot": [
+        [
+          "431bcd278e6fe354c381e8955ad8f5c4ead597e96e007603e79bda5fbb94b094",
+          "0c8340eca3ab40cb340a38fcc1c4258f1b6f9e10254a2f4845f752b047a88b26"
+        ],
+        [
+          "7b348a3344bd2c0bc2177ee067c54b20a00c2a3f320b68cac895372b3b33d9db",
+          "130c1f0a016084d82ab3a1b4a1fa9b0b7a143e0cb7e55578519816b7da157430"
+        ]
+      ],
+      "transport": "host",
+      "verified": true
+    }
+  ],
+  "single_gpu_verified": true,
+  "commit": "4258381221cd1eb30ce8686a7cb66a1003046882",
+  "image": "nvidia/cuda:12.8.1-devel-ubuntu24.04",
+  "hosts": 2
+}

@@ -46,10 +46,14 @@ def validate(record, query):
                     for fixture in ("trades-small", "uniform", "concentrated", "single-key")
                     for strategy in ("broadcast", "shuffle") for transport in transports}
     else:
+        check(record["route"] in {"queue", "i6pn"}, "missing inter-host route")
+        check(all(len(node["gpus"]) == 1 for node in nodes), "expected one GPU per node")
+        check(len({node["gpus"][0].split(",")[0] for node in nodes}) == 2, "unexpected GPU models")
         expected = {("concentrated", strategy, "host", attempt)
                     for strategy, attempt in (("broadcast", 1), ("shuffle", 1), ("shuffle", 2))}
     snapshots = {}
     for run in record["runs"]:
+        check(run["backend"] == "direct", "missing GPU backend")
         fixture = run["fixture"]
         key = (fixture, run["exchange"], run["transport"], run["attempt"])
         check(key in expected, "duplicate or unexpected run")
@@ -71,6 +75,8 @@ def validate(record, query):
             check(failure["query_id"] == run["query_id"] and failure["attempt"] == 1
                   and "injected rank 1" in failure["error"] and failure["snapshot"] == run["snapshot"],
                   "invalid retry identity")
+            check(all(failure["ranks"][str(r)]["boot_digest"] == nodes[r]["boot_digest"]
+                      for r in range(2)), "failed attempt topology mismatch")
             check(all(failure["ranks"][r]["pid"] != run["ranks"][r]["pid"] for r in ("0", "1")),
                   "rank was reused across attempts")
     check(not expected, "missing cases")

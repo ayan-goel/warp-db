@@ -2,7 +2,7 @@
 
 **Engineering specification · v0.1 · 20 December 2026**
 
-**Status** M0–M5 correctness checks passed on a Modal T4. M6 has [expansion results](reports/e1/e1.md) and [full-query measurements](reports/comparison/README.md). M6 has [phase and CUPTI traces](reports/instrumented/README.md). M7 passed the [streaming SQL exit test](reports/streaming.json). [Nsight](docs/decisions/009-profiling.md) is deferred until before final release. Automatic routing remains disabled pending held-out validation. This file is the source of truth for WarpDB. See the [progress log](docs/progress.md) for completed work and [design decisions](docs/decisions/) for the rationale behind changes.
+**Status** M0–M5 correctness checks passed on a Modal T4. M6 has [expansion results](reports/e1/e1.md), [full-query measurements](reports/comparison/README.md) and [phase and CUPTI traces](reports/instrumented/README.md). M7–M9 passed their exit tests for [streaming SQL](reports/streaming.json), [two GPUs](reports/dual/README.md) and [two-host recovery](reports/recovery/README.md). [Nsight](docs/decisions/009-profiling.md) is deferred until before final release. Automatic routing remains disabled pending held-out validation. This file is the source of truth for WarpDB. See the [progress log](docs/progress.md) for completed work and [design decisions](docs/decisions/) for the rationale behind changes.
 
 **Target** C++23 on the host and CUDA C++20 on the device, targeting Linux with one NVIDIA GPU for R1. Use [Modal](https://modal.com/) for GPU testing.
 
@@ -12,7 +12,7 @@ Build a columnar query engine with three ways to run the same physical plan. Use
 
 **First demo** Run the same join over two datasets with the same row counts and total matches. Distribute matches evenly in one dataset and concentrate them on a few probe rows in the other. Show how long the slowest workers stay busy, then change the work assignment without changing the answer.
 
-The [CPU commands](#cpu-commands) are implemented. GPU execution supports the reference plan. The two-rank worker protocol runs on CPU loopback. M8 passed [16 cases on two T4s](reports/dual/validation.json). Separate-host recovery is next. No GPU performance numbers are assumed.
+The [CPU commands](#cpu-commands) are implemented. GPU execution supports the reference plan. Two-rank execution supports CPU loopback, two GPUs on one host and separate Modal hosts. The successful recovery run used the queue relay. Direct private IPv6 connectivity remains unverified.
 
 ## Contents
 
@@ -498,7 +498,7 @@ Update `SPEC.md` and [the progress log](docs/progress.md) together with every pr
 
 Keep CUDA headers out of the public SQL and CPU interfaces. Build and run CPU-only tests locally without a CUDA toolkit.
 
-Use [Modal for GPU testing](docs/decisions/002-modal-gpu-testing.md). Run CUDA correctness and integration tests, Compute Sanitizer, profiling and benchmarks on Linux workers with NVIDIA GPUs. Pin the tested compiler, CUDA toolkit, driver and GPU architecture list in the first benchmark manifest. Record unavailable checks as unverified. R4 still requires the distinct GPU hosts specified in section 1.
+Use [Modal for GPU testing](docs/decisions/002-modal-gpu-testing.md). Run CUDA correctness and integration tests, Compute Sanitizer, profiling and benchmarks on Linux workers with NVIDIA GPUs. Pin the tested compiler, CUDA toolkit, driver and GPU architecture list in the first benchmark manifest. Record unavailable checks as unverified. The [M9 topology](reports/recovery/validation.json) records the two distinct GPU hosts required by section 1.
 
 ### CPU commands
 
@@ -583,6 +583,8 @@ compute-sanitizer --tool synccheck ./build/cuda-release/gpu_tests --case diamond
 From a clean checkout with the Modal environment active, choose fresh output directories. Run `.venv/bin/modal run -m tools.modal_cluster --hosts 1 --output reports/dual` first. Check both strategies and all four fixtures against a verified single-device execution. The [optional NCCL path](docs/decisions/012-gpu-transport.md) uses grouped sends and receives between two devices on the same host and host staging between operators. When compiled, repeat the entire matrix with that transport. The private TCP relay is always exercised. Run `.venv/bin/python bench/verify_cluster.py reports/dual/validation.json` to recheck the matrix, counts and final answers against a local CPU build.
 
 Run `.venv/bin/modal run -m tools.modal_cluster --hosts 2 --output reports/recovery` for the separate-host topology. A [launcher](tools/modal_cluster.py) checks disjoint Linux workers, drives rank startup and records the topology and attempt traces. Each invocation requests two GPUs total. Private workers request the same Modal region without pinning a cloud provider. Wait for an A10, L4 or L40S before requesting the T4 to limit idle GPU time. Probe private IPv6 before building. If it is unavailable, relay the same authenticated frames and ordered disconnects via an ephemeral Modal queue between local sockets. Report the route explicitly.
+
+The [verified run](reports/recovery/README.md) used a Tesla T4 and an NVIDIA A10. After rank 1 exited, both workers restarted with the same shard digests and the coordinator published attempt 2. Validate both saved matrices without a GPU using `.venv/bin/python bench/verify_cluster.py reports/dual/validation.json reports/recovery/validation.json`.
 
 ### Two-host demonstration for R4
 

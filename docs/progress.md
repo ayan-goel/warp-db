@@ -1,6 +1,14 @@
 # WarpDB progress
 
-**Current stage** · M9 recovery passed through a local queue simulation. Separate GPU hosts remain to be verified.
+**Current stage** · M7, M8 and M9 exit tests passed. Nsight remains deferred until before final release.
+
+## 2026-12-20 · Two-host recovery verified
+
+The [two-host run](../reports/recovery/README.md) executed broadcast, shuffle and injected-failure shuffle on separate T4 and A10 hosts. The IPv6 probe failed, so the run used the ephemeral queue route in [decision 012](decisions/012-gpu-transport.md). Both processes restarted under the same query ID and snapshot. Only attempt two published the recovery result. Direct cross-host TCP and loss of an entire host remain unverified.
+
+A fresh Git archive passed all ten CPU tests in release and ASan/UBSan builds, including the queue relay. The [offline verifier](../bench/verify_cluster.py) passed all 19 GPU exchange cases against the CPU executable and rejected seven deliberately corrupted recovery records. All WarpDB jobs stopped. The latest billing summary showed about $0.71 metered and $0 billed after credits.
+
+The exit tests establish correctness for the stated fixtures. General SQL planning, pinned overlap, adaptive skew replication, additional E2 ablations and held-out routing tests remain open. Keep automatic routing disabled and defer Nsight as agreed.
 
 ## 2026-12-20 · Private connectivity fallback
 
