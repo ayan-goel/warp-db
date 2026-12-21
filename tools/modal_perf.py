@@ -127,6 +127,31 @@ def fast():
     return collect(meta, "compare", "--fast")
 
 
+def measure_team(width):
+    meta = build("gpu_fast_tape", "nccl_exchange")
+    meta["width"] = width
+    # Re-run the previous one/two-device process protocol on this allocation
+    # before starting the single-process experiment. Separate process lifetime
+    # prevents interference between the two sets of CUDA contexts.
+    run(sys.executable, "-m", "bench.engines.scale", "build/results", "--reuse")
+    return collect(meta, "teams", str(width))
+
+
+@app.function(image=sources(base.pip_install("numpy==2.2.6")), gpu=["T4:8", "L4:8"], **limits)
+def team8():
+    return measure_team(8)
+
+
+@app.function(image=sources(base.pip_install("numpy==2.2.6")), gpu=["T4:4", "L4:4"], **limits)
+def team4():
+    return measure_team(4)
+
+
+@app.function(image=sources(base.pip_install("numpy==2.2.6")), gpu="T4:2", **limits)
+def team2():
+    return measure_team(2)
+
+
 def collect(metadata, suite, *args):
     run(sys.executable, "-m", f"bench.engines.{suite}", "build/results", *args)
     files = {p.name: gzip.compress(p.read_bytes(), mtime=0)
@@ -146,7 +171,8 @@ def main(suite: str, output: str):
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     start = time.monotonic()
     suites = {"e2": experiment, "engines": engines, "scale": scale, "labels": labels,
-              "reuse": reuse, "compact": reuse, "shards": shards, "fast": fast}
+              "reuse": reuse, "compact": reuse, "shards": shards, "fast": fast,
+              "team8": team8, "team4": team4, "team2": team2}
     options = {"compact": True} if suite == "compact" else {}
     meta, records = suites[suite].remote(**options)
     meta.update(commit=revision, suite=suite, remote_seconds=time.monotonic() - start)
@@ -162,5 +188,7 @@ def main(suite: str, output: str):
                "fast": [("engines/fast_report.py", dest)],
                "compact": [("engines/reuse_report.py", dest)],
                "engines": [("engines/report.py", dest)], "scale": [("engines/scale_report.py", dest)]}
+    if suite.startswith("team"):
+        scripts[suite] = [("engines/team_report.py", dest)]
     for script, path in scripts[suite]:
         subprocess.run([sys.executable, ROOT / "bench" / script, path], check=True)

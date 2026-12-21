@@ -12,6 +12,8 @@ Use one coordinator thread per experiment on a single host. Give each GPU a cont
 
 Use separate unranked validation runs to compare all sums and counts with DuckDB and time each worker using device events. Check ordered host results on every measured run. Include local submission, uploads for pinned inputs, collective reduction, final ranking and host retrieval. Exclude sharding, setup and diagnostics. Interleave sizes and placements within one allocation, and separate weak scaling from strong scaling.
 
+Request a single [Modal GPU allocation](https://modal.com/docs/guide/gpu) for each run. Test power-of-two device counts on that allocation. The process controls run separately before the NCCL experiment so their CUDA contexts do not affect the new path. State the actual model and device count. A smaller allocation is evidence only for the counts it exercised.
+
 ## Tradeoffs
 
 The fixed single-host device group trades fault isolation for lower dispatch and IPC overhead. Keep the process-based exchange for failure recovery. A fast collective result cannot prove network scaling or recovery after a failed GPU. The rank communication path is chosen by NCCL. No particular physical link is assumed.

@@ -1,6 +1,10 @@
 # WarpDB progress
 
-**Current stage** · Rebuilding the pipelined CUDA targets after an event interface mismatch.
+**Current stage** · Preparing matched GPU reduction and process controls.
+
+## 2026-12-21 · Strong and weak scaling protocol
+
+The local single-threaded full-group DuckDB query returned the same winners as the original limited query. The [collective runner](../bench/engines/teams.py) checks the entire reduced array in separate diagnostic rounds and each ordered answer during timing. The [report](../bench/engines/team_report.py) validates device counts, checksums, plan coverage and the same-worker process controls. Run the largest allocation first and report any unavailable sizes.
 
 ## 2026-12-21 · Expose borrowed CUDA events
 

@@ -502,6 +502,8 @@ Use the narrow, explicit prepared layouts for [trades](docs/decisions/021-fast-t
 
 [Device reduction](docs/decisions/024-device-reduction.md) uses one process with reusable NCCL communicators and checks the complete global portfolio array before timed comparisons. It is an additional single-host execution path. Retain the process-based backends for distributed recovery.
 
+Run `.venv/bin/modal run -m tools.modal_perf --suite team8 --output /tmp/warpdb-team8` to compare one, two, four and eight devices on a shared allocation. The `team4` and `team2` suites use smaller maxima. Each requests T4s with L4 as an alternative for four or eight. Time fixed inputs of 1,048,576 and 8,388,608 trades and a weak scaling series with 1,048,576 trades per GPU. Rerun the process control on the same worker. Use CUDA events in separate diagnostic calls to measure rank intervals.
+
 ### Timing and reporting protocol
 
 1. Record commit, build flags, Modal image identifier, toolkit, driver, CPU, GPU model, SM count, available memory, clock policy, interconnect, seed, plan, actual backends and input checksum.
