@@ -22,8 +22,10 @@ struct Expansion {
     Pair* pairs = nullptr;
 };
 
-void expand_rows(const Expansion& work, const Stream& stream);
-void expand_tiles(const Expansion& work, unsigned matches_per_tile, const Stream& stream);
+void validate_expansion_threads(unsigned threads);
+void expand_rows(const Expansion& work, const Stream& stream, unsigned threads = 128);
+void expand_tiles(const Expansion& work, unsigned matches_per_tile, const Stream& stream,
+                  unsigned threads = 128);
 
 #ifdef __CUDACC__
 namespace detail {

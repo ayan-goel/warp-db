@@ -22,6 +22,7 @@ private:
     Mode mode_;
     unsigned tile_size_;
     unsigned workers_;
+    unsigned threads_;
     std::uint64_t tiles_{};
     unsigned long long* cursor_{};
     cudaGraphExec_t graph_{};

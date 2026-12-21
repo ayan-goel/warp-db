@@ -537,6 +537,10 @@ The [task-graph backend](docs/decisions/007-task-graph.md) is selected with `--b
 
 Run `.venv/bin/modal run tools/modal_smoke.py --output reports/e1` from a clean commit with a new output directory. This runs CTest and the expansion-only experiment. The normal invocation without `--output` runs the sanitizer suite. The [benchmark](bench/expansion.cpp) keeps inputs resident and verifies all 1,024 portfolios after each launch. It records schedule construction separately. The [report generator](bench/report.py) validates 900 measured samples. End-to-end, worker traces, policy sweeps and the routing decision remain separate requirements.
 
+### E1 and E2 measurements
+
+Use `.venv/bin/modal run tools/modal_smoke.py --suite comparison --output reports/comparison` with a new directory. The [measurement design](docs/decisions/008-measurement.md) separates complete queries, the 128/256-thread expansion sweep, and instrumented worker intervals. The task graph uses 128 threads only. A first call per configuration shares process state with other modes. It does not measure Modal startup.
+
 ### Proposed benchmark and diagnostic commands
 
 ```bash

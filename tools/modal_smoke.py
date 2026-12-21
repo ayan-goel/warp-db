@@ -32,7 +32,7 @@ if modal.is_local():
 
 
 @app.function(image=image, gpu="T4", cpu=(2, 4), memory=(4096, 12288), timeout=600, retries=0, max_containers=1)
-def smoke(benchmark: bool = False):
+def smoke(benchmark: str = ""):
     print(f"Image: {CUDA_IMAGE}", flush=True)
     # Stop on the first failing command so missing hardware or tooling cannot
     # be reported as a successful validation.
@@ -47,7 +47,7 @@ def smoke(benchmark: bool = False):
         subprocess.run(command, check=True, cwd=WORKDIR)
 
     if benchmark:
-        return measure()
+        return measure(benchmark)
 
     # Keep instrumentation separate from randomized sweeps. The short cases
     # still exercise warp tails, multilevel scans, and repeated reuse.
@@ -62,7 +62,7 @@ def smoke(benchmark: bool = False):
             subprocess.run(command, check=True, cwd=WORKDIR)
 
 
-def measure():
+def measure(benchmark):
     import shutil
 
     def read(*command):
@@ -80,11 +80,21 @@ def measure():
         "block_size": 128, "matches_per_tile": 4096, "warmups": 5, "rounds": 30,
         "clock_policy": "worker defaults", "timing": "CUDA events around expansion submission",
     }
-    return metadata, read("./build/cuda-release/expansion_bench")
+    if benchmark == "e1":
+        return metadata, {"e1": read("./build/cuda-release/expansion_bench")}
+    metadata["timing"] = {
+        "latency": "Host inputs ready through host results, including setup and transfers",
+        "tiles": "CUDA events around expansion, explicit per-record block and tile sizes",
+        "workers": "One diagnostic launch with per-block global timer readings",
+    }
+    return metadata, {name: read(f"./build/cuda-release/{name}_bench")
+                      for name in ("latency", "tiles", "worker")}
 
 
 @app.local_entrypoint()
-def main(output: str = ""):
+def main(output: str = "", suite: str = "e1"):
+    if suite not in ("e1", "comparison"):
+        raise ValueError("Choose e1 or comparison")
     if not output:
         smoke.remote()
         return
@@ -95,12 +105,19 @@ def main(output: str = ""):
         raise FileExistsError(directory)
     subprocess.run(["git", "diff", "--quiet", "HEAD"], check=True, cwd=ROOT)
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-    metadata, raw = smoke.remote(True)
+    metadata, results = smoke.remote(suite)
     metadata["commit"] = commit
     directory.mkdir(parents=True)
     manifest = directory / "manifest.json"
-    samples = directory / "e1.jsonl"
     manifest.write_text(json.dumps(metadata, indent=2) + "\n")
-    samples.write_text(raw + "\n")
-    subprocess.run([sys.executable, ROOT / "bench/report.py", samples,
-                    "--metadata", manifest], check=True)
+    scripts = {"e1": "report.py", "tiles": "tiles_report.py", "latency": "latency_report.py",
+               "worker": "worker_report.py"}
+    # Preserve every sample before rendering. A report failure must not
+    # discard the other experiments or require another GPU allocation.
+    for name, raw in results.items():
+        (directory / f"{name}.jsonl").write_text(raw + "\n")
+    for name in results:
+        args = [sys.executable, ROOT / "bench" / scripts[name], directory / f"{name}.jsonl"]
+        if name in ("e1", "latency"):
+            args.extend(["--metadata", manifest])
+        subprocess.run(args, check=True)

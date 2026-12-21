@@ -68,6 +68,7 @@ QueryResult run(const Dataset& data, const TurnoverPlan& plan, const GpuOptions&
     const auto groups = prepare_groups(data.labels, arena, stream);
     const Expansion work{selection, ranges, groups, total, pairs};
     if (options.mode == Mode::Tasks) {
+        if (options.threads != 128) throw std::invalid_argument("task blocks require 128 threads");
         if (!options.tile_size) throw std::invalid_argument("tile size must be positive");
         const auto tiles = total / options.tile_size + (total % options.tile_size != 0);
         // Limit metadata to the remaining arena before constructing the host graph.

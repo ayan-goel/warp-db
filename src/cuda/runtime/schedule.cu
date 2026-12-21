@@ -7,8 +7,6 @@
 namespace warpdb::cuda {
 namespace {
 
-constexpr unsigned threads = 128;
-
 template <bool dynamic>
 __global__ void workers(Expansion work, unsigned width, std::uint64_t count,
                         unsigned long long* cursor) {
@@ -29,12 +27,12 @@ __global__ void workers(Expansion work, unsigned width, std::uint64_t count,
     }
 }
 
-unsigned default_workers(Mode mode) {
+unsigned default_workers(Mode mode, unsigned threads) {
     int device, sms, resident;
     check(cudaGetDevice(&device), "get expansion device");
     check(cudaDeviceGetAttribute(&sms, cudaDevAttrMultiProcessorCount, device), "read SM count");
     const auto kernel = mode == Mode::Persistent ? workers<true> : workers<false>;
-    check(cudaOccupancyMaxActiveBlocksPerMultiprocessor(&resident, kernel, threads, 0),
+    check(cudaOccupancyMaxActiveBlocksPerMultiprocessor(&resident, kernel, static_cast<int>(threads), 0),
           "query expansion occupancy");
     // Size for one wave without requiring any two blocks to run concurrently.
     if (resident <= 0 || sms <= 0 || sms > std::numeric_limits<int>::max() / resident) {
@@ -43,13 +41,13 @@ unsigned default_workers(Mode mode) {
     return static_cast<unsigned>(sms * resident);
 }
 
-cudaGraphExec_t capture(const Expansion& work, unsigned width, const Stream& stream) {
+cudaGraphExec_t capture(const Expansion& work, unsigned width, const Stream& stream, unsigned threads) {
     cudaGraph_t graph{};
     check(cudaStreamBeginCapture(stream.get(), cudaStreamCaptureModeThreadLocal),
           "begin expansion capture");
     try {
         // Record only the tiled launch. Its arguments bind the original device addresses.
-        expand_tiles(work, width, stream);
+        expand_tiles(work, width, stream, threads);
     } catch (...) {
         // Even invalidated capture must end before the caller can reuse the stream.
         cudaStreamEndCapture(stream.get(), &graph);
@@ -68,8 +66,9 @@ cudaGraphExec_t capture(const Expansion& work, unsigned width, const Stream& str
 
 Schedule::Schedule(const Expansion& work, const GpuOptions& options, Arena& arena, const Stream& stream)
     : work_(work), mode_(options.mode), tile_size_(options.tile_size),
-      workers_(options.workers), stream_(stream.get()) {
+      workers_(options.workers), threads_(options.threads), stream_(stream.get()) {
     // Never silently ignore an invalid benchmark configuration, even on empty input.
+    validate_expansion_threads(threads_);
     if (!tile_size_) throw std::invalid_argument("tile size must be positive");
     tiles_ = work.total / tile_size_ + (work.total % tile_size_ != 0);
     switch (mode_) {
@@ -77,7 +76,7 @@ Schedule::Schedule(const Expansion& work, const GpuOptions& options, Arena& aren
     case Mode::Tiles:
     case Mode::Graph:
         if (workers_) throw std::invalid_argument("this mode fixes its grid size");
-        if (tiles_ && mode_ == Mode::Graph) graph_ = capture(work_, tile_size_, stream);
+        if (tiles_ && mode_ == Mode::Graph) graph_ = capture(work_, tile_size_, stream, threads_);
         break;
     case Mode::Persistent:
     case Mode::GridStride:
@@ -85,7 +84,7 @@ Schedule::Schedule(const Expansion& work, const GpuOptions& options, Arena& aren
             throw std::length_error("worker count exceeds CUDA grid capacity");
         }
         if (!tiles_) break;
-        if (!workers_) workers_ = default_workers(mode_);
+        if (!workers_) workers_ = default_workers(mode_, threads_);
         // Each block makes one final out-of-range claim or stride. Wraparound
         // there would assign completed work again and prevent termination.
         if (tiles_ > std::numeric_limits<std::uint64_t>::max() - workers_) {
@@ -108,23 +107,25 @@ void Schedule::submit(const Stream& stream) {
     if (!tiles_) return;
     switch (mode_) {
     case Mode::Rows:
-        expand_rows(work_, stream);
+        expand_rows(work_, stream, threads_);
         break;
     case Mode::Tiles:
-        expand_tiles(work_, tile_size_, stream);
+        expand_tiles(work_, tile_size_, stream, threads_);
         break;
     case Mode::Graph:
         check(cudaGraphLaunch(graph_, stream_), "replay expansion graph");
         break;
     case Mode::Persistent:
         check(cudaMemsetAsync(cursor_, 0, sizeof(*cursor_), stream_), "reset tile cursor");
-        workers<true><<<workers_, threads, 0, stream_>>>(work_, tile_size_, tiles_, cursor_);
+        workers<true><<<workers_, threads_, 0, stream_>>>(work_, tile_size_, tiles_, cursor_);
         check(cudaGetLastError(), "launch persistent expansion");
         break;
     case Mode::GridStride:
-        workers<false><<<workers_, threads, 0, stream_>>>(work_, tile_size_, tiles_, nullptr);
+        workers<false><<<workers_, threads_, 0, stream_>>>(work_, tile_size_, tiles_, nullptr);
         check(cudaGetLastError(), "launch grid-stride expansion");
         break;
+    case Mode::Tasks:
+        throw std::logic_error("task graphs require the task runtime");
     }
 }
 

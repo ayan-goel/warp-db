@@ -13,6 +13,14 @@ using namespace warpdb;
 using namespace warpdb::cuda;
 
 void check_limits(Arena& arena, const Stream& stream) {
+    for (auto size : {0u, 64u, 129u, 512u}) {
+        try {
+            Schedule invalid({}, GpuOptions{.threads = size}, arena, stream);
+        } catch (const std::invalid_argument&) {
+            continue;
+        }
+        throw std::runtime_error("accepted invalid thread count");
+    }
     for (auto mode : {Mode::Graph, Mode::Tiles, Mode::Rows}) {
         try {
             Schedule invalid({}, GpuOptions{.mode = mode, .workers = 1}, arena, stream);
@@ -93,22 +101,26 @@ int main(int argc, char** argv) {
         return 1;
     }
     GpuOptions options;
-    options.tile_size = 129;
     try {
         Stream stream;
         Arena arena(64 << 20);
         check_limits(arena, stream);
-        for (auto mode : {Mode::Graph, Mode::GridStride, Mode::Persistent}) {
-            options.mode = mode;
-            for (auto blocks : {0u, 1u}) {
-                if (mode == Mode::Graph && blocks) continue;
-                options.workers = blocks;
-                replay(options, quick ? 2 : 6, arena, stream);
+        for (auto threads : {128u, 256u}) {
+            options.threads = threads;
+            options.tile_size = threads + 1;
+            for (auto mode : {Mode::Rows, Mode::Tiles, Mode::Graph, Mode::GridStride, Mode::Persistent}) {
+                options.mode = mode;
+                for (auto blocks : {0u, 1u}) {
+                    if (blocks && mode != Mode::GridStride && mode != Mode::Persistent) continue;
+                    options.workers = blocks;
+                    replay(options, quick ? 2 : 6, arena, stream);
+                }
             }
         }
     } catch (const std::exception& e) {
         std::cerr << "device=0 query=replay stage=expansion mode=" << static_cast<int>(options.mode)
-                  << " workers=" << options.workers << " error=" << e.what() << '\n';
+                  << " workers=" << options.workers << " threads=" << options.threads
+                  << " error=" << e.what() << '\n';
         return 1;
     }
 }

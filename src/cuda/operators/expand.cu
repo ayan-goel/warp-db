@@ -7,8 +7,6 @@
 namespace warpdb::cuda {
 namespace {
 
-constexpr unsigned threads = 128;
-
 __global__ void row_kernel(Expansion work) {
     const auto probe = std::uint64_t{blockIdx.x} * blockDim.x + threadIdx.x;
     if (probe >= work.selected.count) return;
@@ -35,14 +33,24 @@ unsigned grid_size(std::uint64_t count, unsigned per_block) {
 
 } // namespace
 
-void expand_rows(const Expansion& work, const Stream& stream) {
+void validate_expansion_threads(unsigned threads) {
+    // Only the two E2 block sizes have matching replay and one-worker tests.
+    if (threads != 128 && threads != 256) {
+        throw std::invalid_argument("expansion requires 128 or 256 threads per block");
+    }
+}
+
+void expand_rows(const Expansion& work, const Stream& stream, unsigned threads) {
+    validate_expansion_threads(threads);
     if (!work.total) return;
     const auto blocks = grid_size(work.selected.count, threads);
     row_kernel<<<blocks, threads, 0, stream.get()>>>(work);
     check(cudaGetLastError(), "launch row expansion");
 }
 
-void expand_tiles(const Expansion& work, unsigned matches_per_tile, const Stream& stream) {
+void expand_tiles(const Expansion& work, unsigned matches_per_tile, const Stream& stream,
+                  unsigned threads) {
+    validate_expansion_threads(threads);
     // Reject an invalid width consistently, including on empty validation inputs.
     if (!matches_per_tile) throw std::invalid_argument("matches per tile must be positive");
     if (!work.total) return;

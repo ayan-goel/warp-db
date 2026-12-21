@@ -15,6 +15,7 @@ struct GpuOptions {
     std::size_t budget_bytes = 0;
     bool diagnostics = false;
     unsigned workers = 0;
+    unsigned threads = 128;
 };
 
 [[nodiscard]] QueryResult execute_gpu(const Dataset&, const TurnoverPlan&, const GpuOptions&);

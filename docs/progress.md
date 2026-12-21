@@ -2,6 +2,10 @@
 
 **Current stage** · M0–M5 correctness checks passed. M6 measurements are in progress.
 
+## 2026-12-20 · M6 measurement paths
+
+Added a [full-query timer, block size sweep and diagnostic worker trace](decisions/008-measurement.md). The CUDA schedule accepts 128 and 256 threads, with occupancy and graph binding based on the selected size. The comparison runs five warmups and 30 measured repetitions per configuration. Hardware results are pending.
+
 ## 2026-12-20 · M5 dependency workers
 
 Added [validated task graphs](decisions/007-task-graph.md), bounded hints, shard stealing and split ranges. The [T4 run](https://modal.com/apps/ayan-goel/main/ap-bHEdpxlWAvDapb5DnFx3ff) passed all 14 tests, including 100 randomized GPU graphs, chains, diamonds, high fan-in, one worker, disabled hints, single-slot queues and delayed publication. The graph suite checked physical pair positions and exactly-once completion. All four sanitizer tools reported clean short graph cases. Local release and sanitizer builds passed all seven CPU tests including 1,000 randomized DAGs.
