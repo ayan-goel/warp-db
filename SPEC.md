@@ -462,6 +462,22 @@ Sweep 128 and 256 threads per block and 256, 1,024, 4,096 and 16,384 matches per
 - Compare with DuckDB using a disclosed CPU thread count and with cuDF using equivalent operations. Compare each engine's full elapsed time and separately disclose any preloaded or GPU-resident runs.
 - Measure strong scaling at fixed total rows and weak scaling at fixed rows per GPU. Report `speedup(p) = T1 / Tp` and `efficiency(p) = speedup(p) / p` for strong scaling only when the same workload fits on one GPU. Include network topology, skew and the slowest worker.
 
+### Engine comparisons
+
+[Decision 015](docs/decisions/015-engine-comparison.md) fixes the data distributions, the host-to-host comparison, the separately reported resident cuDF run and the coordinated scaling boundary. The workload shapes are [turnover](queries/turnover.sql), [preaggregated turnover](queries/turnover_preaggregate.sql), [Q6-derived](queries/q6_derived.sql) and [Q3-derived](queries/q3_derived.sql). They do not require external data. The generators and runner live in [bench/engines](bench/engines/).
+
+Use Python 3.12 with NumPy 2.2.6 and DuckDB 2.0.1 for local input reproduction. Use the authenticated Modal environment for GPU execution. Choose new output directories to retain prior evidence.
+
+```sh
+.venv/bin/python -m unittest discover -s tests -p engines_test.py
+.venv/bin/python -m bench.engines.datasets tape /tmp/tape.npz --rows 1048576 --skew 0.8
+.venv/bin/python -m bench.engines.datasets commerce /tmp/orders.npz --rows 4194304
+.venv/bin/modal run -m tools.modal_perf --suite engines --output reports/engines
+.venv/bin/modal run -m tools.modal_perf --suite scale --output reports/scale
+```
+
+Report median, p95, mean and spread per engine and plan. The primary table chooses each engine's lower observed median for the two join rewrites on each tape. Keep first calls separate and exclude resident cuDF from this comparison. A correctness failure invalidates the run. Scaling uses a separate host coordinator over prepartitioned trades, with all groups returned and merged before limiting.
+
 ### Timing and reporting protocol
 
 1. Record commit, build flags, Modal image identifier, toolkit, driver, CPU, GPU model, SM count, available memory, clock policy, interconnect, seed, plan, actual backends and input checksum.

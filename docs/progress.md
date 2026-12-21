@@ -1,6 +1,10 @@
 # WarpDB progress
 
-**Current stage** · E2 and E3 are awaiting Modal execution.
+**Current stage** · The three-engine and two-device experiments are ready for Modal.
+
+## 2026-12-20 · Competitive benchmark protocol
+
+Implemented deterministic trade and order generators, Python-to-CUDA bindings, equivalent DuckDB SQL and cuDF operations, plus a coordinated scaling run. [Decision 015](decisions/015-engine-comparison.md) defines the timing boundaries. Three CPU test groups passed, and both trade query formulations agreed on all three full-size datasets. An uncommitted checkout prevented one measurement launch, so subsequent measurements run from isolated clean copies. The E2 build passed all 24 CPU and CUDA tests. Timings and sanitizer checks are pending.
 
 ## 2026-12-20 · CUDA image compatibility
 

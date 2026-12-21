@@ -62,6 +62,7 @@ def experiment():
 @app.function(image=sources(analytics_image), gpu="T4", **limits)
 def engines():
     meta = build("gpu_analytics", "gpu_tape")
+    run(sys.executable, "-m", "unittest", "discover", "-s", "tests", "-p", "engines_test.py")
     run(bin_dir / "gpu_analytics")
     run(bin_dir / "gpu_tape")
     return collect(meta, "compare")
