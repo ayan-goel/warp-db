@@ -2,7 +2,7 @@
 
 **Engineering specification · v0.1 · 20 December 2026**
 
-**Status** M0–M5 correctness checks passed on a Modal T4. M6 has [expansion results](reports/e1/e1.md), [full-query measurements](reports/comparison/README.md) and [phase and CUPTI traces](reports/instrumented/README.md). M7–M9 passed their exit tests for [streaming SQL](reports/streaming.json), [two GPUs](reports/dual/README.md) and [two-host recovery](reports/recovery/README.md). [Nsight](docs/decisions/009-profiling.md) is deferred until before final release. The [E2 holdout](reports/e2/README.md) qualified neither persistent mode. Automatic routing stays disabled. [Three-engine results](reports/engines/README.md) cover seven inputs. This file is the source of truth for WarpDB. See the [progress log](docs/progress.md) for completed work and [design decisions](docs/decisions/) for the rationale behind changes.
+**Status** M0–M5 correctness checks passed on a Modal T4. M6 has [expansion results](reports/e1/e1.md), [full-query measurements](reports/comparison/README.md) and [phase and CUPTI traces](reports/instrumented/README.md). M7–M9 passed their exit tests for [streaming SQL](reports/streaming.json), [two GPUs](reports/dual/README.md) and [two-host recovery](reports/recovery/README.md). [Nsight](docs/decisions/009-profiling.md) is deferred until before final release. The [E2 holdout](reports/e2/README.md) qualified neither persistent mode. Automatic routing stays disabled. [Three-engine results](reports/compact/README.md) cover seven inputs. [Prepared one-host scaling](reports/shards/README.md) compares one and two T4s. This file is the source of truth for WarpDB. See the [progress log](docs/progress.md) for completed work and [design decisions](docs/decisions/) for the rationale behind changes.
 
 **Target** C++23 on the host and CUDA C++20 on the device, targeting Linux with one NVIDIA GPU for R1. Use [Modal](https://modal.com/) for GPU testing.
 
@@ -490,7 +490,7 @@ Run `.venv/bin/modal run -m tools.modal_perf --suite reuse --output /tmp/warpdb-
 
 ### Compact scan
 
-[Decision 020](docs/decisions/020-compact-scan.md) defines a lossless eight-byte Q6 input row for bounded dates and quantities. All filtering and arithmetic stay on the GPU. Compare both pinned representations with `.venv/bin/modal run -m tools.modal_perf --suite compact --output /tmp/warpdb-compact`. Use compact Q6 on both sizes in that chart. Retain the full seven-input matrix and all setup costs.
+[Decision 020](docs/decisions/020-compact-scan.md) defines a lossless eight-byte Q6 input row for bounded dates and quantities. All filtering and arithmetic stay on the GPU. Compare both pinned representations with `.venv/bin/modal run -m tools.modal_perf --suite compact --output /tmp/warpdb-compact`. Use compact Q6 on both sizes in that chart. Retain the full seven-input matrix and all setup costs. The [56-configuration benchmark](reports/compact/README.md) measured 1.86× and 1.88× median speedups against ordinary pinned scans at 1× and 4×. Setup is separate. The larger scan had a higher p95 than DuckDB.
 
 ### Prepared rank output
 

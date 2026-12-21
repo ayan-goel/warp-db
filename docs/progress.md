@@ -1,6 +1,14 @@
 # WarpDB progress
 
-**Current stage** · Testing a lossless transfer layout for the derived Q6 scan.
+**Current stage** · Measured all seven workloads with pinned and resident inputs. Validated two-rank exchange and process recovery. Direct cross-host scaling remains unmeasured.
+
+## 2026-12-21 · Compact scan results and verification
+
+The [compact run](https://modal.com/apps/ayan-goel/main/ap-xrapWPaPGZrjtEBLaknXs2) passed randomized comparisons, the prepared-plan tests and four bounded sanitizer tools. Rebuilt the seven datasets locally and rechecked [56 configurations](../reports/compact/README.md) with 1,680 timed observations. The eight-byte representation reduced the large scan from 11.03 to 5.87 ms after setup. DuckDB measured 6.15 ms and had better tail latency. WarpDB led all seven host-input medians in this allocation. Timing variation and the compiled queries limit generalization.
+
+A clean checkout passed all 11 CPU tests in release and ASan/UBSan. Eleven Python tests passed, including matching input hashes, negative preparation costs and full rank group counts. Rechecked 19 distributed records against the CPU executable. All jobs stopped with the meter showing $0.79 before credits and $0 billed.
+
+Next, profile coordinator overhead on the resident path, where the [two-GPU measurement](../reports/shards/README.md) regresses. Direct networking between comparable hosts, full-host loss recovery, larger rank counts, file ingestion, broader SQL and final Nsight profiling remain outside these results.
 
 ## 2026-12-20 · Halve scan input transfers
 

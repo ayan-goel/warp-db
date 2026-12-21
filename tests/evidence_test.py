@@ -37,6 +37,33 @@ class Evidence(unittest.TestCase):
             with self.assertRaises(ValueError):
                 report.load(self.root)
 
+    def test_snapshot_matrix(self):
+        reference, _ = report.load(REPORTS / "engines")
+        for suite, size in (("reuse", 54), ("compact", 56)):
+            info, metrics = report.load(REPORTS / suite)
+            self.assertEqual(len(metrics), size)
+            for case, detail in info["cases"].items():
+                previous = reference["cases"][case]
+                for field in ("checksum", "output", "config"):
+                    self.assertEqual(detail[field], previous[field])
+
+        for name in ("cases.json", "manifest.json", "engines.jsonl"):
+            copy(REPORTS / "compact" / name, self.root)
+        path = self.root / "cases.json"
+        info["cases"]["q6-4x"]["preparation_ms"]["WarpDB compact"] = -1
+        path.write_text(json.dumps(info))
+        with self.assertRaises(ValueError):
+            report.load(self.root)
+
+    def test_shard_inputs(self):
+        checksums = {}
+        scale_report.load(REPORTS / "scale-dense/scale.jsonl", "dense", checksums)
+        for layout in ("dense", "pinned", "resident"):
+            path = REPORTS / "shards" / f"{layout}.jsonl"
+            scale_report.load(path, layout, checksums)
+            for row in map(json.loads, path.read_text().splitlines()):
+                self.assertEqual(row["rank_groups"], [4096] * row["ranks"])
+
     def test_matched_scaling(self):
         source = REPORTS / "scale-dense"
         checksums = {}
