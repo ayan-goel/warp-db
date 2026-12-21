@@ -1,7 +1,10 @@
-# GPU-resident runtime for a distributed analytical database
+# WarpDB · GPU-resident runtime for a distributed analytical database
 
-**Engineering specification · v0.1 · 20 December 2026**  
-**Target** C++23 host, CUDA C++20 device, Linux, one NVIDIA GPU for the first release
+**Engineering specification · v0.1 · 20 December 2026**
+
+**Status** Design only. Implementation has not started. This file is the source of truth for WarpDB. See the [progress log](docs/progress.md) for completed work and [design decisions](docs/decisions/) for the rationale behind changes.
+
+**Target** C++23 on the host and CUDA C++20 on the device, targeting Linux with one NVIDIA GPU for R1. Use [Modal](https://modal.com/) for GPU testing.
 
 Build a columnar query engine with three ways to run the same physical plan. Use ordinary CUDA launches, CUDA Graph replay, and a persistent CUDA kernel whose thread blocks claim work as it becomes ready. Extend the engine to partition queries across GPUs and machines once the local execution modes agree.
 
@@ -9,7 +12,7 @@ Build a columnar query engine with three ways to run the same physical plan. Use
 
 **First demo** Run the same join over two datasets with the same row counts and total matches. Distribute matches evenly in one dataset and concentrate them on a few probe rows in the other. Show how long the slowest workers stay busy, then change the work assignment without changing the answer.
 
-All commands, APIs, targets, and file paths below describe the proposed implementation. No performance numbers are assumed.
+The engine commands, APIs, build targets and source tree below are proposed. No performance numbers are assumed.
 
 ## Contents
 
@@ -451,8 +454,8 @@ Sweep 128 and 256 threads per block and 256, 1,024, 4,096 and 16,384 matches per
 
 ### Timing and reporting protocol
 
-1. Record commit, build flags, toolkit, driver, CPU, GPU model, SM count, available memory, clock policy, interconnect, seed, plan, actual backends and input checksum.
-2. Verify the result before measuring. Record cold start separately. Warm up five times. Collect at least 30 measured repetitions per configuration for local runs and disclose smaller distributed samples. Interleave competing modes in seeded random order.
+1. Record commit, build flags, Modal image identifier, toolkit, driver, CPU, GPU model, SM count, available memory, clock policy, interconnect, seed, plan, actual backends and input checksum.
+2. Verify the result before measuring. Record Modal worker startup and query cold start separately. Warm up five times. Collect at least 30 measured repetitions per configuration for single-node runs and disclose smaller distributed samples. Interleave competing modes in seeded random order.
 3. Use CUDA events for GPU work. For multiple streams, order a common start and join every completion event before the stop marker. Use a monotonic host clock for complete queries from input availability to host-readable results. Include materialization and synchronization. Record parsing, capture and upload separately.
 4. Report median, p95, mean and spread, plus raw samples. Compute the speedup as baseline median divided by candidate median. Compare to the fastest correct conventional baseline under identical inclusion rules. Disclose regressions and cases with overlapping uncertainty.
 5. Record device rows/s, logical matches/s, actual pairs visited, peak bytes, scheduler claim attempts, steals, queue misses, worker active time and completion-time distribution. Count bytes consistently. Keep logical bytes separate from measured DRAM traffic.
@@ -463,6 +466,10 @@ Sweep 128 and 256 threads per block and 256, 1,024, 4,096 and 16,384 matches per
 **Decision rule.** Enable a persistent policy by default for a workload class only if it improves held-out median end-to-end latency by at least 10% against the best applicable conventional baseline, with no more than 5% p95 regression and all correctness gates passed. These are proposed routing thresholds. Publication of a correct negative result still completes the project.
 
 ## 11. Repository and developer interface
+
+### Keeping the specification current
+
+Update `SPEC.md` and [the progress log](docs/progress.md) together with every project change. Reflect the current contract in the relevant section and keep implementation status accurate. Record each new or revised design choice in [docs/decisions/](docs/decisions/), including its rationale and tradeoffs. Follow [AGENTS.md](AGENTS.md) for the workflow.
 
 ### Suggested structure
 
@@ -481,7 +488,11 @@ Sweep 128 and 256 threads per block and 256, 1,024, 4,096 and 16,384 matches per
 | `tests/` | CPU, GPU, sanitizer, randomized and multi-rank tests |
 | `bench/`, `reports/` | Reproducible inputs, scripts, raw JSONL and figures |
 
-Keep CUDA headers out of the public SQL and CPU interfaces. Build CPU tests on a laptop without a CUDA toolkit. Run CUDA integration, sanitizer and performance jobs on real NVIDIA hardware. Pin the tested compiler, CUDA toolkit, driver and GPU architecture list in the first benchmark manifest.
+### Test environments
+
+Keep CUDA headers out of the public SQL and CPU interfaces. Build and run CPU-only tests locally without a CUDA toolkit.
+
+Use [Modal for GPU testing](docs/decisions/002-modal-gpu-testing.md). Run CUDA correctness and integration tests, Compute Sanitizer, profiling and benchmarks on Linux workers with NVIDIA GPUs. Pin the tested compiler, CUDA toolkit, driver and GPU architecture list in the first benchmark manifest. Record unavailable checks as unverified. R4 still requires the distinct GPU hosts specified in section 1.
 
 ### Proposed commands
 
@@ -491,7 +502,7 @@ cmake --preset cpu
 cmake --build --preset cpu
 ctest --preset cpu --output-on-failure
 
-# GPU build on Linux
+# Run the remaining commands on a Modal Linux worker with an NVIDIA GPU
 cmake --preset cuda-release
 cmake --build --preset cuda-release
 ctest --preset cuda-release --output-on-failure
