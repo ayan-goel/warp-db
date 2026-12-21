@@ -63,7 +63,11 @@ def valid_answer(rows):
 
 
 def validate_cases(meta, cases):
-    expected = dict(matrix(meta["width"]))
+    if meta.get("blocks"):
+        from .block_runner import validate_blocks
+        expected = validate_blocks(meta, cases)
+    else:
+        expected = dict(matrix(meta["width"]))
     scales = meta["scales"]
     if (scales != sorted({n for n, _ in expected.values()}) or any(type(n) is not int for n in scales)
             or set(cases) != set(expected)):
@@ -142,7 +146,11 @@ def replay(scale, width, cases):
 def verify(root):
     meta, cases, samples = load(root)
     for scale in meta["scales"]:
-        replay(scale, meta["width"], cases)
+        if meta.get("blocks"):
+            from .block_runner import verify_blocks
+            verify_blocks(cases)
+        else:
+            replay(scale, meta["width"], cases)
         print(f"{scale << 20:,} trades match global and per-rank checksums and ordered winners")
     print(f"{len(samples)} configurations have {ROUNDS} verified observations each")
 

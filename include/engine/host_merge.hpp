@@ -10,3 +10,7 @@
 extern "C" int merge_host_ranks(const std::uint64_t* rows, std::size_t words, unsigned ranks,
                                 unsigned groups, bool packed, warpdb::Group* out,
                                 std::size_t capacity) noexcept;
+
+extern "C" int merge_block_ranks(const std::uint64_t* rows, std::size_t words, unsigned ranks,
+                                 unsigned groups, bool packed, warpdb::Group* out,
+                                 std::size_t capacity) noexcept;

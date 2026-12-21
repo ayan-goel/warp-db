@@ -8,10 +8,11 @@ namespace {
 using Word = std::uint64_t;
 constexpr unsigned limit = 10;
 constexpr Word max_sum = std::numeric_limits<std::int64_t>::max();
-constexpr Word sum_mask = (Word{1} << 48) - 1;
 
-template<bool packed>
+template<unsigned bits>
 int merge(const Word* rows, unsigned ranks, unsigned groups, warpdb::Group* out) noexcept {
+    constexpr bool packed = bits != 0;
+    constexpr Word sum_mask = (Word{1} << bits) - 1;
     std::array<warpdb::Group, limit> best{};
     unsigned size = 0;
     // Two 128-word arrays use 2 KiB of stack, keeping independent
@@ -25,12 +26,12 @@ int merge(const Word* rows, unsigned ranks, unsigned groups, warpdb::Group* out)
             const Word* block = rows + first + r * groups * (packed ? 1 : 2);
             for (unsigned j = 0; j < n; ++j) {
                 const Word sum = packed ? block[j] & sum_mask : block[j];
-                const Word count = packed ? block[j] >> 48 : block[groups + j];
+                const Word count = packed ? block[j] >> bits : block[groups + j];
                 // A missing group must contribute nothing on every rank.
                 bad |= count ? 0 : sum;
                 const Word prior = r ? sums[j] : 0;
                 const Word matches = r ? counts[j] : 0;
-                // Eight packed contributions fit in 51 and 19 bits. A bad
+                // Eight packed contributions fit in 51 and 22 bits. A bad
                 // dense addition invalidates the entire tile before selection.
                 if constexpr (!packed) {
                     bad |= (sum > max_sum - prior) | (count > UINT64_MAX - matches);
@@ -72,6 +73,16 @@ extern "C" int merge_host_ranks(const Word* rows, std::size_t words, unsigned ra
         groups == 0 || groups > 65536 || words != ranks * groups * (packed ? 1 : 2)) {
         return -1;
     }
-    return packed ? merge<true>(rows, ranks, groups, out)
-                  : merge<false>(rows, ranks, groups, out);
+    return packed ? merge<48>(rows, ranks, groups, out)
+                  : merge<0>(rows, ranks, groups, out);
+}
+
+extern "C" int merge_block_ranks(const std::uint64_t* rows, std::size_t words, unsigned ranks,
+                                 unsigned groups, bool packed, warpdb::Group* out,
+                                 std::size_t capacity) noexcept {
+    if (!packed) return merge_host_ranks(rows, words, ranks, groups, false, out, capacity);
+    // The multi-block layout needs three more count bits per rank.
+    if (!rows || !out || capacity < limit || ranks == 0 || ranks > 8 ||
+        groups == 0 || groups > 65536 || words != ranks * groups) return -1;
+    return merge<45>(rows, ranks, groups, out);
 }

@@ -14,6 +14,8 @@ SYMBOLS = 65536
 
 
 class Export:
+    sum_bits = 48
+
     def __init__(self, tape, resident, packed):
         self.handle = c.c_void_p()
         self.lib = lib = tape.lib
@@ -23,7 +25,8 @@ class Export:
         lib.execute_prepared.argtypes = [c.c_void_p, c.c_void_p, c.c_size_t]
         lib.release_prepared.argtypes = [c.c_void_p]
         lib.release_prepared.restype = None
-        lib.merge_host_ranks.argtypes = [c.c_void_p, c.c_size_t, c.c_uint, c.c_uint, c.c_bool,
+        self.merge_fn = lib.merge_host_ranks
+        self.merge_fn.argtypes = [c.c_void_p, c.c_size_t, c.c_uint, c.c_uint, c.c_bool,
                                         c.POINTER(Group), c.c_size_t]
         if lib.prepare_host(tape.handle, resident, packed, c.byref(self.handle)):
             raise RuntimeError(lib.warpdb_error().decode())
@@ -42,7 +45,7 @@ class Export:
     def audit(self, expected):
         raw = np.empty(self.words, dtype=np.uint64)
         self.execute(raw)
-        actual = np.stack((raw & ((1 << 48) - 1), raw >> 48)) if self.packed else raw.reshape(2, -1)
+        actual = np.stack((raw & ((1 << self.sum_bits) - 1), raw >> self.sum_bits)) if self.packed else raw.reshape(2, -1)
         if not np.array_equal(actual, expected):
             raise ValueError("shard differs from DuckDB")
 
@@ -51,7 +54,7 @@ class Export:
                 or not rows.flags.c_contiguous or not rows.flags.aligned):
             raise ValueError("invalid merge buffer")
         out = (Group * 10)()
-        n = self.lib.merge_host_ranks(rows.ctypes.data, rows.size, len(rows), GROUPS, self.packed, out, 10)
+        n = self.merge_fn(rows.ctypes.data, rows.size, len(rows), GROUPS, self.packed, out, 10)
         if n < 0:
             raise ValueError("invalid global reduction")
         return [(row.portfolio, row.turnover, row.matches) for row in out[:n]]

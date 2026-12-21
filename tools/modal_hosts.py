@@ -18,7 +18,7 @@ from tools.modal_smoke import CUDA_IMAGE, ROOT, WORKDIR, base, smoke, sources
 
 app = modal.App("warpdb-hosts")
 image = sources(base.pip_install("numpy==2.2.6"))
-LIMIT = 8
+LIMIT = 10
 
 
 def text(*args):
@@ -36,17 +36,18 @@ def identify():
                 provider=os.environ["MODAL_CLOUD_PROVIDER"], region=os.environ["MODAL_REGION"])
 
 
-def build(rank, node):
+def build(rank, node, blocks):
+    binary = "gpu_host_bank" if blocks else "gpu_host_rank"
     start = time.monotonic()
     subprocess.run(["cmake", "--preset", "cuda-release", f"-DPython3_EXECUTABLE={sys.executable}"],
                    check=True, stdout=subprocess.DEVNULL)
     subprocess.run(["cmake", "--build", "--preset", "cuda-release", "--parallel", "4",
-                    "--target", "gpu_host_rank"], check=True, stdout=subprocess.DEVNULL)
+                    "--target", binary], check=True, stdout=subprocess.DEVNULL)
     node.update(rank=rank, cpu=text("lscpu"), cuda=text("nvcc", "--version"),
                 compiler=text("c++", "--version").splitlines()[0],
                 flags=Path("build/cuda-release/CMakeFiles/warpdb_analytics.dir/flags.make").read_text(),
                 build_seconds=time.monotonic()-start)
-    test = "./build/cuda-release/gpu_host_rank"
+    test = "./build/cuda-release/" + binary
     subprocess.run([test, "--quick"], check=True)
     if rank == 0:
         for tool in ("memcheck", "racecheck", "initcheck", "synccheck"):
@@ -65,11 +66,14 @@ def worker(queue, slot):
     assignment = queue.get(partition=f"assign-{slot}", timeout=135)
     if assignment is None:
         return
-    rank, width, secret = assignment
+    rank, width, secret, blocks = assignment
     print(f"Building rank {rank} of {width}", flush=True)
-    build(rank, node)
+    build(rank, node, blocks)
     from bench.engines.host_link import connect
-    from bench.engines.host_runner import run
+    if blocks:
+        from bench.engines.block_runner import run
+    else:
+        from bench.engines.host_runner import run
     with ExitStack() as stack:
         peers = connect(stack, queue, rank, width, secret)
         result = run(rank, width, peers)
@@ -107,7 +111,7 @@ def select(queue, candidates, wanted):
     return chosen[:width]
 
 
-def launch(candidates, wanted):
+def launch(candidates, wanted, blocks):
     with modal.Queue.ephemeral() as queue:
         calls = {}
         try:
@@ -122,7 +126,7 @@ def launch(candidates, wanted):
                 calls[slot].cancel(terminate_containers=True)
                 del calls[slot]
             for rank, slot in enumerate(selected):
-                queue.put((rank, len(selected), secret), partition=f"assign-{slot}")
+                queue.put((rank, len(selected), secret, blocks), partition=f"assign-{slot}")
             results = []
             for slot in selected:
                 results.append(calls[slot].get(timeout=560))
@@ -134,17 +138,17 @@ def launch(candidates, wanted):
 
 
 @app.local_entrypoint()
-def main(output: str, candidates: int = 8, hosts: int = 4):
+def main(output: str, candidates: int = 8, hosts: int = 4, blocks: bool = False):
     from bench.engines.host_evidence import load
     dest = Path(output)
     if hosts not in (2, 4, 8) or not hosts <= candidates <= LIMIT or dest.exists():
-        raise ValueError("choose 2, 4 or 8 hosts, at most eight candidates and a fresh output path")
+        raise ValueError("choose 2, 4 or 8 hosts, at most ten candidates and a fresh output path")
     if text("git", "-C", ROOT, "status", "--porcelain"):
         raise ValueError("record from a clean checkout")
     commit = text("git", "-C", ROOT, "rev-parse", "HEAD")
     start = time.monotonic()
-    nodes, (cases, samples) = launch(candidates, hosts)
-    meta = dict(commit=commit, image=CUDA_IMAGE, width=len(nodes), nodes=nodes, route="i6pn",
+    nodes, (cases, samples) = launch(candidates, hosts, blocks)
+    meta = dict(commit=commit, image=CUDA_IMAGE, blocks=blocks, width=len(nodes), nodes=nodes, route="i6pn",
                 scales=sorted({int(key.split("/")[0]) for key in cases}),
                 seed=42, warmups=5, rounds=30, remote_seconds=time.monotonic()-start)
     dest.mkdir(parents=True)

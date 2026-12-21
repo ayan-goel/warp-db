@@ -1,6 +1,12 @@
 # WarpDB progress
 
-**Current stage** · Measuring end-to-end distributed latency and repeated-query throughput.
+**Current stage** · Distributed block reduction and validation
+
+## 2026-12-21 · Scale the trade comparison beyond one rank plan
+
+[Four A10 hosts](https://modal.com/apps/ayan-goel/main/ap-2h9YoL4xzOOP74PkDjOr3L) passed 1,800 observations and independent replay. At 25,165,824 trades, the [pinned comparison](../reports/hosts/README.md) reached 1.86× lower median latency and 3.10× batch throughput. Individual resident requests slowed down. The [A10 suite](https://modal.com/apps/ayan-goel/main/ap-4DUL6LyzAoo61hY581LkyN) passed 32 CTests and 30 sanitizer checks. Both local CPU presets passed 13 tests each.
+
+Added [GPU-local reduction](decisions/035-host-bank.md), [independent blocks](decisions/036-block-data.md) and a [matched control](decisions/037-multi-block-measurement.md). The block generator passed five local tests. Next check the new GPU path, widened merge and fixed-workload scaling on separate hosts.
 
 ## 2026-12-21 · Select real hosts and connect their GPU workers
 

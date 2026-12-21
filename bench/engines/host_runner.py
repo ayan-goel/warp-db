@@ -16,7 +16,7 @@ TIME = struct.Struct("<Q")
 
 
 def issue(peers, command, plan, width, batch):
-    if width == 1:
+    if width == 1 and hasattr(plan, "run"):
         start = clock()
         answers = [plan.run() for _ in range(batch)]
         ms = (clock() - start) / 1e6

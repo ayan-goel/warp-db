@@ -38,7 +38,7 @@ The lowest median was **69.3 µs on four H100s** with trades grouped by symbol a
 
 Replicating labels gives each GPU a contiguous slice of trades and a full label table. Partitioning assigns each symbol’s trades and labels to one GPU. NCCL sums the 4,096 portfolio totals and counts on GPU zero before the final top ten. The query clock covers CUDA Graph replay, any pinned transfers, reduction, ranking and retrieval. Partitioning happens during setup. The panels use different vertical scales.
 
-The [scaling report](reports/symbols/README.md) compares symbol partitions with replicated labels and direct launches on one host. The [two-host test](reports/recovery/README.md) verifies broadcast, shuffle and recovery through a queue relay. It establishes no multi-host speedup.
+The [scaling report](reports/symbols/README.md) compares symbol partitions with replicated labels and direct launches on one host. The [two-host test](reports/recovery/README.md) verifies broadcast, shuffle and recovery through a queue relay. The separate [private TCP benchmark](reports/hosts/README.md) compares query latency and throughput across one, two and four A10 hosts.
 
 ## Run locally
 

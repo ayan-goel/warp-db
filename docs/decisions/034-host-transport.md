@@ -8,7 +8,7 @@ The [two-host test](012-gpu-transport.md) verifies recovery using a queue relay 
 
 ## Decision
 
-Use [Modal private IPv6 networking](https://modal.com/docs/guide/private-networking) in US West and one A10 per active host. Request up to eight candidates. Select a power of two with different boot digests and GPU UUIDs. Release unselected candidates before compilation. Retain the same rank zero, GPUs, region and snapshots across comparisons. Check worker identity again on exit. Fail on a missing private link, separate from the queue-backed recovery test.
+Use [Modal private IPv6 networking](https://modal.com/docs/guide/private-networking) in US West and one A10 per active host. Request up to ten candidates for at most eight active hosts (see [037](037-multi-block-measurement.md)). Select a power of two with different boot digests and GPU UUIDs. Release unselected candidates before compilation. Retain the same rank zero, GPUs, region and snapshots across comparisons. Check worker identity again on exit. Fail on a missing private link, separate from the queue-backed recovery test.
 
 Use the ephemeral queue only for placement and connection setup. Bind the listener to its private address. Keep one ordered connection per peer. A fresh session key authenticates each frame including its direction, rank, sequence, size and contents. Bound lengths and read through short receives. Never record secrets or addresses in benchmark output. Abort on disconnect, invalid metadata or any answer mismatch. These fixed-snapshot timing sessions do not retry failed queries.
 

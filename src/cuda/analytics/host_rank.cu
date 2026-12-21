@@ -35,6 +35,7 @@ public:
         : tape(input, resident, resident), graph(tape), groups(input.portfolios()),
           blocks(packed ? (groups + block_size - 1) / block_size : 0),
           words(packed ? groups : 2 * groups), encoded(packed ? groups + blocks : 0) {
+        cuda::check(cudaGetDevice(&device), "identify host rank device");
         Word* ptr{};
         cuda::check(cudaMallocHost(&ptr, transfer_bytes()), "allocate host rank output");
         staging.reset(ptr);
@@ -44,6 +45,15 @@ public:
         // A failed submission may leave a download in flight. Drain it
         // before releasing the page lock or the encoding scratch space.
         cudaStreamSynchronize(tape.stream());
+    }
+
+    BankSource borrow() {
+        int current{};
+        cuda::check(cudaGetDevice(&current), "identify bank device");
+        if (blocks || current != device) {
+            throw std::invalid_argument("expected a dense rank on the bank device");
+        }
+        return {&tape, &graph, groups};
     }
 
     int execute(void* out, std::size_t bytes) override {
@@ -78,11 +88,18 @@ private:
     FastTape tape;
     RankGraph graph;
     unsigned groups, blocks, words;
+    int device{};
     cuda::DeviceBuffer<Word> encoded;
     std::unique_ptr<Word, FreeHost> staging;
 };
 
 } // namespace
+
+BankSource bank_source(Prepared* plan) {
+    auto* rank = dynamic_cast<HostRank*>(plan);
+    if (!rank) throw std::invalid_argument("expected a host rank");
+    return rank->borrow();
+}
 
 Plan prepare_host_rank(const Tape& input, bool resident) {
     return std::make_unique<HostRank>(input, resident, false);

@@ -120,4 +120,10 @@ int main() {
     examples();
     boundaries();
     randomized();
+    // Widen both fields before combining the largest legal block partials.
+    Buffer blocks(8, UINT64_MAX);
+    Result out{};
+    require(merge_block_ranks(blocks.data(), blocks.size(), 8, 1, true, out.data(), 10) == 1);
+    require(out[0].turnover == 8 * ((1ll << 45) - 1) && out[0].matches == 8 * ((1u << 19) - 1));
+    require(merge_block_ranks(blocks.data(), 7, 8, 1, true, out.data(), 10) == -1);
 }
