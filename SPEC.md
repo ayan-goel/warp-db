@@ -2,7 +2,7 @@
 
 **Engineering specification · v0.1 · 21 December 2026**
 
-**Status** M0–M5 correctness checks passed on a Modal T4. M6 has [expansion results](reports/e1/e1.md), [full-query measurements](reports/comparison/README.md) and [phase and CUPTI traces](reports/instrumented/README.md). M7–M9 passed their exit tests for [streaming SQL](reports/streaming.json), [two GPUs](reports/dual/README.md) and [two-host recovery](reports/recovery/README.md). [Nsight](docs/decisions/009-profiling.md) is deferred until before final release. The [E2 holdout](reports/e2/README.md) qualified neither persistent mode. Automatic routing stays disabled. [Three-engine results](reports/grouped/README.md) cover seven inputs and 77 configurations. [Single-host scaling](reports/symbols/README.md) compares one, two, four and eight GPUs with replicated and partitioned labels. This file is the source of truth for WarpDB. See the [progress log](docs/progress.md) for completed work and [design decisions](docs/decisions/) for the rationale behind changes.
+**Status** M0–M5 correctness checks passed on a Modal T4. M6 has [expansion results](reports/e1/e1.md), [full-query measurements](reports/comparison/README.md) and [phase and CUPTI traces](reports/instrumented/README.md). M7–M9 passed their exit tests for [streaming SQL](reports/streaming.json), [two GPUs](reports/dual/README.md) and [two-host recovery](reports/recovery/README.md). [Nsight](docs/decisions/009-profiling.md) is deferred until before final release. The [E2 holdout](reports/e2/README.md) qualified neither persistent mode. Automatic routing stays disabled. [Three-engine results](reports/grouped/README.md) cover seven inputs and 77 configurations. [Single-host scaling](reports/symbols/README.md) compares one, two, four and eight GPUs with replicated and partitioned labels. [Multi-host measurements](reports/holdout/README.md) cover up to eight A10 hosts on a second trade snapshot. This file is the source of truth for WarpDB. See the [progress log](docs/progress.md) for completed work and [design decisions](docs/decisions/) for the rationale behind changes.
 
 **Target** C++23 on the host and CUDA C++20 on the device, targeting Linux with one NVIDIA GPU for R1. Use [Modal](https://modal.com/) for GPU testing.
 
@@ -667,6 +667,8 @@ python -m cluster worker --coordinator "$HOST:7300" --engine build/cuda-release/
 The coordinator emits one JSON record with both attempts, topology, shard digests, counts, transfer metrics and verified rows. Keep fault injection separate from performance measurements.
 
 ### Cross-host trade query
+
+[Candidate summaries](reports/certified/README.md) and the [separate holdout](reports/holdout/README.md) use different trade seeds. Rebuild each fallback decision independently from the DuckDB totals. To explore [batch depth](docs/decisions/040-batch-depth.md), use `--blocks --holdout --sweep` with the same launcher. Compare both one-host controls with both pipelined formats on the full team. Keep request latency and throughput distinct.
 
 Use [pipelined batch controls](docs/decisions/039-host-pipeline.md) in the block suite. Compare identical GPU plans, payloads and request counts with sequential or overlapping receive and merge. Add `--holdout` to `--blocks` for trade seeds 50 through 57, retaining the same labels and 1,024-entry certificate budget. Use the faster measured one-host plan within each placement and request size. Report all-slot pipeline throughput and both certificate variants separately.
 

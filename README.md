@@ -2,7 +2,7 @@
 
 WarpDB is a C++23 and CUDA columnar query engine for filtering, joining and aggregating data on NVIDIA GPUs. It runs the same join with direct CUDA launches, CUDA Graph replay or persistent workers. A CPU reference checks exact answers, including duplicate matches and ties.
 
-[Specification](SPEC.md) · [Engine benchmarks](reports/grouped/README.md) · [GPU scaling](reports/symbols/README.md) · [Scheduling experiments](reports/e2/README.md) · [GPU timeline](reports/instrumented/README.md)
+[Specification](SPEC.md) · [Engine benchmarks](reports/grouped/README.md) · [GPU scaling](reports/symbols/README.md) · [Multi-host scaling](reports/holdout/README.md) · [Scheduling experiments](reports/e2/README.md) · [GPU timeline](reports/instrumented/README.md)
 
 ## WarpDB vs. DuckDB and cuDF
 
@@ -38,7 +38,21 @@ The lowest median was **69.3 µs on four H100s** with trades grouped by symbol a
 
 Replicating labels gives each GPU a contiguous slice of trades and a full label table. Partitioning assigns each symbol’s trades and labels to one GPU. NCCL sums the 4,096 portfolio totals and counts on GPU zero before the final top ten. The query clock covers CUDA Graph replay, any pinned transfers, reduction, ranking and retrieval. Partitioning happens during setup. The panels use different vertical scales.
 
-The [scaling report](reports/symbols/README.md) compares symbol partitions with replicated labels and direct launches on one host. The [two-host test](reports/recovery/README.md) verifies broadcast, shuffle and recovery through a queue relay. The separate [private TCP benchmark](reports/hosts/README.md) compares query latency and throughput across one, two and four A10 hosts.
+The [scaling report](reports/symbols/README.md) compares symbol partitions with replicated labels and direct launches on one host. The [two-host test](reports/recovery/README.md) verifies broadcast, shuffle and recovery through a queue relay.
+
+## Scaling across hosts
+
+![Single-query speedup and batch throughput across eight A10 hosts on 201,326,592 trades](reports/holdout/scaling.png)
+
+The [multi-host benchmark](reports/holdout/README.md) splits **201,326,592 trades** across eight Linux hosts in one Modal region, each with one A10. The chart compares single queries and batches of eight separately against the faster matching one-host implementation. Every query scans all eight trade blocks and returns the ten highest-turnover portfolios.
+
+With full packed replies, eight hosts reduced pinned latency from **41.85 to 7.48 ms** and raised throughput from **23.9 to 180.2 queries/s**. For resident input, eight hosts handled **1,223.6 queries/s**. Four hosts had slightly lower median resident latency than eight (2.59 vs 2.66 ms).
+
+[Smaller replies](reports/holdout/README.md#effect-of-overlapping-work) send 1,024 local candidates and a bound on all omitted portfolios. If the bound leaves any doubt about the answer, the coordinator reruns the batch with full replies. On the same eight hosts this path achieved **7.22 ms** per pinned request and **181.7 queries/s** in batches. Resident input reached **2.49 ms** and **1,313.2 queries/s**. The candidate budget was chosen on a [separate snapshot](reports/certified/README.md).
+
+Each host has the same symbol labels. The coordinator runs its own shard while peers compute theirs. It receives 4,096 totals and counts per peer over private TCP and ranks the combined results. For batches it reads and merges replies while the GPUs work on subsequent queries. Pinned input crosses the host-to-GPU link every time. Grouped resident input stays on the GPU.
+
+The timer includes dispatch, transfers during execution, authentication and final ranking. It excludes data generation, initial distribution, connection setup and snapshot preparation. These are repeated queries on fixed shards. [Smaller inputs](reports/hosts/README.md) can favor one machine. On 25,165,824 GPU-resident trades, one host took 0.52 ms versus 1.91 ms on four.
 
 ## Run locally
 
@@ -58,24 +72,34 @@ The small fixture returns portfolios 7 and 9 with turnover of 940 and 540. Rebui
 ```sh
 .venv/bin/python -m bench.engines.verify reports/grouped
 .venv/bin/python -m bench.engines.verify_teams reports/symbols
+for run in hosts blocks certified holdout; do
+    .venv/bin/python -m bench.engines.host_evidence "reports/$run"
+done
 ```
 
 ## Reproduce the GPU measurements
 
-Regenerate both [Matplotlib plots](bench/engines/figures.py) from the saved results locally.
+Regenerate the [Matplotlib plots](bench/engines/figures.py) from the saved results locally.
 
 ```sh
 .venv/bin/python -m pip install -r requirements-plots.txt
 .venv/bin/python -m bench.engines.fast_report reports/grouped
 .venv/bin/python -m bench.engines.team_report reports/symbols
+.venv/bin/python -m bench.engines.host_report reports/hosts
+for run in blocks certified holdout; do
+    .venv/bin/python -m bench.engines.block_report "reports/$run"
+done
 ```
 
-For fresh measurements, use a clean checkout and an authenticated Modal account. These commands incur charges and require new output directories. The engine comparison requests one T4. The scaling suite requests eight GPUs on a single host and records the actual model.
+For fresh measurements, use a clean checkout and an authenticated Modal account. These commands incur charges and require new output directories. The engine comparison requests one T4. The scaling suite requests eight GPUs on a single host and records the actual model. The multi-host runs request A10 candidates in US West and release unused workers before building. Check the recorded host count in each manifest.
 
 ```sh
 .venv/bin/python -m pip install -r requirements-modal.txt -r requirements-plots.txt
 .venv/bin/modal run -m tools.modal_perf --suite grouped --output /tmp/warpdb-grouped
 .venv/bin/modal run -m tools.modal_perf --suite symbols --output /tmp/warpdb-symbols
+.venv/bin/modal run -m tools.modal_hosts --hosts 4 --candidates 8 --output /tmp/warpdb-hosts
+.venv/bin/modal run -m tools.modal_hosts --blocks --hosts 8 --candidates 10 --output /tmp/warpdb-blocks
+.venv/bin/modal run -m tools.modal_hosts --blocks --holdout --hosts 8 --candidates 9 --output /tmp/warpdb-holdout
 ```
 
 See the [workload parameters](docs/decisions/015-engine-comparison.md) for the input distributions, the [profiling guide](SPEC.md#profiling) for phase timing and CUPTI capture, and the [exchange checks](SPEC.md#gpu-exchange-checks) for multi-host execution.

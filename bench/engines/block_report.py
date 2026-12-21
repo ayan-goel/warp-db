@@ -3,7 +3,7 @@
 import argparse
 from pathlib import Path
 
-from .block_runner import SCALE
+from .block_evidence import SCALE
 from .figures import COLORS, INK, canvas, finish
 from .host_evidence import WIDTHS, load
 from .host_report import summary
@@ -15,7 +15,7 @@ def key(width, mode, codec, batch=1):
     return f"{SCALE}/{width}/{mode}/{codec}/{batch}"
 
 
-def comparison(stats, widths, codec, baselines):
+def comparison(stats, widths, codec, baselines, batch_codec=None):
     rows = {}
     for mode in INPUTS:
         # Match placement and request size to avoid crediting distribution
@@ -24,15 +24,17 @@ def comparison(stats, widths, codec, baselines):
         for width in widths:
             ms, batch = single, serial
             if width > 1:
-                ms, batch = (stats[key(width, mode, codec, n)][0] for n in (1, 8))
+                ms = stats[key(width, mode, codec)][0]
+                batch = stats[key(width, mode, batch_codec or codec, 8)][0]
             rows[mode, width] = ms, batch, single / ms, serial / batch
     return rows
 
 
 def chart(path, model, widths, rows, label):
-    baseline = "Faster one-host plan" if label == "Certified" else "Dense one-host plan"
+    baseline = "Dense one-host plan" if label == "Packed" else "Faster one-host plan"
+    method = "Pipelined batches" if label == "Pipelined" else f"{label} replies"
     fig, axes = canvas("Scaling across hosts",
-                       f"{SCALE<<20:,} trades   ·   One {model} per host   ·   {label} replies   ·   {baseline}", 2)
+                       f"{SCALE<<20:,} trades   ·   One {model} per host   ·   {method}   ·   {baseline}", 2)
     peak = max(max(row[2:]) for row in rows.values())
     for ax, (mode, title) in zip(axes, INPUTS.items()):
         ax.set_title(title, loc="left", color=INK, weight="bold", fontsize=12, pad=11)
@@ -51,7 +53,7 @@ def chart(path, model, widths, rows, label):
 
 
 def scaling(rows, label):
-    yield f"## {label} replies"
+    yield f"## {label}"
     yield ""
     yield "| Input | Hosts | Single ms | Speedup | Batch ms | Queries/s | Rate gain |"
     yield "|---|---:|---:|---:|---:|---:|---:|"
@@ -101,14 +103,39 @@ def certificates(stats, samples):
     yield ""
 
 
+def overlap(stats, samples):
+    yield "## Effect of overlapping work"
+    yield ""
+    yield ("[One receiver](../../docs/decisions/039-host-pipeline.md) authenticates replies and merges each "
+           "complete result while the GPU works on the next query. Each comparison holds the "
+           "wire format and batch size constant. Fallback counts include only the pipelined runs.")
+    yield ""
+    yield "| Input | Hosts | Format | Sequential ms | Overlapped ms | Gain | Queries/s | Fallbacks |"
+    yield "|---|---:|---|---:|---:|---:|---:|---:|"
+    for k in sorted(stats):
+        _, width, mode, codec, _ = k.split("/")
+        if not codec.startswith("stream"):
+            continue
+        original = "cert" if codec == "stream-cert" else "packed"
+        before = stats[k.replace(codec, original)][0]
+        after = stats[k][0]
+        retries = sum(s.get("fallback", False) for s in samples[k])
+        count = f"{retries}/{len(samples[k])}" if original == "cert" else "—"
+        yield (f"| {mode} | {width} | {original} | {before:.4f} | {after:.4f} | "
+               f"{before/after:.3f}× | {8000/after:,.1f} | {count} |")
+    yield ""
+
+
 def write(root):
     meta, cases, samples = load(root)
-    if not meta.get("blocks"):
+    if not meta.get("blocks") or meta.get("sweep"):
         raise ValueError("expected a multi-block experiment")
     stats = {k: summary(s) for k, s in samples.items()}
     widths = [w for w in WIDTHS if w <= meta["width"]]
     node = meta["nodes"][0]
     label = "Certified" if meta.get("certified") else "Packed"
+    if meta.get("pipeline"):
+        label = "Pipelined"
     baselines = ("cpu", "dense") if meta.get("certified") else ("dense",)
     baseline = ("The one-host baseline uses whichever local reduction has the lower median "
                 "for each placement and batch size, staged CPU or dense GPU." if meta.get("certified")
@@ -121,19 +148,27 @@ def write(root):
         "[Method](../../docs/decisions/037-multi-block-measurement.md)", "",
         f"Eight equal trade blocks are split evenly across up to {meta['width']} distinct Linux hosts "
         f"in {node['region']}, each with one {node['model']}. Pinned runs upload trades on every query. "
-        "Resident runs scan trades grouped by symbol in GPU memory. Each host checks local portfolios "
+        f"Resident runs scan trades grouped by symbol in GPU memory. Trade seeds range from "
+        f"{meta['seed']} through {meta['seed']+7}. Each host checks local portfolios "
         "against DuckDB before timing. Every timed top ten matches the combined reference.", "",
         "The coordinator measures dispatch through CPU ranking, including its own GPU work and private "
         "TCP exchange. Initial distribution, connection setup, registration and layout preparation are "
         f"excluded. {baseline} Ratios use median times. Throughput is eight full queries "
         "divided by median batch seconds.", "",
+        *(["The chart uses all 4,096 packed slots for each single query and overlaps reception "
+           "and ranking with GPU execution in batches. Both paths include the complete exchange.", ""]
+          if meta.get("pipeline") else []),
         f"![{label} query speedups by placement and host count](scaling.png)", "",
-        *scaling(rows, "Packed"), *controls(stats, widths),
+        *scaling(rows, "Packed replies"), *controls(stats, widths),
     ]
     if meta.get("certified"):
         rows = comparison(stats, widths, "cert", baselines)
-        lines.extend(scaling(rows, label))
+        lines.extend(scaling(rows, "Certified replies"))
         lines.extend(certificates(stats, samples))
+    if meta.get("pipeline"):
+        rows = comparison(stats, widths, "packed", baselines, "stream")
+        lines.extend(scaling(rows, "Packed replies with pipelined batches"))
+        lines.extend(overlap(stats, samples))
     lines += [
         "## All configurations", "",
         "Keys give trade count in units of 1,048,576, hosts, input, reduction format and queries per request. "

@@ -2,7 +2,7 @@
 
 [Hosts and build](manifest.json) · [Inputs and answers](cases.json) · [Samples](samples.jsonl) · [Method](../../docs/decisions/037-multi-block-measurement.md)
 
-Eight equal trade blocks are split evenly across up to 8 distinct Linux hosts in us-west, each with one NVIDIA A10. Pinned runs upload trades on every query. Resident runs scan trades grouped by symbol in GPU memory. Each host checks local portfolios against DuckDB before timing. Every timed top ten matches the combined reference.
+Eight equal trade blocks are split evenly across up to 8 distinct Linux hosts in us-west, each with one NVIDIA A10. Pinned runs upload trades on every query. Resident runs scan trades grouped by symbol in GPU memory. Trade seeds range from 42 through 49. Each host checks local portfolios against DuckDB before timing. Every timed top ten matches the combined reference.
 
 The coordinator measures dispatch through CPU ranking, including its own GPU work and private TCP exchange. Initial distribution, connection setup, registration and layout preparation are excluded. The one-host baseline uses dense GPU reduction for each placement and batch size, even where the staged control is faster. Ratios use median times. Throughput is eight full queries divided by median batch seconds.
 

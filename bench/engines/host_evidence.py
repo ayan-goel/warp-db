@@ -27,12 +27,16 @@ def matrix(width):
 
 def validate_nodes(meta):
     width, nodes = meta["width"], meta["nodes"]
+    if (type(meta["seed"]) is not int or type(meta["warmups"]) is not int or meta["warmups"] != 5
+            or type(meta["rounds"]) is not int or meta["rounds"] != ROUNDS):
+        raise ValueError("unexpected experiment schedule")
     if (type(meta.get("certified", False)) is not bool or (meta.get("certified") and not meta.get("blocks"))
             or type(meta.get("blocks", False)) is not bool):
         raise ValueError("invalid experiment flags")
-    if (type(meta.get("pipeline", False)) is not bool
+    if (type(meta.get("sweep", False)) is not bool or (meta.get("sweep") and not meta.get("pipeline"))
+            or type(meta.get("pipeline", False)) is not bool
             or (meta.get("pipeline") and not meta.get("certified"))
-            or meta.get("seed", 42) not in ((42, 50) if meta.get("pipeline") else (42,))):
+            or meta["seed"] not in ((42, 50) if meta.get("pipeline") else (42,))):
         raise ValueError("invalid pipeline or seed")
     if (type(width) is not int or width not in WIDTHS[1:] or len(nodes) != width
             or meta["route"] != "i6pn" or not re.fullmatch("[0-9a-f]{40}", meta["commit"])):
@@ -71,7 +75,7 @@ def valid_answer(rows):
 
 def validate_cases(meta, cases):
     if meta.get("blocks"):
-        from .block_runner import validate_blocks
+        from .block_evidence import validate_blocks
         expected = validate_blocks(meta, cases)
     else:
         expected = dict(matrix(meta["width"]))
@@ -156,8 +160,8 @@ def verify(root):
     meta, cases, samples = load(root)
     for scale in meta["scales"]:
         if meta.get("blocks"):
-            from .block_runner import verify_blocks
-            verify_blocks(cases, meta["seed"])
+            from .block_evidence import verify_blocks
+            verify_blocks(cases, samples, meta["seed"])
         else:
             replay(scale, meta["width"], cases)
         print(f"{scale << 20:,} trades match global and per-rank checksums and ordered winners")

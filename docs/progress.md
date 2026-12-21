@@ -1,6 +1,12 @@
 # WarpDB progress
 
-**Current stage** · Pipelined batch exchange and independent inputs
+**Current stage** · Distributed throughput and batch size
+
+## 2026-12-21 · Validate tuning and holdout across eight hosts
+
+[Certified run](https://modal.com/apps/ayan-goel/main/ap-0wTcPy0wkYcUjL5xgoljGl) · [Holdout](https://modal.com/apps/ayan-goel/main/ap-YAqHaZqDBnyO7U3zLhMH7L) · [A10 acceptance](https://modal.com/apps/ayan-goel/main/ap-NtLHW39iQmIyNrwSazuduy)
+
+The [tuning run](../reports/certified/README.md) passed 1,320 observations. The [holdout](../reports/holdout/README.md) passed 1,680. Local reconstruction confirmed all four runs including whether every certificate needed fallback. None did on these snapshots. The holdout reached 181.7 pinned and 1,313.2 resident queries/s with eight hosts, candidate summaries and overlapping replies. The full packed control reached 180.2 and 1,223.6. The A10 suite passed 34 tests and 30 sanitizer checks. All four bank sanitizer checks also passed on each run. Added the [batch-depth sweep](decisions/040-batch-depth.md) and local control matrix tests. Next check longer batches and their wall times.
 
 ## 2026-12-21 · Overlap reply processing with coordinator GPU work
 

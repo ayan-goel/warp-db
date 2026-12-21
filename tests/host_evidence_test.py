@@ -21,7 +21,7 @@ class HostEvidence(unittest.TestCase):
         nodes = [dict(boot_digest=str(i) * 64, gpu_uuid=f"GPU-{i}", rank=i,
                       model="T4", region="us-east") for i in range(2)]
         self.meta = dict(commit="e" * 40, width=2, nodes=nodes,
-                         route="i6pn", scales=[1, 2, 8, 24])
+                         route="i6pn", seed=42, warmups=5, rounds=30, scales=[1, 2, 8, 24])
         self.manifest.write_text(json.dumps(self.meta))
         self.cases = {}
         self.rows = []
@@ -55,7 +55,8 @@ class HostEvidence(unittest.TestCase):
             self.manifest.write_text(json.dumps(dict(self.meta, nodes=[root, peer])))
             with self.assertRaises(ValueError):
                 load(self.root)
-        for field, value in (("commit", "bad"), ("scales", [1, 8, 24]), ("width", 3), ("route", "queue")):
+        for field, value in (("commit", "bad"), ("scales", [1, 8, 24]), ("width", 3), ("route", "queue"),
+                             ("seed", 50), ("warmups", 0), ("rounds", 30.0), ("pipeline", True)):
             self.manifest.write_text(json.dumps(dict(self.meta, **{field: value})))
             with self.assertRaises(ValueError):
                 load(self.root)
