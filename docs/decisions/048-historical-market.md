@@ -16,6 +16,10 @@ The [market encoder](../../src/cuda/analytics/market_pack.hpp) separates the two
 
 ## Alternatives and tradeoffs
 
-Clipping order sizes or rounding ticks would change the answer. Splitting orders would change the count. Sorting and packing are expensive setup steps. Compare five warmups and 30 interleaved rounds after one separate first call. Give both competitors a prepared afternoon partition as well as a full-day control. DuckDB can also materialize the partition. Charge cuDF frame construction on each host call. Separate resident results, include GPU completion, and report setup independently. The workload measures repeated queries over a prepared interval. The two days are examples, not a market-wide sample.
+Clipping order sizes or rounding ticks would change the answer. Splitting orders would change the count. Sorting and packing are expensive setup steps. Compare five warmups and 30 interleaved rounds after one separate first call. Give both competitors a prepared afternoon partition as well as a full-day control. DuckDB can also materialize the partition. Charge cuDF frame construction on each host call. Separate resident results, include GPU completion, and report setup independently. The workload measures repeated queries over a prepared interval. The two days illustrate different volumes. A broader market study would require more dates and venues.
+
+## Reporting
+
+Use the lowest measured host-input median per engine and day in the [comparison](../../reports/market/README.md). Show both resident plans in each detailed table alongside first calls and setup. Estimate repeated requests to recover WarpDB's extra preparation by dividing the difference in observed setup times by the median saving versus DuckDB's afternoon table. Round up to a whole query. A single setup observation limits precision. Verify encoded bytes by grouping the uncompressed rows in SQL by half day, symbol, exact price and quantity width.
 
 [Source terms](https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md) · Binance Vision. The published data derivatives from this non-commercial benchmark are attributed to Binance Vision under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).

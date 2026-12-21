@@ -1,0 +1,540 @@
+{"day": "2024-01-11", "plan": "cuDF full", "iteration": 0, "ms": 44.774029, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB pinned", "iteration": 0, "ms": 2.130015, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB table", "iteration": 0, "ms": 6.812498, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident full", "iteration": 0, "ms": 17.006027, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB resident", "iteration": 0, "ms": 0.546888, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB full", "iteration": 0, "ms": 17.856944, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB partition", "iteration": 0, "ms": 14.608099, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF partition", "iteration": 0, "ms": 19.46947, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident partition", "iteration": 0, "ms": 8.191434, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB partition", "iteration": 1, "ms": 14.792075, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB resident", "iteration": 1, "ms": 0.545328, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident full", "iteration": 1, "ms": 16.125067, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF partition", "iteration": 1, "ms": 20.798911, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB table", "iteration": 1, "ms": 6.967975, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident partition", "iteration": 1, "ms": 9.065541, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB full", "iteration": 1, "ms": 18.044522, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF full", "iteration": 1, "ms": 43.47237, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB pinned", "iteration": 1, "ms": 2.15473, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB partition", "iteration": 2, "ms": 14.83073, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF full", "iteration": 2, "ms": 44.818325, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB pinned", "iteration": 2, "ms": 2.160572, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB resident", "iteration": 2, "ms": 0.517111, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident full", "iteration": 2, "ms": 15.425252, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident partition", "iteration": 2, "ms": 8.058237, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF partition", "iteration": 2, "ms": 19.343771, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB table", "iteration": 2, "ms": 6.992858, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB full", "iteration": 2, "ms": 17.871415, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB full", "iteration": 3, "ms": 18.324625, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB table", "iteration": 3, "ms": 6.81849, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB pinned", "iteration": 3, "ms": 1.292761, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF full", "iteration": 3, "ms": 43.342916, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB partition", "iteration": 3, "ms": 14.714311, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF partition", "iteration": 3, "ms": 19.571718, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident partition", "iteration": 3, "ms": 8.199954, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident full", "iteration": 3, "ms": 16.040389, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB resident", "iteration": 3, "ms": 0.559729, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB full", "iteration": 4, "ms": 18.186606, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident partition", "iteration": 4, "ms": 8.091415, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF partition", "iteration": 4, "ms": 19.548081, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB table", "iteration": 4, "ms": 6.990294, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB partition", "iteration": 4, "ms": 14.47059, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB resident", "iteration": 4, "ms": 0.548742, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF full", "iteration": 4, "ms": 44.555969, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident full", "iteration": 4, "ms": 16.104538, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB pinned", "iteration": 4, "ms": 2.234091, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB partition", "iteration": 5, "ms": 14.682457, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB resident", "iteration": 5, "ms": 0.542848, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident partition", "iteration": 5, "ms": 7.837506, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident full", "iteration": 5, "ms": 15.938426, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF partition", "iteration": 5, "ms": 19.378435, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB pinned", "iteration": 5, "ms": 2.233035, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF full", "iteration": 5, "ms": 43.807952, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB table", "iteration": 5, "ms": 6.857687, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB full", "iteration": 5, "ms": 18.320213, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB partition", "iteration": 6, "ms": 14.535197, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF full", "iteration": 6, "ms": 46.096573, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident partition", "iteration": 6, "ms": 8.847898, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF partition", "iteration": 6, "ms": 20.160162, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB full", "iteration": 6, "ms": 18.176508, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB table", "iteration": 6, "ms": 6.755196, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB resident", "iteration": 6, "ms": 0.554487, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB pinned", "iteration": 6, "ms": 1.261737, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident full", "iteration": 6, "ms": 20.87691, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB partition", "iteration": 7, "ms": 14.568571, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB table", "iteration": 7, "ms": 6.646942, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF partition", "iteration": 7, "ms": 19.482417, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident full", "iteration": 7, "ms": 15.958608, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB pinned", "iteration": 7, "ms": 2.236267, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB resident", "iteration": 7, "ms": 0.518421, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF full", "iteration": 7, "ms": 46.543728, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB full", "iteration": 7, "ms": 17.912878, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident partition", "iteration": 7, "ms": 8.122999, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB full", "iteration": 8, "ms": 17.794721, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF partition", "iteration": 8, "ms": 19.426248, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB partition", "iteration": 8, "ms": 14.665869, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident full", "iteration": 8, "ms": 15.715481, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB pinned", "iteration": 8, "ms": 2.23359, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident partition", "iteration": 8, "ms": 8.661642, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB table", "iteration": 8, "ms": 6.72525, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB resident", "iteration": 8, "ms": 0.539164, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF full", "iteration": 8, "ms": 42.558718, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB pinned", "iteration": 9, "ms": 2.159063, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB resident", "iteration": 9, "ms": 0.516823, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB table", "iteration": 9, "ms": 6.731869, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB full", "iteration": 9, "ms": 18.132857, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident full", "iteration": 9, "ms": 19.220978, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF full", "iteration": 9, "ms": 48.576814, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident partition", "iteration": 9, "ms": 8.122614, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB partition", "iteration": 9, "ms": 14.788146, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF partition", "iteration": 9, "ms": 22.128234, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident partition", "iteration": 10, "ms": 9.435161, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB resident", "iteration": 10, "ms": 0.548911, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB full", "iteration": 10, "ms": 18.015137, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB table", "iteration": 10, "ms": 6.824504, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF full", "iteration": 10, "ms": 47.354212, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB pinned", "iteration": 10, "ms": 2.090067, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF partition", "iteration": 10, "ms": 25.094328, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident full", "iteration": 10, "ms": 18.323727, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB partition", "iteration": 10, "ms": 14.769945, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident full", "iteration": 11, "ms": 15.646601, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB pinned", "iteration": 11, "ms": 2.24233, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB full", "iteration": 11, "ms": 17.963645, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident partition", "iteration": 11, "ms": 8.049184, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF partition", "iteration": 11, "ms": 19.718168, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB partition", "iteration": 11, "ms": 14.663136, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB table", "iteration": 11, "ms": 6.761404, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF full", "iteration": 11, "ms": 45.64649, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB resident", "iteration": 11, "ms": 0.54507, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB table", "iteration": 12, "ms": 6.806347, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident partition", "iteration": 12, "ms": 8.00644, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB partition", "iteration": 12, "ms": 14.697436, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB pinned", "iteration": 12, "ms": 1.290493, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF full", "iteration": 12, "ms": 43.189071, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident full", "iteration": 12, "ms": 17.870262, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF partition", "iteration": 12, "ms": 19.721698, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB full", "iteration": 12, "ms": 18.179972, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB resident", "iteration": 12, "ms": 0.549326, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident full", "iteration": 13, "ms": 15.742997, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident partition", "iteration": 13, "ms": 8.051384, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF partition", "iteration": 13, "ms": 19.432174, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB full", "iteration": 13, "ms": 18.078362, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB pinned", "iteration": 13, "ms": 1.292438, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB resident", "iteration": 13, "ms": 0.516358, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF full", "iteration": 13, "ms": 43.473128, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB table", "iteration": 13, "ms": 6.909801, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB partition", "iteration": 13, "ms": 14.512866, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF partition", "iteration": 14, "ms": 19.759235, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB resident", "iteration": 14, "ms": 0.552259, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB table", "iteration": 14, "ms": 6.844448, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF full", "iteration": 14, "ms": 43.505093, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB partition", "iteration": 14, "ms": 14.924593, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident partition", "iteration": 14, "ms": 9.31994, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident full", "iteration": 14, "ms": 16.07427, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB full", "iteration": 14, "ms": 18.304401, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB pinned", "iteration": 14, "ms": 1.301986, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF partition", "iteration": 15, "ms": 20.572362, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB full", "iteration": 15, "ms": 18.027453, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB partition", "iteration": 15, "ms": 14.619447, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident full", "iteration": 15, "ms": 16.327312, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF full", "iteration": 15, "ms": 44.999163, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident partition", "iteration": 15, "ms": 8.121052, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB pinned", "iteration": 15, "ms": 2.229398, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB table", "iteration": 15, "ms": 6.861473, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB resident", "iteration": 15, "ms": 0.542625, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF partition", "iteration": 16, "ms": 20.099687, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF full", "iteration": 16, "ms": 45.261361, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB full", "iteration": 16, "ms": 17.986456, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB pinned", "iteration": 16, "ms": 1.291198, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB table", "iteration": 16, "ms": 6.776403, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB partition", "iteration": 16, "ms": 14.498593, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident partition", "iteration": 16, "ms": 8.453528, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB resident", "iteration": 16, "ms": 0.547893, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident full", "iteration": 16, "ms": 15.551931, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident partition", "iteration": 17, "ms": 8.101364, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB resident", "iteration": 17, "ms": 0.533081, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB table", "iteration": 17, "ms": 6.798982, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB partition", "iteration": 17, "ms": 14.457953, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB full", "iteration": 17, "ms": 17.833157, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF partition", "iteration": 17, "ms": 19.869129, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident full", "iteration": 17, "ms": 16.006609, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB pinned", "iteration": 17, "ms": 2.239958, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF full", "iteration": 17, "ms": 43.098939, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF full", "iteration": 18, "ms": 43.650628, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB table", "iteration": 18, "ms": 6.891059, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB full", "iteration": 18, "ms": 17.881208, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB resident", "iteration": 18, "ms": 0.552053, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident full", "iteration": 18, "ms": 16.116894, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF partition", "iteration": 18, "ms": 20.05339, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB pinned", "iteration": 18, "ms": 2.228542, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident partition", "iteration": 18, "ms": 7.746887, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB partition", "iteration": 18, "ms": 14.67548, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB partition", "iteration": 19, "ms": 14.480864, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB pinned", "iteration": 19, "ms": 1.295722, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF full", "iteration": 19, "ms": 43.786234, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB resident", "iteration": 19, "ms": 0.544976, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB full", "iteration": 19, "ms": 18.026368, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident partition", "iteration": 19, "ms": 8.187937, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident full", "iteration": 19, "ms": 15.997303, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB table", "iteration": 19, "ms": 6.801564, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF partition", "iteration": 19, "ms": 19.107629, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB full", "iteration": 20, "ms": 17.912203, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF full", "iteration": 20, "ms": 42.918468, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB partition", "iteration": 20, "ms": 14.762611, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB pinned", "iteration": 20, "ms": 1.289998, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident partition", "iteration": 20, "ms": 7.91615, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF partition", "iteration": 20, "ms": 19.510444, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident full", "iteration": 20, "ms": 16.060196, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB resident", "iteration": 20, "ms": 0.550245, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB table", "iteration": 20, "ms": 6.903495, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF full", "iteration": 21, "ms": 43.683205, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident partition", "iteration": 21, "ms": 8.120197, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB partition", "iteration": 21, "ms": 15.070128, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB full", "iteration": 21, "ms": 17.886829, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB resident", "iteration": 21, "ms": 0.552849, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB table", "iteration": 21, "ms": 6.585493, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB pinned", "iteration": 21, "ms": 1.282962, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF partition", "iteration": 21, "ms": 19.614269, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident full", "iteration": 21, "ms": 16.041819, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB full", "iteration": 22, "ms": 17.945321, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF partition", "iteration": 22, "ms": 19.588154, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB resident", "iteration": 22, "ms": 0.548737, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident partition", "iteration": 22, "ms": 7.730554, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident full", "iteration": 22, "ms": 16.052554, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB partition", "iteration": 22, "ms": 14.685821, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB table", "iteration": 22, "ms": 6.848976, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB pinned", "iteration": 22, "ms": 1.29525, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF full", "iteration": 22, "ms": 47.449467, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB partition", "iteration": 23, "ms": 14.619448, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB full", "iteration": 23, "ms": 17.728924, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident full", "iteration": 23, "ms": 16.180941, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB resident", "iteration": 23, "ms": 0.550147, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB table", "iteration": 23, "ms": 6.752359, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident partition", "iteration": 23, "ms": 10.691605, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF partition", "iteration": 23, "ms": 19.411716, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB pinned", "iteration": 23, "ms": 2.231203, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF full", "iteration": 23, "ms": 42.696381, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF full", "iteration": 24, "ms": 44.25984, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB resident", "iteration": 24, "ms": 0.548585, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident full", "iteration": 24, "ms": 17.789907, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident partition", "iteration": 24, "ms": 8.124556, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB partition", "iteration": 24, "ms": 14.87064, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB table", "iteration": 24, "ms": 6.768806, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF partition", "iteration": 24, "ms": 21.581762, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB pinned", "iteration": 24, "ms": 2.227366, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB full", "iteration": 24, "ms": 18.082825, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident full", "iteration": 25, "ms": 17.888161, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF partition", "iteration": 25, "ms": 21.683351, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF full", "iteration": 25, "ms": 44.693649, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB partition", "iteration": 25, "ms": 14.890022, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB table", "iteration": 25, "ms": 6.857865, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB pinned", "iteration": 25, "ms": 1.294811, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB full", "iteration": 25, "ms": 17.780927, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident partition", "iteration": 25, "ms": 10.303305, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB resident", "iteration": 25, "ms": 0.549146, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB pinned", "iteration": 26, "ms": 1.641918, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB table", "iteration": 26, "ms": 6.90208, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF partition", "iteration": 26, "ms": 24.115382, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident partition", "iteration": 26, "ms": 8.131827, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB full", "iteration": 26, "ms": 17.95852, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB resident", "iteration": 26, "ms": 0.544992, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB partition", "iteration": 26, "ms": 14.732808, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF full", "iteration": 26, "ms": 58.667165, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident full", "iteration": 26, "ms": 16.004143, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident partition", "iteration": 27, "ms": 8.02132, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB full", "iteration": 27, "ms": 19.431927, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB pinned", "iteration": 27, "ms": 1.297676, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB resident", "iteration": 27, "ms": 0.517422, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF partition", "iteration": 27, "ms": 20.227197, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident full", "iteration": 27, "ms": 16.122895, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB table", "iteration": 27, "ms": 6.730941, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF full", "iteration": 27, "ms": 47.163907, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB partition", "iteration": 27, "ms": 14.552103, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB partition", "iteration": 28, "ms": 16.152771, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB pinned", "iteration": 28, "ms": 1.289798, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB table", "iteration": 28, "ms": 6.803576, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB full", "iteration": 28, "ms": 17.795292, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB resident", "iteration": 28, "ms": 0.55217, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF partition", "iteration": 28, "ms": 21.844076, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF full", "iteration": 28, "ms": 44.146977, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident partition", "iteration": 28, "ms": 8.097701, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident full", "iteration": 28, "ms": 17.107636, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF full", "iteration": 29, "ms": 44.173339, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident full", "iteration": 29, "ms": 18.011878, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF partition", "iteration": 29, "ms": 20.287442, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB full", "iteration": 29, "ms": 17.834741, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "cuDF resident partition", "iteration": 29, "ms": 8.05123, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB partition", "iteration": 29, "ms": 14.239171, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB resident", "iteration": 29, "ms": 0.544143, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "WarpDB pinned", "iteration": 29, "ms": 1.262783, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-11", "plan": "DuckDB table", "iteration": 29, "ms": 6.874419, "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF full", "iteration": 0, "ms": 23.566347, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB pinned", "iteration": 0, "ms": 0.923593, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB table", "iteration": 0, "ms": 3.743103, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident full", "iteration": 0, "ms": 10.240969, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB resident", "iteration": 0, "ms": 0.221615, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB full", "iteration": 0, "ms": 9.015647, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB partition", "iteration": 0, "ms": 7.200313, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF partition", "iteration": 0, "ms": 11.578087, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident partition", "iteration": 0, "ms": 6.67764, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB partition", "iteration": 1, "ms": 7.254157, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB resident", "iteration": 1, "ms": 0.228915, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident full", "iteration": 1, "ms": 10.27153, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF partition", "iteration": 1, "ms": 11.963053, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB table", "iteration": 1, "ms": 3.860549, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident partition", "iteration": 1, "ms": 6.445147, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB full", "iteration": 1, "ms": 8.964417, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF full", "iteration": 1, "ms": 25.175211, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB pinned", "iteration": 1, "ms": 0.942549, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB partition", "iteration": 2, "ms": 7.792411, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF full", "iteration": 2, "ms": 24.586871, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB pinned", "iteration": 2, "ms": 0.943299, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB resident", "iteration": 2, "ms": 0.198452, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident full", "iteration": 2, "ms": 11.453311, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident partition", "iteration": 2, "ms": 5.556263, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF partition", "iteration": 2, "ms": 11.682463, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB table", "iteration": 2, "ms": 3.724993, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB full", "iteration": 2, "ms": 8.824814, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB full", "iteration": 3, "ms": 8.799479, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB table", "iteration": 3, "ms": 3.603301, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB pinned", "iteration": 3, "ms": 0.539119, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF full", "iteration": 3, "ms": 25.150655, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB partition", "iteration": 3, "ms": 7.820545, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF partition", "iteration": 3, "ms": 11.798896, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident partition", "iteration": 3, "ms": 6.463141, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident full", "iteration": 3, "ms": 12.933686, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB resident", "iteration": 3, "ms": 0.228545, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB full", "iteration": 4, "ms": 9.095388, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident partition", "iteration": 4, "ms": 5.776783, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF partition", "iteration": 4, "ms": 11.155279, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB table", "iteration": 4, "ms": 3.698903, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB partition", "iteration": 4, "ms": 7.163043, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB resident", "iteration": 4, "ms": 0.229956, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF full", "iteration": 4, "ms": 24.184183, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident full", "iteration": 4, "ms": 9.900866, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB pinned", "iteration": 4, "ms": 0.953769, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB partition", "iteration": 5, "ms": 7.217014, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB resident", "iteration": 5, "ms": 0.218544, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident partition", "iteration": 5, "ms": 5.743848, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident full", "iteration": 5, "ms": 10.080179, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF partition", "iteration": 5, "ms": 11.261779, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB pinned", "iteration": 5, "ms": 0.948293, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF full", "iteration": 5, "ms": 23.976589, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB table", "iteration": 5, "ms": 3.697414, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB full", "iteration": 5, "ms": 8.847535, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB partition", "iteration": 6, "ms": 7.148585, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF full", "iteration": 6, "ms": 24.246612, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident partition", "iteration": 6, "ms": 5.734566, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF partition", "iteration": 6, "ms": 11.074549, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB full", "iteration": 6, "ms": 9.058475, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB table", "iteration": 6, "ms": 3.467828, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB resident", "iteration": 6, "ms": 0.229867, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB pinned", "iteration": 6, "ms": 0.505311, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident full", "iteration": 6, "ms": 10.176289, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB partition", "iteration": 7, "ms": 7.437086, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB table", "iteration": 7, "ms": 3.485388, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF partition", "iteration": 7, "ms": 10.989638, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident full", "iteration": 7, "ms": 10.560615, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB pinned", "iteration": 7, "ms": 0.947985, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB resident", "iteration": 7, "ms": 0.197926, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF full", "iteration": 7, "ms": 23.382585, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB full", "iteration": 7, "ms": 9.027414, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident partition", "iteration": 7, "ms": 5.757293, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB full", "iteration": 8, "ms": 8.90555, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF partition", "iteration": 8, "ms": 11.775696, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB partition", "iteration": 8, "ms": 7.486157, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident full", "iteration": 8, "ms": 10.249831, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB pinned", "iteration": 8, "ms": 0.94732, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident partition", "iteration": 8, "ms": 5.6603, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB table", "iteration": 8, "ms": 3.620335, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB resident", "iteration": 8, "ms": 0.221677, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF full", "iteration": 8, "ms": 23.80265, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB pinned", "iteration": 9, "ms": 0.941784, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB resident", "iteration": 9, "ms": 0.198915, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB table", "iteration": 9, "ms": 3.736205, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB full", "iteration": 9, "ms": 8.798713, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident full", "iteration": 9, "ms": 10.621713, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF full", "iteration": 9, "ms": 26.586694, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident partition", "iteration": 9, "ms": 5.759278, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB partition", "iteration": 9, "ms": 7.642343, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF partition", "iteration": 9, "ms": 11.208932, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident partition", "iteration": 10, "ms": 5.63302, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB resident", "iteration": 10, "ms": 0.227346, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB full", "iteration": 10, "ms": 9.023455, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB table", "iteration": 10, "ms": 3.54134, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF full", "iteration": 10, "ms": 24.825509, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB pinned", "iteration": 10, "ms": 0.947737, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF partition", "iteration": 10, "ms": 14.304249, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident full", "iteration": 10, "ms": 10.066785, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB partition", "iteration": 10, "ms": 7.285893, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident full", "iteration": 11, "ms": 10.191342, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB pinned", "iteration": 11, "ms": 0.947349, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB full", "iteration": 11, "ms": 8.985093, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident partition", "iteration": 11, "ms": 5.813802, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF partition", "iteration": 11, "ms": 11.19657, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB partition", "iteration": 11, "ms": 7.445143, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB table", "iteration": 11, "ms": 3.435102, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF full", "iteration": 11, "ms": 24.025751, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB resident", "iteration": 11, "ms": 0.229905, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB table", "iteration": 12, "ms": 3.696656, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident partition", "iteration": 12, "ms": 5.694731, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB partition", "iteration": 12, "ms": 7.307517, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB pinned", "iteration": 12, "ms": 0.537414, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF full", "iteration": 12, "ms": 24.185813, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident full", "iteration": 12, "ms": 10.076864, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF partition", "iteration": 12, "ms": 11.135307, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB full", "iteration": 12, "ms": 9.065142, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB resident", "iteration": 12, "ms": 0.231388, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident full", "iteration": 13, "ms": 10.1853, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident partition", "iteration": 13, "ms": 5.643156, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF partition", "iteration": 13, "ms": 11.363509, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB full", "iteration": 13, "ms": 8.907775, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB pinned", "iteration": 13, "ms": 0.531576, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB resident", "iteration": 13, "ms": 0.197942, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF full", "iteration": 13, "ms": 23.6245, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB table", "iteration": 13, "ms": 3.725162, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB partition", "iteration": 13, "ms": 7.361874, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF partition", "iteration": 14, "ms": 11.673453, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB resident", "iteration": 14, "ms": 0.23008, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB table", "iteration": 14, "ms": 3.712858, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF full", "iteration": 14, "ms": 26.921034, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB partition", "iteration": 14, "ms": 7.480112, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident partition", "iteration": 14, "ms": 5.837937, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident full", "iteration": 14, "ms": 10.063283, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB full", "iteration": 14, "ms": 9.029869, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB pinned", "iteration": 14, "ms": 0.538527, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF partition", "iteration": 15, "ms": 11.482494, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB full", "iteration": 15, "ms": 9.055675, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB partition", "iteration": 15, "ms": 7.365008, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident full", "iteration": 15, "ms": 10.51302, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF full", "iteration": 15, "ms": 27.459875, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident partition", "iteration": 15, "ms": 5.700952, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB pinned", "iteration": 15, "ms": 0.949395, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB table", "iteration": 15, "ms": 3.827446, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB resident", "iteration": 15, "ms": 0.222343, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF partition", "iteration": 16, "ms": 11.222226, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF full", "iteration": 16, "ms": 26.719331, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB full", "iteration": 16, "ms": 9.156997, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB pinned", "iteration": 16, "ms": 0.533733, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB table", "iteration": 16, "ms": 3.623559, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB partition", "iteration": 16, "ms": 7.024125, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident partition", "iteration": 16, "ms": 6.175364, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB resident", "iteration": 16, "ms": 0.224335, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident full", "iteration": 16, "ms": 13.713611, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident partition", "iteration": 17, "ms": 5.563, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB resident", "iteration": 17, "ms": 0.214112, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB table", "iteration": 17, "ms": 3.538453, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB partition", "iteration": 17, "ms": 7.251906, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB full", "iteration": 17, "ms": 9.1558, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF partition", "iteration": 17, "ms": 19.368426, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident full", "iteration": 17, "ms": 10.657883, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB pinned", "iteration": 17, "ms": 0.945723, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF full", "iteration": 17, "ms": 23.2918, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF full", "iteration": 18, "ms": 25.423691, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB table", "iteration": 18, "ms": 4.346216, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB full", "iteration": 18, "ms": 8.899117, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB resident", "iteration": 18, "ms": 0.235045, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident full", "iteration": 18, "ms": 10.265652, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF partition", "iteration": 18, "ms": 11.345312, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB pinned", "iteration": 18, "ms": 0.943575, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident partition", "iteration": 18, "ms": 5.560913, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB partition", "iteration": 18, "ms": 7.419122, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB partition", "iteration": 19, "ms": 7.164614, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB pinned", "iteration": 19, "ms": 0.534388, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF full", "iteration": 19, "ms": 30.92899, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB resident", "iteration": 19, "ms": 0.225415, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB full", "iteration": 19, "ms": 9.050719, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident partition", "iteration": 19, "ms": 6.016927, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident full", "iteration": 19, "ms": 10.097135, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB table", "iteration": 19, "ms": 3.604717, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF partition", "iteration": 19, "ms": 11.071557, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB full", "iteration": 20, "ms": 8.887358, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF full", "iteration": 20, "ms": 23.750897, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB partition", "iteration": 20, "ms": 7.653429, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB pinned", "iteration": 20, "ms": 0.536209, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident partition", "iteration": 20, "ms": 5.877908, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF partition", "iteration": 20, "ms": 11.476163, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident full", "iteration": 20, "ms": 10.020775, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB resident", "iteration": 20, "ms": 0.230345, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB table", "iteration": 20, "ms": 3.583733, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF full", "iteration": 21, "ms": 23.730943, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident partition", "iteration": 21, "ms": 5.628122, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB partition", "iteration": 21, "ms": 7.597968, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB full", "iteration": 21, "ms": 8.659259, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB resident", "iteration": 21, "ms": 0.230953, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB table", "iteration": 21, "ms": 3.487335, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB pinned", "iteration": 21, "ms": 0.52039, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF partition", "iteration": 21, "ms": 11.592572, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident full", "iteration": 21, "ms": 10.087584, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB full", "iteration": 22, "ms": 8.923165, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF partition", "iteration": 22, "ms": 10.987429, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB resident", "iteration": 22, "ms": 0.224923, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident partition", "iteration": 22, "ms": 5.48575, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident full", "iteration": 22, "ms": 9.885973, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB partition", "iteration": 22, "ms": 7.279902, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB table", "iteration": 22, "ms": 3.448313, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB pinned", "iteration": 22, "ms": 0.536474, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF full", "iteration": 22, "ms": 24.746774, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB partition", "iteration": 23, "ms": 7.429581, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB full", "iteration": 23, "ms": 8.882387, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident full", "iteration": 23, "ms": 10.43322, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB resident", "iteration": 23, "ms": 0.227577, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB table", "iteration": 23, "ms": 3.503957, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident partition", "iteration": 23, "ms": 7.874272, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF partition", "iteration": 23, "ms": 12.707737, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB pinned", "iteration": 23, "ms": 0.938676, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF full", "iteration": 23, "ms": 24.654361, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF full", "iteration": 24, "ms": 24.357222, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB resident", "iteration": 24, "ms": 0.227127, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident full", "iteration": 24, "ms": 10.063855, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident partition", "iteration": 24, "ms": 5.628238, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB partition", "iteration": 24, "ms": 7.441869, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB table", "iteration": 24, "ms": 3.511556, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF partition", "iteration": 24, "ms": 11.43647, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB pinned", "iteration": 24, "ms": 0.94526, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB full", "iteration": 24, "ms": 9.031355, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident full", "iteration": 25, "ms": 10.117526, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF partition", "iteration": 25, "ms": 11.068556, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF full", "iteration": 25, "ms": 23.764294, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB partition", "iteration": 25, "ms": 7.505124, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB table", "iteration": 25, "ms": 3.564656, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB pinned", "iteration": 25, "ms": 0.532977, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB full", "iteration": 25, "ms": 8.770349, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident partition", "iteration": 25, "ms": 6.108318, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB resident", "iteration": 25, "ms": 0.229662, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB pinned", "iteration": 26, "ms": 0.686778, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB table", "iteration": 26, "ms": 3.529291, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF partition", "iteration": 26, "ms": 11.166062, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident partition", "iteration": 26, "ms": 5.627245, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB full", "iteration": 26, "ms": 8.938471, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB resident", "iteration": 26, "ms": 0.225626, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB partition", "iteration": 26, "ms": 7.312795, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF full", "iteration": 26, "ms": 24.024545, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident full", "iteration": 26, "ms": 9.941026, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident partition", "iteration": 27, "ms": 5.553255, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB full", "iteration": 27, "ms": 9.133751, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB pinned", "iteration": 27, "ms": 0.534082, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB resident", "iteration": 27, "ms": 0.196964, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF partition", "iteration": 27, "ms": 11.228446, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident full", "iteration": 27, "ms": 9.953472, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB table", "iteration": 27, "ms": 3.629911, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF full", "iteration": 27, "ms": 25.268475, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB partition", "iteration": 27, "ms": 7.494549, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB partition", "iteration": 28, "ms": 7.205383, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB pinned", "iteration": 28, "ms": 0.538673, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB table", "iteration": 28, "ms": 3.549246, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB full", "iteration": 28, "ms": 8.799871, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB resident", "iteration": 28, "ms": 0.224043, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF partition", "iteration": 28, "ms": 14.416597, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF full", "iteration": 28, "ms": 27.324239, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident partition", "iteration": 28, "ms": 5.717207, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident full", "iteration": 28, "ms": 10.076787, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF full", "iteration": 29, "ms": 26.745814, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident full", "iteration": 29, "ms": 12.394261, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF partition", "iteration": 29, "ms": 13.621721, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB full", "iteration": 29, "ms": 9.523464, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "cuDF resident partition", "iteration": 29, "ms": 5.787676, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB partition", "iteration": 29, "ms": 7.378004, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB resident", "iteration": 29, "ms": 0.224799, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "WarpDB pinned", "iteration": 29, "ms": 0.505708, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}
+{"day": "2024-01-14", "plan": "DuckDB table", "iteration": 29, "ms": 3.491793, "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd", "verified": true}

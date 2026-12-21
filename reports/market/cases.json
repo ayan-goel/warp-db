@@ -1,0 +1,227 @@
+{
+  "threads": 4,
+  "python": "3.12.15 (main, Oct 21 2026, 17:49:21) [Clang 23.1.3 ]",
+  "duckdb": "2.0.1",
+  "numpy": "2.2.6",
+  "cudf": "25.10.00",
+  "cupy": "14.2.0",
+  "rounds": 30,
+  "seed": 42,
+  "warmups": 5,
+  "cases": {
+    "2024-01-11": {
+      "rows": 8758816,
+      "counts": {
+        "ADAUSDT": 417610,
+        "AVAXUSDT": 345045,
+        "BCHUSDT": 181285,
+        "BNBUSDT": 410105,
+        "BTCUSDT": 2998451,
+        "DOGEUSDT": 262023,
+        "DOTUSDT": 328819,
+        "ETHUSDT": 1693755,
+        "LINKUSDT": 201569,
+        "LTCUSDT": 225758,
+        "SOLUSDT": 1293558,
+        "XRPUSDT": 400838
+      },
+      "checksum": "5856996cade30d713711b8003a355275c003fa516915fba5d020e9c4664b28a8",
+      "selected": 5315708,
+      "totals": [
+        [
+          0,
+          923398201233000,
+          237222
+        ],
+        [
+          1,
+          1291539058806000,
+          220492
+        ],
+        [
+          2,
+          565775623292000,
+          126377
+        ],
+        [
+          3,
+          1963177262278000,
+          216763
+        ],
+        [
+          4,
+          29885578162213688,
+          1987478
+        ],
+        [
+          5,
+          736952965014800,
+          148066
+        ],
+        [
+          6,
+          453176551266500,
+          154008
+        ],
+        [
+          7,
+          12658146313513880,
+          996740
+        ],
+        [
+          8,
+          532772295091000,
+          120203
+        ],
+        [
+          9,
+          516196753869800,
+          142760
+        ],
+        [
+          10,
+          5680102660650000,
+          743872
+        ],
+        [
+          11,
+          1672115620310000,
+          221727
+        ]
+      ],
+      "setup_ms": {
+        "Registration": 96.319308,
+        "WarpDB pinned": 625.934154,
+        "WarpDB resident": 617.822982,
+        "Partition": 34.989338,
+        "DuckDB full": 1.018138,
+        "cuDF resident full": 28.021206,
+        "DuckDB partition": 0.731881,
+        "cuDF resident partition": 9.617977,
+        "DuckDB table": 50.94223
+      },
+      "sizes": [
+        64244704,
+        18448872
+      ],
+      "first_ms": {
+        "DuckDB partition": 14.85552,
+        "cuDF partition": 122.592909,
+        "cuDF resident full": 42.277476,
+        "DuckDB table": 7.282685,
+        "cuDF resident partition": 8.209965,
+        "DuckDB full": 18.05635,
+        "cuDF full": 48.048397,
+        "WarpDB pinned": 2.202961,
+        "WarpDB resident": 0.524
+      }
+    },
+    "2024-01-14": {
+      "rows": 3944801,
+      "counts": {
+        "ADAUSDT": 104421,
+        "AVAXUSDT": 155839,
+        "BCHUSDT": 54988,
+        "BNBUSDT": 193008,
+        "BTCUSDT": 1235727,
+        "DOGEUSDT": 139892,
+        "DOTUSDT": 89057,
+        "ETHUSDT": 732294,
+        "LINKUSDT": 223767,
+        "LTCUSDT": 96958,
+        "SOLUSDT": 756466,
+        "XRPUSDT": 162384
+      },
+      "checksum": "8ce0175fd3319290e10203fcdbfcca00b72e1b8fa08226f831474169c49156bd",
+      "selected": 2455688,
+      "totals": [
+        [
+          0,
+          248671413298700,
+          66263
+        ],
+        [
+          1,
+          480754225756000,
+          93971
+        ],
+        [
+          2,
+          91304866387000,
+          26475
+        ],
+        [
+          3,
+          736736992119000,
+          110578
+        ],
+        [
+          4,
+          8299700635090260,
+          817810
+        ],
+        [
+          5,
+          324704057129100,
+          64700
+        ],
+        [
+          6,
+          152698699390200,
+          51588
+        ],
+        [
+          7,
+          4372243109417770,
+          442975
+        ],
+        [
+          8,
+          457363002774600,
+          108800
+        ],
+        [
+          9,
+          208422766734800,
+          61538
+        ],
+        [
+          10,
+          3706511311996000,
+          493735
+        ],
+        [
+          11,
+          779909256554000,
+          117255
+        ]
+      ],
+      "setup_ms": {
+        "Registration": 42.365121,
+        "WarpDB pinned": 259.987405,
+        "WarpDB resident": 246.952549,
+        "Partition": 12.606895,
+        "DuckDB full": 1.075754,
+        "cuDF resident full": 10.381329,
+        "DuckDB partition": 0.928152,
+        "cuDF resident partition": 4.658758,
+        "DuckDB table": 43.304472
+      },
+      "sizes": [
+        27524900,
+        7447064
+      ],
+      "first_ms": {
+        "DuckDB partition": 8.450134,
+        "cuDF partition": 12.295523,
+        "cuDF resident full": 10.538686,
+        "DuckDB table": 3.754108,
+        "cuDF resident partition": 5.739928,
+        "DuckDB full": 9.190249,
+        "cuDF full": 26.356557,
+        "WarpDB pinned": 0.998969,
+        "WarpDB resident": 0.201281
+      }
+    }
+  }
+}

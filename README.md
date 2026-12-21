@@ -2,7 +2,7 @@
 
 WarpDB is a C++23 and CUDA columnar query engine for filtering, joining and aggregating data on NVIDIA GPUs. It runs the same join with direct CUDA launches, CUDA Graph replay or persistent workers. A CPU reference checks exact answers, including duplicate matches and ties.
 
-[Specification](SPEC.md) · [Engine benchmarks](reports/grouped/README.md) · [GPU scaling](reports/symbols/README.md) · [Multi-host scaling](reports/holdout/README.md) · [Trade layouts](reports/price_local/README.md) · [Scheduling experiments](reports/e2/README.md) · [GPU timeline](reports/instrumented/README.md)
+[Specification](SPEC.md) · [Engine benchmarks](reports/grouped/README.md) · [Historical trades](reports/market/README.md) · [GPU scaling](reports/symbols/README.md) · [Multi-host scaling](reports/holdout/README.md) · [Trade layouts](reports/price_local/README.md) · [Scheduling experiments](reports/e2/README.md) · [GPU timeline](reports/instrumented/README.md)
 
 ## WarpDB vs. DuckDB and cuDF
 
@@ -21,8 +21,6 @@ WarpDB uses compiled plans on immutable snapshots. [Trade prices](docs/decisions
 **Setup matters for one-off queries.** WarpDB’s registration, allocation and packing are excluded from the chart. Grouping 4,194,304 order lines took 104.44 ms of pinned preparation. Repeated queries then took 4.44 ms including upload, or 0.198 ms on a separately prepared GPU snapshot. Grouping can also hurt. On the selective trade tape, a resident query took 0.226 ms grouped versus 0.176 ms in the compact layout.
 
 The [full report](reports/grouped/README.md) includes all 77 configurations, p95, first calls and preparation costs. The [per-call allocation benchmark](reports/engines/README.md) measures a different usage pattern.
-
-The [historical benchmark](docs/decisions/048-historical-market.md) uses individual [Binance Vision spot trades](https://data.binance.vision/?prefix=data/spot/daily/trades/) for 12 USDT pairs on 11 and 14 January 2024. It ranks pairs by traded value during the second half of each UTC day.
 
 ## Execution
 
@@ -78,6 +76,23 @@ The medians cover execution through final ranking over 30 interleaved rounds. Pa
 
 **When to use eight hosts.** In the [matched scaling run](reports/prices/README.md), pinned latency with price runs fell from **7.60 ms to 2.60 ms** across eight A10s. For resident data, a single query was faster on one host (0.61 ms versus 1.96 ms with the same plan). The slowest worker took a median of just 0.18 ms locally. Dispatch and collecting replies dominated the request. In batches of eight resident queries with price runs, one host processed **1,714 queries/s** and eight hosts processed **2,267 queries/s**. Time partitions alone reached **2,290 queries/s** across eight hosts.
 
+## Historical market data
+
+![Median host-input latency for spot turnover on January 11 and 14, 2024](reports/market/comparison.png)
+
+WarpDB ranked the ten highest-turnover pairs out of 12 USDT markets from noon to midnight UTC. The [two daily snapshots](reports/market/README.md) contain **12,703,617 individual trades**. The exchange provides prices and quantities without portfolio assignments, so this query groups by trading pair.
+
+| Date in 2024 | Full day | Trades in window | WarpDB | DuckDB | cuDF |
+|---|---:|---:|---:|---:|---:|
+| Jan 11 | 8,758,816 | 5,315,708 | **1.866 ms** | 6.815 ms | 19.740 ms |
+| Jan 14 | 3,944,801 | 2,455,688 | **0.805 ms** | 3.604 ms | 11.400 ms |
+
+On one A10 and four CPU cores, WarpDB was **3.65–4.48× faster than DuckDB** and **10.58–14.16× faster than cuDF** by median host-input latency. All engines could skip the morning. The fastest DuckDB plan used a materialized afternoon table. The fastest host-input cuDF plan built a dataframe from afternoon columns on each call. WarpDB uploaded packed price runs, including a [wider format for large orders](docs/decisions/048-historical-market.md). Each of 30 shuffled rounds included host ranking. All 12 sums and counts matched the original decimal records.
+
+**Setup changes the choice for a single query.** On Jan 11, WarpDB took 722 ms to register and pack the data versus 86 ms for DuckDB to prepare the afternoon table and query. The estimates from these runs put the break-even point at 129 repeated queries on Jan 11 and 89 on Jan 14. With data already on the GPU, WarpDB took 0.547 and 0.226 ms versus 8.122 and 5.739 ms for cuDF. See [all timings and setup costs](reports/market/README.md#timing-and-correctness).
+
+**Data source** · [Binance Vision daily spot trades](https://data.binance.vision/?prefix=data/spot/daily/trades/) · [File format](https://github.com/binance/binance-public-data#trades) · [24 archive checksums](bench/engines/market_archives.py). We converted exchange records to exact fixed-point units and aggregated turnover by pair. Data derivatives are shared under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). See the [dataset terms](https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md).
+
 ## Run locally
 
 Use CMake 3.25+, Make, Clang or GCC with C++23 and 128-bit integer support, and Python 3.12. The CPU build requires no CUDA toolkit.
@@ -101,6 +116,12 @@ for run in hosts blocks certified holdout depth local price_local prices; do
 done
 ```
 
+To verify the historical results, download and check the pinned archives, then recompute both days locally. This command caches the ZIP files under `build/market/`.
+
+```sh
+.venv/bin/python -m bench.engines.market_evidence reports/market
+```
+
 ## Reproduce the GPU measurements
 
 Regenerate the [Matplotlib plots](bench/engines/figures.py) from the saved results locally.
@@ -108,6 +129,7 @@ Regenerate the [Matplotlib plots](bench/engines/figures.py) from the saved resul
 ```sh
 .venv/bin/python -m pip install -r requirements-plots.txt
 .venv/bin/python -m bench.engines.fast_report reports/grouped
+.venv/bin/python -m bench.engines.market_report reports/market
 .venv/bin/python -m bench.engines.team_report reports/symbols
 .venv/bin/python -m bench.engines.host_report reports/hosts
 for run in blocks certified holdout; do
@@ -119,11 +141,12 @@ for run in local price_local prices; do
 done
 ```
 
-For fresh measurements, use a clean checkout and an authenticated Modal account. These commands incur charges and require new output directories. The engine comparison requests one T4. The scaling suite requests eight GPUs on a single host and records the actual model. The multi-host runs request A10 candidates in US West and release unused workers before building. Check the recorded host count in each manifest.
+For fresh measurements, use a clean checkout and an authenticated Modal account. These commands incur charges and require new output directories. The synthetic engine comparison requests one T4. The historical comparison requests one A10 and downloads the pinned archives on the worker. The scaling suite requests eight GPUs on a single host and records the actual model. The multi-host runs request A10 candidates in US West and release unused workers before building. Check the recorded host count in each manifest.
 
 ```sh
 .venv/bin/python -m pip install -r requirements-modal.txt -r requirements-plots.txt
 .venv/bin/modal run -m tools.modal_perf --suite grouped --output /tmp/warpdb-grouped
+.venv/bin/modal run -m tools.modal_perf --suite market --output /tmp/warpdb-market
 .venv/bin/modal run -m tools.modal_perf --suite symbols --output /tmp/warpdb-symbols
 .venv/bin/modal run -m tools.modal_hosts --hosts 4 --candidates 8 --output /tmp/warpdb-hosts
 .venv/bin/modal run -m tools.modal_hosts --blocks --hosts 8 --candidates 10 --output /tmp/warpdb-blocks

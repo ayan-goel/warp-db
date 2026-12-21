@@ -1,6 +1,12 @@
 # WarpDB progress
 
-**Current stage** · Historical trade comparison
+**Current stage** · Historical market comparison verified
+
+## 2026-12-21 · Publish two days of individual spot trades
+
+The [Modal A10 run](https://modal.com/apps/ayan-goel/main/ap-BLibvYhqHmBqQZwD5MNhcV) passed all three rank suites and eight Compute Sanitizer checks. The client timed out waiting for the last log lines after returning the complete [comparison](../reports/market/README.md). The worker was stopped and verified inactive. All 49 benchmark tests passed. Local replay of all 24 checksum-pinned archives matched the source counts, all decimal turnover and match counts, and the independently reconstructed image and upload sizes. The [validator](../bench/engines/market_evidence.py) checked the schedule and input hashes for 540 measured samples across nine plans and two days.
+
+Under the [historical protocol](decisions/048-historical-market.md), the pinned medians were 1.8660 ms on Jan 11 and 0.8052 ms on Jan 14. DuckDB's materialized partition was faster for a single request including setup. WarpDB's estimated crossover was 129 and 89 repeated calls respectively. Added [source attribution and reproduction commands](../README.md#historical-market-data) and a Matplotlib chart. These two dates cover a fixed half-day predicate on one GPU. A broader generalization would need more dates, venues and query windows.
 
 ## 2026-12-21 · Preserve exchange quantities and prices
 
