@@ -2,6 +2,10 @@
 
 **Current stage** · Local trade execution and host transfer experiments
 
+## 2026-12-21 · Label host charts by hardware
+
+Use one hardware label in [the scaling chart](../reports/holdout/scaling.png) and its two related plots per [decision 029](decisions/029-benchmark-publication.md). Regenerate from unchanged samples and keep the baseline and request sizes in text. Continue the new local trade paths.
+
 ## 2026-12-21 · Simplify the comparison plot
 
 Keep the timing boundary on the [first README plot](../reports/grouped/comparison.png). [Decision 029](decisions/029-benchmark-publication.md) keeps the hardware and measurement details in the surrounding text. Rebuilt the Matplotlib plot from the existing samples. No measurements changed. Next test compact time partitions against the existing trade paths.

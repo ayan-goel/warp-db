@@ -30,11 +30,8 @@ def comparison(stats, widths, codec, baselines, batch_codec=None):
     return rows
 
 
-def chart(path, model, widths, rows, label):
-    baseline = "Dense one-host plan" if label == "Packed" else "Faster one-host plan"
-    method = "Pipelined batches" if label == "Pipelined" else f"{label} replies"
-    fig, axes = canvas("Scaling across hosts",
-                       f"{SCALE<<20:,} trades   ·   One {model} per host   ·   {method}   ·   {baseline}", 2)
+def chart(path, model, widths, rows):
+    fig, axes = canvas("Scaling across hosts", f"One {model} per host", 2)
     peak = max(max(row[2:]) for row in rows.values())
     for ax, (mode, title) in zip(axes, INPUTS.items()):
         ax.set_title(title, loc="left", color=INK, weight="bold", fontsize=12, pad=11)
@@ -178,7 +175,7 @@ def write(root):
         "time across hosts. First is the first timed request after correctness checks. Plans share allocations.", "",
         *timings(stats, cases),
     ]
-    chart(root / "scaling.png", node["model"], widths, rows, label)
+    chart(root / "scaling.png", node["model"], widths, rows)
     (root / "README.md").write_text("\n".join(lines) + "\n")
 
 
