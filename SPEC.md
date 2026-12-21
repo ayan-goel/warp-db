@@ -670,6 +670,8 @@ The coordinator emits one JSON record with both attempts, topology, shard digest
 
 Use [reproducible snapshots](docs/decisions/032-host-data.md) on separate Linux workers for the cross-host timing study. Keep a full DuckDB result and validate all local slots against each independent shard query. Use the [GPU rank exporter](docs/decisions/031-host-rank.md) to return either 4,096 full sums and counts or one checked 48-bit turnover and 16-bit count pair per portfolio. Decode each partial before summation. The [global CPU merge](docs/decisions/033-host-merge.md) must preserve ties, duplicate contributions and counts exceeding the packed local limit. Never apply the limit to an incomplete portfolio.
 
+Use the [private host runner](docs/decisions/034-host-transport.md) with `.venv/bin/modal run -m tools.modal_hosts --hosts 4 --candidates 8 --output /tmp/warpdb-hosts`. Verify actual worker count from the manifest. Run the full A10 test suite with `.venv/bin/modal run -m tools.modal_hosts::acceptance`. Rebuild the CPU oracles offline with `.venv/bin/python -m bench.engines.host_evidence /tmp/warpdb-hosts`. Time dense and packed calls separately from batches of eight complete queries. Include the same one-host batch control. Use 1, 8 and 24 times 1,048,576 trades for strong scaling, and 1,048,576 trades per host for weak scaling.
+
 ### Benchmark records
 
 Each JSONL record contains `run_id`, `commit`, `hardware_id`, `query_id`, `plan_hash`, `backend`, `policy`, `seed`, `distribution`, `iteration`, `input_rows`, `matches`, `device_ms`, `end_to_end_ms`, `peak_device_bytes`, `verified` and `status`. Link a separate manifest with immutable machine and build configuration. Preserve failed records and never count them as timing wins.

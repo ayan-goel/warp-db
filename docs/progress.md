@@ -1,6 +1,10 @@
 # WarpDB progress
 
-**Current stage** · Testing cross-host rank outputs, exact merging and direct networking.
+**Current stage** · Measuring end-to-end distributed latency and repeated-query throughput.
+
+## 2026-12-21 · Select real hosts and connect their GPU workers
+
+Implemented [worker selection, repeated queries and validation](decisions/034-host-transport.md). Both CPU builds passed 13 tests and the two Python input and evidence suites passed ten. The [T4 request](https://modal.com/apps/ayan-goel/main/ap-fRSeTqPp54zXqfFHbaOfhn) remained unallocated and was released. Use the same full test driver on the A10s available for the performance runs. Collect new host and timing evidence before claiming speedups.
 
 ## 2026-12-21 · Prepare the cross-host data path
 
