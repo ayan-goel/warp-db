@@ -1,6 +1,10 @@
 # WarpDB progress
 
-**Current stage** · M0–M4 correctness checks passed. Next is the first scheduling experiment.
+**Current stage** · M0–M4 passed. The first E1 measurements are available.
+
+## 2026-12-20 · E1 expansion results
+
+The [Modal run](https://modal.com/apps/ayan-goel/main/ap-8GWrc4WoA24NihlrjPLhqT) at `d0fecd4` passed all 12 tests. The [report](../reports/e1/e1.md) includes 900 verified samples on one T4 running CUDA 12.8.93. For ordered single-key input, median expansion took 228.71 ms assigning each trade to one thread, 0.080848 ms using static tiles, and 0.082256 ms using persistent workers. The fastest conventional mode had a lower median than the persistent counter on all six inputs. The schedule comparison excludes query preparation and finalization. Keep routing unchanged.
 
 ## 2026-12-20 · Controlled E1 harness
 

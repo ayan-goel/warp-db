@@ -55,6 +55,10 @@ The full query and replay tests passed on a Modal T4. With the virtual environme
 
 The [launcher](tools/modal_smoke.py) builds the CPU and CUDA targets, runs CTest, then checks bounded cases with Compute Sanitizer.
 
+### First T4 results
+
+With one trade owning all matches, median expansion dropped from 228.71 ms with row assignment to 0.081 ms with fixed output tiles. Persistent workers took 0.082 ms. These [900 verified timings](reports/e1/e1.md) isolate expansion and omit query setup, transfers, and final ordering.
+
 ## Roadmap
 
 | Release | Scope |

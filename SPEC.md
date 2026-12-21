@@ -2,7 +2,7 @@
 
 **Engineering specification · v0.1 · 20 December 2026**
 
-**Status** M0–M4 correctness checks passed on a Modal T4. The first performance comparison is pending. This file is the source of truth for WarpDB. See the [progress log](docs/progress.md) for completed work and [design decisions](docs/decisions/) for the rationale behind changes.
+**Status** M0–M4 correctness checks passed on a Modal T4. The [first E1 report](reports/e1/e1.md) covers expansion only. This file is the source of truth for WarpDB. See the [progress log](docs/progress.md) for completed work and [design decisions](docs/decisions/) for the rationale behind changes.
 
 **Target** C++23 on the host and CUDA C++20 on the device, targeting Linux with one NVIDIA GPU for R1. Use [Modal](https://modal.com/) for GPU testing.
 
@@ -598,7 +598,7 @@ Work in order until the conventional and persistent executors can run the same q
 - [x] **GPU foundation.** Add RAII device allocations, a stream and event owner, error propagation, host/device round-trip tests and a repeatable timer.
 - [x] **First custom kernels.** Implement selection, hierarchical scan and scatter. Prove stable output on tails and compare with CUB.
 - [x] **First complete query.** Build sorted label runs, probe, produce offsets, materialize pairs in debug mode and aggregate. Verify the reference and generated cases.
-- [ ] **First scheduler experiment.** Run the same expansion routine with conventional output tiles, graph replay and a persistent counter. Plot all three before adding a queue.
+- [x] **First scheduler experiment.** Run the same expansion routine with conventional output tiles, graph replay and a persistent counter. Plot all three before adding a queue.
 
 ### What to cut if scope grows
 
