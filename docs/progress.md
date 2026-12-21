@@ -1,6 +1,10 @@
 # WarpDB progress
 
-**Current stage** · Detached GPU validation and paired price-run measurement
+**Current stage** · Matched GPU comparisons
+
+## 2026-12-21 · Separate one-host dispatch from team placement
+
+[Acceptance](https://modal.com/apps/ayan-goel/main/ap-i1KYyT8Oc5OWBn5SRHwD8c) passed 38 CUDA-build tests and 38 Compute Sanitizer checks. The local sanitizer rerun passed 16 tests, and cluster and profile checks passed. Seven layout tests cover independent byte reconstruction. Two eight-host runs ([first](https://modal.com/apps/ayan-goel/main/ap-Ya4BMDPGnaniX7q3Sk5DzG), [second](https://modal.com/apps/ayan-goel/main/ap-WhOKqDjlgG0HozZcXnOHbR)) were canceled after placement. Neither returned a measurement. Updated [assignment](decisions/047-remote-rendezvous.md) to isolate single-host work and restore connected team launches. Next collect both matrices and replay the evidence.
 
 ## 2026-12-21 · Isolate placement from the local client
 

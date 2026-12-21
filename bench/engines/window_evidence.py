@@ -40,7 +40,7 @@ def validate_sizes(sizes, layout):
         if not isinstance(pair, list) or len(pair) != 2 or any(type(n) is not int for n in pair):
             raise ValueError("invalid byte count")
         # The controls have no separately addressable time partition. Every
-        # optimized plan must report the same full and active image sizes.
+        # kernel using a given encoding must agree on both byte counts.
         if layout in BASE_BYTES:
             if pair != [BASE_BYTES[layout]] * 2:
                 raise ValueError("incorrect baseline size")

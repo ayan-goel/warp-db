@@ -1,4 +1,4 @@
-# 047 · Keep worker assignment in the cloud
+# 047 · Choose the worker assignment path
 
 Accepted · 2026-12-21
 
@@ -8,7 +8,9 @@ The local client disconnected during a multi-host run. GPU workers timed out whi
 
 ## Decision
 
-Run candidate selection, key generation, assignment, cancellation and result collection in a bounded CPU function in the same Modal application. Run the client with the detach flag so a missed heartbeat does not stop the application. Keep the independent worker and queue deadlines. The coordinator GPU still owns the query clock and all reply processing. The CPU function returns results to the launcher for local validation and storage. Failure before collection still leaves no publishable measurements.
+Dispatch a single worker directly without a queue. For multiple workers use the original connected client by default. Two detached runs with remote assignment reached worker setup and were canceled before returning data. The cause remains unconfirmed.
+
+With the experimental `--remote-assignment` option, run candidate selection, key generation, assignment, cancellation and result collection in a bounded CPU function in the same Modal application. Run the client with the detach flag so a missed heartbeat does not stop the application. Keep the independent worker and queue deadlines. The coordinator GPU still owns the query clock and all reply processing. The CPU function returns results to the launcher for local validation and storage. Failure before collection still leaves no publishable measurements.
 
 ## Alternatives and tradeoffs
 

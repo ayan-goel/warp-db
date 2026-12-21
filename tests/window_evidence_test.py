@@ -3,7 +3,9 @@
 from copy import deepcopy
 import unittest
 
-from bench.engines.block_evidence import digest
+import numpy as np
+
+from bench.engines.block_evidence import digest, price_sizes, window_sizes
 from bench.engines.window_evidence import layouts, validate_windows, variants
 
 LAYOUTS = ("pinned-base", "pinned-full", "pinned-pruned", "pinned-direct",
@@ -11,19 +13,21 @@ LAYOUTS = ("pinned-base", "pinned-full", "pinned-pruned", "pinned-direct",
 BASE = {"pinned-base": 126615552, "resident-base": 202375168}
 
 
-def fixture(width):
+def fixture(width, prices=False):
     cases = {}
     parts = [f"{i+1:064x}" for i in range(8)]
     for w in sorted({1, width}):
         stride = 8 // w
         shards = [digest(parts[i:i+stride]) for i in range(0, 8, stride)]
-        for layout in LAYOUTS:
+        for layout in layouts(prices):
             for codec, batch in variants(w, layout):
                 sizes = [[BASE[layout]] * 2 if layout in BASE else [72000000+i, 36000000+i]
                          for i in range(8)]
+                if layout.endswith(("-price", "-fused")):
+                    sizes = [[50000000+i, 18000000+i] for i in range(8)]
                 cases[f"192/{w}/{layout}/{codec}/{batch}"] = dict(
                     checksum=digest(parts), blocks=parts.copy(), shards=shards.copy(), sizes=sizes)
-    return dict(seed=50, window=True, scales=[192], width=width), cases
+    return dict(seed=50, window=True, prices=prices, scales=[192], width=width), cases
 
 
 class WindowEvidence(unittest.TestCase):
@@ -41,6 +45,25 @@ class WindowEvidence(unittest.TestCase):
                     self.assertEqual(matrix[f"192/{width}/pinned-pruned/stream-cert/8"], (192, width))
                     self.assertEqual(matrix[f"192/{width}/resident-window/packed/1"], (192, width))
                     self.assertFalse(list(variants(width, "pinned-full")))
+
+    def test_price_variants(self):
+        meta, cases = fixture(8, True)
+        self.assertEqual(len(validate_windows(meta, cases)), 64)
+        cases["192/8/pinned-fused/stream-cert/8"]["sizes"][0][0] += 1
+        with self.assertRaises(ValueError):
+            validate_windows(meta, cases)
+
+    def test_price_lengths(self):
+        # One cold row, a hot symbol with two price runs and an out-of-range
+        # row. An odd tick count must round up to include the final nibble.
+        trades = dict(symbol_id=np.array([0]*4097 + [1, 0]),
+                      ts=np.array([109]*4098 + [110]),
+                      price_ticks=np.array([128]*4096 + [127, 8, 100]))
+        data = dict(trades=trades, labels=dict(symbol_id=[0, 1]))
+        selected = 4 + 24 + 24 + 8 * 683 + 16 * 22
+        self.assertEqual(price_sizes(data), [selected + 2049 + 24, selected])
+        plain = 4 + 24 + 8 * 1366 + 16 * 6
+        self.assertEqual(window_sizes(data), [plain + 24, plain])
 
     def test_invalid_experiment(self):
         meta, cases = fixture(1)

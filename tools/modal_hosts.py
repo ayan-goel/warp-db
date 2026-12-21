@@ -59,15 +59,16 @@ def build(rank, node, blocks, window, prices):
 
 @app.function(image=image, gpu="A10", region="us-west", i6pn=True, cpu=(4, 4),
               memory=(8192, 16384), timeout=540, max_containers=LIMIT, retries=0)
-def worker(queue, slot):
+def worker(queue, slot, assignment=None):
     os.chdir(WORKDIR)
     sys.path.insert(0, WORKDIR)
     node = identify()
     initial = node.copy()
-    queue.put((slot, node), partition="online")
-    assignment = queue.get(partition=f"assign-{slot}", timeout=135)
     if assignment is None:
-        return
+        queue.put((slot, node), partition="online")
+        assignment = queue.get(partition=f"assign-{slot}", timeout=135)
+        if assignment is None:
+            return
     rank, width, secret, blocks, seed, sweep, window, prices = assignment
     print(f"Building rank {rank} of {width}", flush=True)
     build(rank, node, blocks, window, prices)
@@ -117,8 +118,7 @@ def select(queue, candidates, wanted):
 
 @app.function(image=image, timeout=720, max_containers=1, retries=0)
 def launch(candidates, wanted, blocks, seed, sweep, window, prices):
-    # Keep the short placement deadline and ephemeral session key inside
-    # Modal so a sleeping client cannot strand live workers at rendezvous.
+    # Keep placement deadlines independent of the query clock.
     with modal.Queue.ephemeral() as queue:
         calls = {}
         try:
@@ -146,7 +146,8 @@ def launch(candidates, wanted, blocks, seed, sweep, window, prices):
 
 @app.local_entrypoint()
 def main(output: str, candidates: int = 8, hosts: int = 4, blocks: bool = False,
-         holdout: bool = False, sweep: bool = False, window: bool = False, prices: bool = False):
+         holdout: bool = False, sweep: bool = False, window: bool = False, prices: bool = False,
+         remote_assignment: bool = False):
     from bench.engines.host_evidence import load
     dest = Path(output)
     window = window or prices
@@ -167,7 +168,14 @@ def main(output: str, candidates: int = 8, hosts: int = 4, blocks: bool = False,
         raise ValueError("record from a clean checkout")
     commit = text("git", "-C", ROOT, "rev-parse", "HEAD")
     start = time.monotonic()
-    nodes, (cases, samples) = launch.remote(candidates, hosts, blocks, seed, sweep, window, prices)
+    if hosts == 1:
+        # A standalone worker needs neither peer discovery nor a live queue.
+        node, raw = worker.remote(None, 0, (0, 1, None, blocks, seed, sweep, window, prices))
+        nodes = [node]
+        cases, samples = json.loads(gzip.decompress(raw))
+    else:
+        coordinate = launch.remote if remote_assignment else launch.local
+        nodes, (cases, samples) = coordinate(candidates, hosts, blocks, seed, sweep, window, prices)
     meta = dict(commit=commit, image=CUDA_IMAGE, blocks=blocks, certified=blocks, pipeline=blocks, sweep=sweep,
                 width=len(nodes), nodes=nodes, window=window, prices=prices, route="local" if len(nodes) == 1 else "i6pn",
                 scales=sorted({int(key.split("/")[0]) for key in cases}),
