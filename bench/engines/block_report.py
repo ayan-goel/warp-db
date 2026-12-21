@@ -6,7 +6,7 @@ from pathlib import Path
 from .block_evidence import SCALE
 from .figures import COLORS, INK, canvas, finish
 from .host_evidence import WIDTHS, load
-from .host_report import summary
+from .host_report import summary, timings
 
 INPUTS = {"pinned": "Pinned host input", "resident": "Grouped GPU input"}
 
@@ -176,12 +176,8 @@ def write(root):
         "The p95 is the 29th sorted sample. Rank shows the median slowest local execution time. "
         "Merge shows median coordinator CPU selection time. Setup is the maximum local plan preparation "
         "time across hosts. First is the first timed request after correctness checks. Plans share allocations.", "",
-        "| Key | Median | p95 | Mean | SD | Rank | Merge | Setup | First |",
-        "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
+        *timings(stats, cases),
     ]
-    for k, values in sorted(stats.items()):
-        row = (*values, max(cases[k]["setup_ms"]), cases[k]["first_ms"])
-        lines.append(f"| {k} | " + " | ".join(f"{v:.4f}" for v in row) + " |")
     chart(root / "scaling.png", node["model"], widths, rows, label)
     (root / "README.md").write_text("\n".join(lines) + "\n")
 

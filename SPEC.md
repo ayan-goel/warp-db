@@ -668,6 +668,8 @@ The coordinator emits one JSON record with both attempts, topology, shard digest
 
 ### Cross-host trade query
 
+The [depth comparison](reports/depth/README.md) measured 7.83× throughput on eight A10 hosts at 32 pinned queries per request and 6.76× at 128 grouped resident queries. For individual latency use the [holdout](reports/holdout/README.md), where certified replies took 7.22 ms pinned and 2.49 ms resident on eight hosts. These results cover repeated, exact turnover queries on prepared shards. They exclude initial distribution, layout construction and recovery. Rebuild the reports using the [README commands](README.md#reproduce-the-gpu-measurements). Archived manifests identify the commit and tested host count for each matrix.
+
 [Candidate summaries](reports/certified/README.md) and the [separate holdout](reports/holdout/README.md) use different trade seeds. Rebuild each fallback decision independently from the DuckDB totals. To explore [batch depth](docs/decisions/040-batch-depth.md), use `--blocks --holdout --sweep` with the same launcher. Compare both one-host controls with both pipelined formats on the full team. Keep request latency and throughput distinct.
 
 Use [pipelined batch controls](docs/decisions/039-host-pipeline.md) in the block suite. Compare identical GPU plans, payloads and request counts with sequential or overlapping receive and merge. Add `--holdout` to `--blocks` for trade seeds 50 through 57, retaining the same labels and 1,024-entry certificate budget. Use the faster measured one-host plan within each placement and request size. Report all-slot pipeline throughput and both certificate variants separately.

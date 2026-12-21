@@ -44,15 +44,20 @@ The [scaling report](reports/symbols/README.md) compares symbol partitions with 
 
 ![Single-query speedup and batch throughput across eight A10 hosts on 201,326,592 trades](reports/holdout/scaling.png)
 
-The [multi-host benchmark](reports/holdout/README.md) splits **201,326,592 trades** across eight Linux hosts in one Modal region, each with one A10. The chart compares single queries and batches of eight separately against the faster matching one-host implementation. Every query scans all eight trade blocks and returns the ten highest-turnover portfolios.
+The [multi-host benchmark](reports/holdout/README.md) splits **201,326,592 trades** across up to eight Linux hosts in one Modal region, with one A10 per host. Every query scans all eight blocks and returns the ten highest-turnover portfolios. Pinned input crosses the host-to-GPU link on every call. Grouped resident input stays on the GPU.
 
-With full packed replies, eight hosts reduced pinned latency from **41.85 to 7.48 ms** and raised throughput from **23.9 to 180.2 queries/s**. For resident input, eight hosts handled **1,223.6 queries/s**. Four hosts had slightly lower median resident latency than eight (2.59 vs 2.66 ms).
+Each worker has a copy of the symbol labels. The coordinator scans its own shard while peers compute theirs. In the chart, each peer returns 4,096 sums and counts over private TCP. For batches, the coordinator reads and merges each result while the GPUs work on subsequent queries. This raised eight-host resident throughput from **881.7 to 1,223.6 queries/s**.
 
-[Smaller replies](reports/holdout/README.md#effect-of-overlapping-work) send 1,024 local candidates and a bound on all omitted portfolios. If the bound leaves any doubt about the answer, the coordinator reruns the batch with full replies. On the same eight hosts this path achieved **7.22 ms** per pinned request and **181.7 queries/s** in batches. Resident input reached **2.49 ms** and **1,313.2 queries/s**. The candidate budget was chosen on a [separate snapshot](reports/certified/README.md).
+[Smaller replies](reports/holdout/README.md#effect-of-overlapping-work) send the 1,024 highest local totals and an upper bound on the rest. If an omitted portfolio could affect the answer, WarpDB repeats the request with full replies. The candidate count was tuned on a [separate snapshot](reports/certified/README.md). The table uses smaller replies and compares against the faster one-host plan for each placement and batch size.
 
-Each host has the same symbol labels. The coordinator runs its own shard while peers compute theirs. It receives 4,096 totals and counts per peer over private TCP and ranks the combined results. For batches it reads and merges replies while the GPUs work on subsequent queries. Pinned input crosses the host-to-GPU link every time. Grouped resident input stays on the GPU.
+| Input | One host | Eight hosts | Latency speedup | Queries/s on one host | Queries/s on eight hosts | Throughput gain |
+|---|---:|---:|---:|---:|---:|---:|
+| Pinned | 41.85 ms | 7.22 ms | **5.80×** | 23.9 | 181.7 | **7.59×** |
+| GPU resident | 3.70 ms | 2.49 ms | **1.48×** | 271.3 | 1,313.2 | **4.84×** |
 
-The timer includes dispatch, transfers during execution, authentication and final ranking. It excludes data generation, initial distribution, connection setup and snapshot preparation. These are repeated queries on fixed shards. [Smaller inputs](reports/hosts/README.md) can favor one machine. On 25,165,824 GPU-resident trades, one host took 0.52 ms versus 1.91 ms on four.
+The chart and table use individual requests for latency and batches of eight for throughput. In a [batch-size sweep](reports/depth/README.md), eight hosts reached **7.83× throughput** on pinned input (32 queries in 170.55 ms) and **6.76×** on resident input (128 queries in 69.96 ms, or **1,829.6 queries/s**).
+
+The timings include dispatch, authentication, transfers during execution and global ranking. The shards and connections are ready before timing. [Smaller inputs](reports/hosts/README.md) can favor one machine. On 25,165,824 GPU-resident trades, one host took 0.52 ms versus 1.91 ms on four.
 
 ## Run locally
 
@@ -72,7 +77,7 @@ The small fixture returns portfolios 7 and 9 with turnover of 940 and 540. Rebui
 ```sh
 .venv/bin/python -m bench.engines.verify reports/grouped
 .venv/bin/python -m bench.engines.verify_teams reports/symbols
-for run in hosts blocks certified holdout; do
+for run in hosts blocks certified holdout depth; do
     .venv/bin/python -m bench.engines.host_evidence "reports/$run"
 done
 ```
@@ -89,6 +94,7 @@ Regenerate the [Matplotlib plots](bench/engines/figures.py) from the saved resul
 for run in blocks certified holdout; do
     .venv/bin/python -m bench.engines.block_report "reports/$run"
 done
+.venv/bin/python -m bench.engines.depth_report reports/depth
 ```
 
 For fresh measurements, use a clean checkout and an authenticated Modal account. These commands incur charges and require new output directories. The engine comparison requests one T4. The scaling suite requests eight GPUs on a single host and records the actual model. The multi-host runs request A10 candidates in US West and release unused workers before building. Check the recorded host count in each manifest.
@@ -100,6 +106,7 @@ For fresh measurements, use a clean checkout and an authenticated Modal account.
 .venv/bin/modal run -m tools.modal_hosts --hosts 4 --candidates 8 --output /tmp/warpdb-hosts
 .venv/bin/modal run -m tools.modal_hosts --blocks --hosts 8 --candidates 10 --output /tmp/warpdb-blocks
 .venv/bin/modal run -m tools.modal_hosts --blocks --holdout --hosts 8 --candidates 9 --output /tmp/warpdb-holdout
+.venv/bin/modal run -m tools.modal_hosts --blocks --holdout --sweep --hosts 8 --candidates 10 --output /tmp/warpdb-depth
 ```
 
 See the [workload parameters](docs/decisions/015-engine-comparison.md) for the input distributions, the [profiling guide](SPEC.md#profiling) for phase timing and CUPTI capture, and the [exchange checks](SPEC.md#gpu-exchange-checks) for multi-host execution.

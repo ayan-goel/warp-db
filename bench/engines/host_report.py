@@ -19,6 +19,14 @@ def summary(samples):
             median(max(s["rank_ms"]) for s in samples), median(s["merge_ms"] for s in samples))
 
 
+def timings(stats, cases):
+    yield "| Key | Median | p95 | Mean | SD | Rank | Merge | Setup | First |"
+    yield "|---|---:|---:|---:|---:|---:|---:|---:|---:|"
+    for k, values in sorted(stats.items()):
+        row = (*values, max(cases[k]["setup_ms"]), cases[k]["first_ms"])
+        yield f"| {k} | " + " | ".join(f"{v:.4f}" for v in row) + " |"
+
+
 def results(stats, widths):
     lines = [
         "## Fixed trade counts", "",
@@ -53,6 +61,8 @@ def results(stats, widths):
 
 def write(root):
     meta, cases, samples = load(root)
+    if meta.get("blocks"):
+        raise ValueError("use the block or depth report for multi-block data")
     stats = {k: summary(s) for k, s in samples.items()}
     widths = [w for w in WIDTHS if w <= meta["width"]]
     node = meta["nodes"][0]
@@ -91,12 +101,8 @@ def write(root):
         "selection. These intervals overlap communication. Setup is the maximum rank plan "
         "preparation time, shared between batch sizes. First is the first timed request after "
         "local correctness checks.", "",
-        "| Key | Median | p95 | Mean | SD | Rank | Merge | Setup | First |",
-        "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
+        *timings(stats, cases),
     ]
-    for k, values in sorted(stats.items()):
-        row = (*values, max(cases[k]["setup_ms"]), cases[k]["first_ms"])
-        lines.append(f"| {k} | " + " | ".join(f"{v:.4f}" for v in row) + " |")
     (root / "README.md").write_text("\n".join(lines) + "\n")
 
 

@@ -1,6 +1,14 @@
 # WarpDB progress
 
-**Current stage** · Distributed throughput and batch size
+**Current stage** · Eight-host throughput, latency and independent replay verified
+
+## 2026-12-21 · Publish batch turnaround and the observed limits of overlap
+
+The [eight-host depth sweep](https://modal.com/apps/ayan-goel/main/ap-zXCmTwyEWt2v1EWgV2SVoH) passed four sanitizer checks, 600 observations and independent replay. The [comparison](../reports/depth/README.md) shows 187.6 queries/s on pinned batches of 32 (7.83×) and 1,829.6 queries/s on resident batches of 128 (6.76×). The [local execution interval](decisions/040-batch-depth.md#measurement) is close to total turnaround for both, limiting additional gains from exchange overlap.
+
+All five distributed runs together contain 6,300 timed requests covering 46,200 query executions. Verified each manifest revision, block and shard identities, answers and certificate decisions. An additional native replay of both large datasets at widths two, four and eight matched independent sorted IDs, cutoffs, payloads and complete answers. Rebuilt all README charts from raw data. The CPU and sanitizer builds passed 14 tests each and 36 local Python tests passed. Shared the configuration table formatter across the three host reports.
+
+Further gains on these long batches require faster local processing or transfer. For individual requests the private link still matters. The results cover prepared data and one fixed analytical query. Cold redistribution and failure recovery have separate timing boundaries.
 
 ## 2026-12-21 · Validate tuning and holdout across eight hosts
 

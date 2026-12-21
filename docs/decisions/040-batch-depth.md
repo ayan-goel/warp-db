@@ -12,6 +12,10 @@ Keep the same fixed query, trade seeds 50 through 57 and [ordered pipeline](039-
 
 Reproduce certificate decisions separately using a full, stable sort of local turnover and an independent CPU computation of all upper bounds. This checks whether an unnecessary or missing fallback could affect measurements even when the final answer was correct.
 
+## Measurement
+
+In the [matched comparison](../../reports/depth/README.md), the fastest 32-query pinned median was 170.55 ms. The median maximum local interval was 167.44 ms, about 98% of the wall time. For 128 resident queries those times were 69.96 ms and 67.55 ms. These local intervals include the rank's CPU work, GPU work and synchronization. They indicate where further optimization would have to focus. They are neither GPU utilization nor isolated network timings.
+
 ## Alternatives and tradeoffs
 
 Batching more queries amortizes one dispatch over more scans but increases time to the final answer. It does not improve isolated request latency. The longest pinned control is limited to 32 because each one-host upload takes about 42 ms and all controls must share the nine-minute worker lifetime. Use the single-query measurements for interactive workloads.
