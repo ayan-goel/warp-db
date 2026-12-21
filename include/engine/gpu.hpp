@@ -21,4 +21,8 @@ struct GpuOptions {
 
 [[nodiscard]] QueryResult execute_gpu(const Dataset&, const TurnoverPlan&, const GpuOptions&);
 
+// Batch-local row IDs never escape a streaming query. Only the global rows
+// and accounting are returned after every partition has been merged.
+[[nodiscard]] QueryResult execute_streamed(const Dataset&, const TurnoverPlan&, const GpuOptions&);
+
 } // namespace warpdb

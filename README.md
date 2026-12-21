@@ -2,7 +2,7 @@
 
 WarpDB is a columnar query engine for studying how GPUs handle uneven join workloads. It runs the reference join expansion three ways, using direct CUDA launches, CUDA Graph replay, and a persistent kernel whose thread blocks claim work as they finish.
 
-**Status** · The [CPU reference](SPEC.md#cpu-commands) and [six CUDA expansion configurations](SPEC.md#gpu-query-commands) agree on the reference and skew workloads. [Phase profiling](docs/decisions/009-profiling.md) uses WarpDB instrumentation and a separate CUPTI attempt. Nsight is deferred until before final release. [SPEC.md](SPEC.md) is the source of truth.
+**Status** · The [CPU reference](SPEC.md#cpu-commands) and [six CUDA expansion configurations](SPEC.md#gpu-query-commands) agree on the reference and skew workloads. [The profiler](reports/instrumented/README.md) captured all seven phases and 62 CUPTI activities on Modal. Nsight is deferred until before final release. [SPEC.md](SPEC.md) is the source of truth.
 
 ## Run the CPU reference
 
@@ -23,6 +23,15 @@ The [reference query](queries/turnover.sql) returns two portfolios. The repeated
 | ---: | ---: | ---: |
 | 7 | 940 | 4 |
 | 9 | 540 | 2 |
+
+## Run SQL and inspect the plan
+
+```sh
+.venv/bin/python tools/sql.py --sql-file queries/turnover.sql --explain
+.venv/bin/python -m cluster local --engine build/cpu/rank_engine --exchange shuffle --inject-failure
+```
+
+The SQL frontend accepts the reference shape with different aliases, timestamps and limits. Use `--explain json` for the plan, estimates, observed counts and rows. The [streaming GPU run](reports/streaming.json) processed 10 MiB of input with an 8 MiB arena. The second command rehearses the two-rank retry over CPU loopback.
 
 ## The first experiment
 

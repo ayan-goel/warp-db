@@ -7,7 +7,7 @@ namespace warpdb {
 
 struct ExecutionStats {
     std::uint64_t selected{}, matches{}, groups{}, batches{1};
-    std::uint64_t peak_bytes{}, requested_bytes{}, reserved_bytes{};
+    std::uint64_t peak_bytes{}, requested_bytes{}, reserved_bytes{}, scratch_bytes{};
 };
 
 struct Phase {

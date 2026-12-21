@@ -56,7 +56,7 @@ const Key* build_index(const Labels& labels, Row* sorted_rows, Arena& arena, cud
     std::size_t bytes = 0;
     check(cub::DeviceRadixSort::SortPairs(nullptr, bytes, keys, sorted_keys, rows, sorted_rows,
                                           items, 0, 32, stream), "size CUB label sort");
-    auto* scratch = arena.allocate<std::byte>(bytes ? bytes : 1);
+    auto* scratch = arena.scratch<std::byte>(bytes ? bytes : 1);
 
     // A stable signed-key sort groups equal symbols while retaining every
     // physical label row, including identical payloads, in source order.

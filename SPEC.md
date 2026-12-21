@@ -2,7 +2,7 @@
 
 **Engineering specification · v0.1 · 20 December 2026**
 
-**Status** M0–M5 correctness checks passed on a Modal T4. M6 has [expansion results](reports/e1/e1.md) and [full-query measurements](reports/comparison/README.md). M6 uses WarpDB phase traces and a standalone CUPTI attempt. [Nsight](docs/decisions/009-profiling.md) is deferred until before final release. Automatic routing remains disabled pending held-out validation. This file is the source of truth for WarpDB. See the [progress log](docs/progress.md) for completed work and [design decisions](docs/decisions/) for the rationale behind changes.
+**Status** M0–M5 correctness checks passed on a Modal T4. M6 has [expansion results](reports/e1/e1.md) and [full-query measurements](reports/comparison/README.md). M6 has [phase and CUPTI traces](reports/instrumented/README.md). M7 passed the [streaming SQL exit test](reports/streaming.json). [Nsight](docs/decisions/009-profiling.md) is deferred until before final release. Automatic routing remains disabled pending held-out validation. This file is the source of truth for WarpDB. See the [progress log](docs/progress.md) for completed work and [design decisions](docs/decisions/) for the rationale behind changes.
 
 **Target** C++23 on the host and CUDA C++20 on the device, targeting Linux with one NVIDIA GPU for R1. Use [Modal](https://modal.com/) for GPU testing.
 
@@ -12,7 +12,7 @@ Build a columnar query engine with three ways to run the same physical plan. Use
 
 **First demo** Run the same join over two datasets with the same row counts and total matches. Distribute matches evenly in one dataset and concentrate them on a few probe rows in the other. Show how long the slowest workers stay busy, then change the work assignment without changing the answer.
 
-The [CPU commands](#cpu-commands) are implemented. GPU execution supports the reference plan. Distributed interfaces are in development. No GPU performance numbers are assumed.
+The [CPU commands](#cpu-commands) are implemented. GPU execution supports the reference plan. The two-rank worker protocol runs on CPU loopback. Multi-GPU verification is next. No GPU performance numbers are assumed.
 
 ## Contents
 
@@ -188,6 +188,8 @@ For 10 million filtered trades, two 64-bit values per range consume 160,000,000 
 
 ### Out-of-core mode
 
+The [initial streaming path](docs/decisions/010-streaming-sql.md) holds source data and row IDs on the host. It filters before partitioning, uses a 192-byte per-row sizing heuristic and checks exact allocations in a fixed GPU arena. Split oversized partitions by successive hash bits, then by Cartesian tiles for one key. Rebuild batch-local indexes, execute serially and merge every group on the host. The budget covers the device arena. Host RAM, CUDA context and driver allocations are separate. Resident index reuse, disk spill and overlapping transfer slots remain targets.
+
 Read columns from an in-memory fixture first. Add Arrow or Parquet ingestion at the host boundary later. Overlap chunk upload, compute, and result transfer with pinned buffers, independent streams and explicit events. Never overwrite an in-flight slot.
 
 If the build relation fits, retain it and stream probe chunks. Otherwise hash-partition both sides with the same function, spill corresponding partitions to host memory or local files and process them in pairs. Repartition oversized partitions using additional hash bits. When every row has the same key, switch to a bounded Cartesian tile traversal. Rehashing that key cannot reduce the partition. Merge all partial aggregates before applying the final limit.
@@ -316,6 +318,8 @@ Keep persistent workers out of inter-rank waits. End a compute stage before a de
 
 ### SQL surface
 
+The [binder](tools/sql_bind.py) uses DuckDB 2.0.1 to parse one statement and checks the full tree against the reference shape. The typed plan fixes the build relation to labels for the controlled experiments. Estimates use fixture statistics. `--explain` executes the query to obtain actual counts. A general cost-based join optimizer remains future work.
+
 R0–R2 use a typed plan builder and store equivalent SQL alongside each fixture. In R3, use an existing parser for syntax, bind names against a small catalog, and lower to a project-owned intermediate representation. The first SQL milestone accepts the exact query in section 2 and equivalent changes to aliases, bounds and limits.
 
 | Supported initially | Explicitly deferred |
@@ -348,6 +352,8 @@ Calibrate per GPU using measured fixed launch costs, per-tile dispatch overhead,
 ## 8. Distributed execution
 
 ### Topology and control plane
+
+The [two-rank implementation](docs/decisions/011-rank-exchange.md) uses deterministic even/odd fixture shards, GPU histogram and scatter for shuffle, and host-side partial reduction. A private TCP relay authenticates versioned frames, including local spans, with at most one 256 KiB payload in flight. All table counts are negotiated before transfer. Restart both ranks once on connection loss and compare the immutable shard digests. The current injection exits the rank process after count negotiation. Host loss and adaptive replication of hot keys are outside this test.
 
 Run one worker process per GPU. A CPU coordinator owns the query plan and selects a consistent input snapshot, rank ordering and attempt ID. Start with a local process transport and a deterministic two-rank CPU simulator, then add one-host multi-GPU execution, then workers on separate Linux hosts.
 
@@ -483,7 +489,7 @@ Update `SPEC.md` and [the progress log](docs/progress.md) together with every pr
 | `src/cuda/primitives/` | Scan, scatter, histogram, radix passes, reductions |
 | `src/cuda/operators/` | Join, filter, aggregate and ordering device code |
 | `src/cuda/runtime/` | Arena, graph cache, task state, queues, workers and tracing |
-| `src/distributed/` | Rank management, exchange, coordinator, retries |
+| `cluster/`, `apps/rank_engine.cpp` | Rank management, exchange, coordinator, retries |
 | `apps/` | Query runner, data generator, benchmarks, coordinator and worker |
 | `tests/` | CPU, GPU, sanitizer, randomized and multi-rank tests |
 | `bench/`, `reports/` | Reproducible inputs, scripts, raw JSONL and figures |
@@ -508,6 +514,16 @@ ctest --preset cpu --output-on-failure
 ./build/cpu/query --fixture trades-small --backend cpu
 ./build/cpu/query --fixture join-skew --distribution single-key --shuffle-seed 42 --limit 1024
 ```
+
+### SQL and bounded execution
+
+```bash
+.venv/bin/python tools/sql.py --sql-file queries/turnover.sql --explain
+# Inside the Modal worker
+python tools/sql.py --sql-file queries/turnover.sql --query build/cuda-release/query --fixture join-skew --distribution concentrated --backend direct --verify --stream --device-budget-bytes 8388608 --explain json
+```
+
+The [recorded run](reports/streaming.json) used 32 batches for 10 MiB of input. The 8 MiB arena peaked at 2,201,600 bytes live. Scratch includes CUB temporary storage and scan workspace. The `--stream` path requires a positive budget and one forced GPU mode. The standalone binary also accepts `--begin`, `--end`, `--limit` and `--stats-json PATH`.
 
 ### GPU validation
 
@@ -564,24 +580,17 @@ compute-sanitizer --tool synccheck ./build/cuda-release/gpu_tests --case diamond
 
 ### Two-host demonstration for R4
 
-Use two machines on a private network with one CUDA device each. The commands below use example hostnames. Stage the same version of the executable and a disjoint input shard on each worker. Provide a shared manifest with both shard checksums, immutable snapshot ID and schema. The coordinator sends each rank only its local shard assignment.
+Run a local rehearsal with `.venv/bin/python -m cluster local --engine build/cpu/rank_engine --exchange shuffle --inject-failure`. Use `--exchange broadcast` for the alternative. Each worker independently generates the specified immutable fixture and keeps its own shard. The first exchange collects the shard digests for the snapshot.
+
+On two private Modal hosts with matching checkouts and CUDA builds, supply a fresh shared random `WARPDB_SESSION_TOKEN` through the environment and set `HOST` to the coordinator's private address. Start the first two processes on the coordinator host and the third on the second host.
 
 ```bash
-# Machine A, coordinator process
-./build/distributed/coordinator --listen node-a:7300 --world-size 2
-
-# Machine A, first worker process
-./build/distributed/worker --coordinator node-a:7300 --rank 0 --device 0
-
-# Machine B, second worker process
-./build/distributed/worker --coordinator node-a:7300 --rank 1 --device 0
-
-# Client, after both workers register
-./build/distributed/query --coordinator node-a:7300 --manifest trades.json \
-  --sql-file queries/turnover.sql --exchange shuffle --verify
+python -m cluster coordinator --listen "$HOST:7300" --backend direct --fixture concentrated --exchange shuffle --inject-failure
+python -m cluster worker --coordinator "$HOST:7300" --engine build/cuda-release/rank_engine --backend direct --rank 0 --device 0
+python -m cluster worker --coordinator "$HOST:7300" --engine build/cuda-release/rank_engine --backend direct --rank 1 --device 0
 ```
 
-Repeat with `--exchange broadcast`. For this test, configure the client with access to an independent reference result for the complete snapshot. Inject a worker failure between the count exchange and the first payload round, restart that worker, and verify the coordinator publishes exactly one complete answer. Keep this recovery run separate from the performance sample.
+The coordinator emits one JSON record with both attempts, topology, shard digests, counts, transfer metrics and verified rows. Keep fault injection separate from performance measurements.
 
 ### Benchmark records
 

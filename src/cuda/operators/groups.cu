@@ -29,7 +29,7 @@ void run_cub(Arena& arena, const char* operation, Dispatch dispatch) {
     std::size_t bytes = 0;
     check(dispatch(nullptr, bytes), operation);
     // CUB interprets a null pointer as a size query even for zero scratch.
-    auto* scratch = arena.allocate<std::byte>(bytes ? bytes : 1);
+    auto* scratch = arena.scratch<std::byte>(bytes ? bytes : 1);
     check(dispatch(scratch, bytes), operation);
 }
 

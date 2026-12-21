@@ -1,6 +1,14 @@
 # WarpDB progress
 
-**Current stage** · M6 instrumentation ready for Modal. Nsight deferred until before final release.
+**Current stage** · M7 verified on one T4. M8 and M9 have CPU loopback coverage.
+
+## 2026-12-20 · CUPTI capture, streaming SQL and rank exchange
+
+The [profiling run](https://modal.com/apps/ayan-goel/main/ap-cSnoY3o5LV5SbjDymCftwR) passed 14 tests and captured [62 activities](../reports/instrumented/README.md) without drops or invalid records. Build, probe and scan were the longest measured stream interval across the four diagnostic launches. Nsight remains deferred. Automatic routing stays disabled.
+
+[Decision 010](decisions/010-streaming-sql.md) records the SQL binder and serial device-bounded execution. The [Modal smoke run](https://modal.com/apps/ayan-goel/main/ap-20yBNKtSJu1eQI5l0CZi1J) passed all 18 tests, including the [32-batch SQL check](../reports/streaming.json), hot-key splits, global ordering, overflow and 1,000 GPU partition seeds. The sanitizer run was still in progress at this checkpoint.
+
+[Decision 011](decisions/011-rank-exchange.md) records the bounded host relay, owner reduction and whole-query retry. Both CPU builds passed all nine tests with loopback enabled. The local sandbox blocked loopback sockets on the first pass. The next gates are a two-device comparison with a single GPU and a two-host injected failure.
 
 ## 2026-12-20 · Independent profiling
 

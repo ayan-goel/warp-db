@@ -1,0 +1,107 @@
+{
+  "plan": {
+    "fixture": "join-skew",
+    "backend": "direct",
+    "policy": "tiles",
+    "begin": 100,
+    "end": 110,
+    "limit": 10,
+    "columns": [
+      "portfolio_id",
+      "turnover",
+      "matches"
+    ],
+    "operators": [
+      "filter_project",
+      "build_labels",
+      "probe_scan",
+      "expand_group",
+      "merge_partials",
+      "order_limit"
+    ],
+    "stream": true,
+    "exchanges": [],
+    "fallback_reasons": [],
+    "tile_size": 4096,
+    "scratch_bytes": 553605,
+    "placement": {
+      "expand_group": "direct",
+      "other_batch_operators": "direct",
+      "partition_merge_order": "cpu"
+    },
+    "reason": "Reference plan builds labels to preserve the controlled probe distribution."
+  },
+  "estimates": {
+    "trades": 65536,
+    "labels": 1048576,
+    "selected": 65536,
+    "matches": 1048576,
+    "groups": 1024
+  },
+  "actual": {
+    "trades": 65536,
+    "labels": 1048576,
+    "input_bytes": 10485760,
+    "selected": 65536,
+    "matches": 1048576,
+    "groups": 1024,
+    "batches": 32,
+    "scratch_bytes": 553605,
+    "peak_bytes": 2201600,
+    "requested_bytes": 2200745,
+    "reserved_bytes": 8388608,
+    "budget_bytes": 8388608
+  },
+  "rows": [
+    {
+      "portfolio_id": 0,
+      "turnover": 1024,
+      "matches": 1024
+    },
+    {
+      "portfolio_id": 1,
+      "turnover": 1024,
+      "matches": 1024
+    },
+    {
+      "portfolio_id": 2,
+      "turnover": 1024,
+      "matches": 1024
+    },
+    {
+      "portfolio_id": 3,
+      "turnover": 1024,
+      "matches": 1024
+    },
+    {
+      "portfolio_id": 4,
+      "turnover": 1024,
+      "matches": 1024
+    },
+    {
+      "portfolio_id": 5,
+      "turnover": 1024,
+      "matches": 1024
+    },
+    {
+      "portfolio_id": 6,
+      "turnover": 1024,
+      "matches": 1024
+    },
+    {
+      "portfolio_id": 7,
+      "turnover": 1024,
+      "matches": 1024
+    },
+    {
+      "portfolio_id": 8,
+      "turnover": 1024,
+      "matches": 1024
+    },
+    {
+      "portfolio_id": 9,
+      "turnover": 1024,
+      "matches": 1024
+    }
+  ]
+}

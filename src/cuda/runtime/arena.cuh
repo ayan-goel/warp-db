@@ -24,11 +24,21 @@ public:
         return reinterpret_cast<T*>(storage_.data() + offset);
     }
 
+    template <typename T>
+    [[nodiscard]] T* scratch(std::size_t count) {
+        auto* result = allocate<T>(count);
+        scratch_ += sizeof(T) * count;
+        return result;
+    }
+
+    std::size_t scratch_bytes() const { return scratch_; }
+
     void reset(const Stream& stream) {
         // INVARIANT: all borrowers use this one stream. If any work fails,
         // leave the cursor intact rather than reusing potentially live bytes.
         stream.wait();
         layout_.reset();
+        scratch_ = 0;
     }
 
     std::size_t capacity_bytes() const { return layout_.capacity_bytes(); }
@@ -39,6 +49,7 @@ public:
 private:
     DeviceBuffer<std::uint8_t> storage_;
     ArenaLayout layout_;
+    std::size_t scratch_{};
 };
 
 } // namespace warpdb::cuda

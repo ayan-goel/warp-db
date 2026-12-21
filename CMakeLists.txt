@@ -18,16 +18,20 @@ add_library(warpdb_cpu src/column/fixtures.cpp src/cpu/execute.cpp src/plan/task
 target_include_directories(warpdb_cpu PUBLIC include)
 add_executable(query apps/query.cpp)
 target_link_libraries(query PRIVATE warpdb_cpu)
+add_executable(rank_engine apps/rank_engine.cpp)
+target_link_libraries(rank_engine PRIVATE warpdb_cpu)
 
 if(WARPDB_CUDA)
     find_package(CUDAToolkit REQUIRED)
     add_library(warpdb_gpu
         src/cuda/execute.cpp
+        src/cuda/stream.cpp
         src/cuda/runtime/schedule.cu
         src/cuda/runtime/task_runtime.cu
         src/cuda/runtime/task_workers.cu
         src/cuda/runtime/hints.cu
         src/cuda/primitives/scan.cu
+        src/cuda/operators/partition.cu
         src/cuda/operators/selection.cu
         src/cuda/operators/join.cu
         src/cuda/operators/groups.cu
@@ -37,6 +41,8 @@ if(WARPDB_CUDA)
     target_link_libraries(warpdb_gpu PUBLIC warpdb_cpu CUDA::cudart)
     target_link_libraries(query PRIVATE warpdb_gpu)
     target_compile_definitions(query PRIVATE WARPDB_CUDA)
+    target_link_libraries(rank_engine PRIVATE warpdb_gpu)
+    target_compile_definitions(rank_engine PRIVATE WARPDB_CUDA)
     add_executable(phase_trace bench/phases.cpp)
     target_link_libraries(phase_trace PRIVATE warpdb_gpu)
     if(TARGET CUDA::cupti AND CUDAToolkit_VERSION VERSION_GREATER_EQUAL 12.8 AND CUDAToolkit_VERSION VERSION_LESS 13)
@@ -59,10 +65,12 @@ if(BUILD_TESTING)
         target_link_libraries(gpu_tests PRIVATE warpdb_gpu)
         add_test(NAME cuda_round_trip COMMAND gpu_tests)
         set_tests_properties(cuda_round_trip PROPERTIES TIMEOUT 60)
-        add_executable(gpu_query tests/cuda/query.cpp)
-        target_link_libraries(gpu_query PRIVATE warpdb_gpu)
-        add_test(NAME cuda_query COMMAND gpu_query)
-        set_tests_properties(cuda_query PROPERTIES TIMEOUT 150)
+        foreach(suite IN ITEMS query stream partition)
+            add_executable(gpu_${suite} tests/cuda/${suite}.cpp)
+            target_link_libraries(gpu_${suite} PRIVATE warpdb_gpu)
+            add_test(NAME cuda_${suite} COMMAND gpu_${suite})
+            set_tests_properties(cuda_${suite} PROPERTIES TIMEOUT 150)
+        endforeach()
         foreach(suite IN ITEMS arena scan selection replay graph)
             add_executable(gpu_${suite} tests/cuda/${suite}.cu)
             target_link_libraries(gpu_${suite} PRIVATE warpdb_gpu)
@@ -86,6 +94,11 @@ if(BUILD_TESTING)
     if(WARPDB_CUDA)
         set(oracle_args --gpu)
     endif()
+    add_test(NAME cluster_loopback COMMAND "${Python3_EXECUTABLE}"
+             "${PROJECT_SOURCE_DIR}/tests/cluster_test.py" $<TARGET_FILE:rank_engine>)
+    set_tests_properties(cluster_loopback PROPERTIES TIMEOUT 150)
+    add_test(NAME sql_binding COMMAND "${Python3_EXECUTABLE}"
+             "${PROJECT_SOURCE_DIR}/tests/sql.py" $<TARGET_FILE:query> ${oracle_args})
     add_test(NAME duckdb_oracle COMMAND "${Python3_EXECUTABLE}"
              "${PROJECT_SOURCE_DIR}/tests/oracle.py" $<TARGET_FILE:query> ${oracle_args})
 endif()

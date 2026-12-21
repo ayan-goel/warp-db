@@ -112,6 +112,7 @@ QueryResult run(const Dataset& data, const TurnoverPlan& plan, const GpuOptions&
         result.offsets = download(ranges.offsets, selection.count + 1, stream);
         result.pairs = download(pairs, total, stream);
     }
+    result.stats.scratch_bytes = arena.scratch_bytes();
     result.stats.peak_bytes = arena.peak_bytes();
     result.stats.requested_bytes = arena.requested_bytes();
     result.stats.reserved_bytes = arena.capacity_bytes();

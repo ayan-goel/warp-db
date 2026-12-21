@@ -95,7 +95,7 @@ void exclusive_scan(const std::uint64_t* input, std::uint64_t* offsets, std::uin
     }
     // Reserve every level before launching so capacity errors leave no scan in flight.
     const auto bytes = scan_scratch_bytes(count);
-    auto* scratch = bytes ? arena.allocate<Word>(bytes / sizeof(Word)) : nullptr;
+    auto* scratch = bytes ? arena.scratch<Word>(bytes / sizeof(Word)) : nullptr;
     scan_level(input, offsets, count, scratch, stream.get());
 }
 

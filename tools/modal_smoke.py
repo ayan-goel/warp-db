@@ -24,7 +24,9 @@ image = (
 if modal.is_local():
     for name in ("CMakeLists.txt", "CMakePresets.json"):
         image = image.add_local_file(ROOT / name, f"{WORKDIR}/{name}")
-    for name in ("apps", "src", "include", "tests", "queries", "bench"):
+    for name in ("tools/sql.py", "tools/sql_bind.py"):
+        image = image.add_local_file(ROOT / name, f"{WORKDIR}/{name}")
+    for name in ("apps", "src", "include", "tests", "queries", "bench", "cluster"):
         image = image.add_local_dir(
             ROOT / name, f"{WORKDIR}/{name}",
             ignore=lambda path: path.suffix not in {".cpp", ".hpp", ".cu", ".cuh", ".sql", ".py"},
@@ -49,11 +51,16 @@ def smoke(benchmark: str = ""):
     if benchmark:
         return measure(benchmark)
 
+    subprocess.run([sys.executable, "tools/sql.py", "--query", "build/cuda-release/query",
+                    "--sql-file", "queries/turnover.sql", "--fixture", "join-skew",
+                    "--distribution", "concentrated", "--backend", "direct", "--verify",
+                    "--stream", "--device-budget-bytes", "8388608", "--explain", "json"],
+                   check=True, cwd=WORKDIR)
     # Keep instrumentation separate from randomized sweeps. The short cases
     # still exercise warp tails, multilevel scans, and repeated reuse.
-    for suite in ("tests", "arena", "scan", "selection", "query", "replay", "graph"):
+    for suite in ("tests", "arena", "scan", "selection", "query", "replay", "graph", "stream", "partition"):
         tools = ("memcheck", "initcheck", "racecheck", "synccheck")
-        for tool in tools if suite in ("scan", "selection", "query", "replay", "graph") else ("memcheck",):
+        for tool in tools if suite in ("scan", "selection", "query", "replay", "graph", "stream", "partition") else ("memcheck",):
             command = ["compute-sanitizer", "--tool", tool, "--error-exitcode", "1"]
             if tool == "memcheck":
                 command.extend(["--leak-check", "full"])
