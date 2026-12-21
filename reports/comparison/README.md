@@ -21,7 +21,7 @@ For ordered single-key input, the median fell from 244.66 ms with row assignment
 - [Worker diagnostics](worker.md) contain 2,304 block intervals across six launches.
 - The [run manifest](manifest.json) records the source commit, compiler flags and hardware. The tile sweep overrides the manifest's default block and tile sizes in each record.
 
-With the [Modal environment](../../README.md#first-gpu-check) configured, use a new output directory. This command requests a GPU.
+With the [Modal environment](../../README.md#reproduce-the-gpu-measurements) configured, use a new output directory. This command requests a GPU.
 
 ```sh
 .venv/bin/modal run tools/modal_smoke.py --suite comparison --output reports/reproduction

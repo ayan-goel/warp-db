@@ -27,7 +27,7 @@ The second attempt kept the query ID and all four shard digests. Each owner chec
 
 ## Recheck without GPUs
 
-After the [CPU build](../../README.md#run-the-cpu-reference), run the following from the repository root.
+After the [CPU build](../../README.md#run-locally), run the following from the repository root.
 
 ```sh
 .venv/bin/python bench/verify_cluster.py reports/dual/validation.json reports/recovery/validation.json

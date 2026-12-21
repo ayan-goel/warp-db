@@ -528,7 +528,7 @@ Use [Modal for GPU testing](docs/decisions/002-modal-gpu-testing.md). Run CUDA c
 
 The [M0 implementation](docs/decisions/003-cpu-reference.md) runs the typed turnover plan in `include/engine/cpu.hpp`. Its defaults match section 2. The CPU command emits an ordered JSON array. It defaults to `--fixture trades-small --backend cpu --limit 10`. For `join-skew`, choose `uniform` (default), `concentrated`, or `single-key`. Omit `--shuffle-seed` for ordered probes. An explicit unsigned 64-bit seed, including zero, shuffles probes only.
 
-Install the [test dependencies](README.md#run-the-cpu-reference) first. Use the `cpu-sanitize` preset in place of `cpu` for AddressSanitizer and UndefinedBehaviorSanitizer.
+Install the [test dependencies](README.md#run-locally) first. Use the `cpu-sanitize` preset in place of `cpu` for AddressSanitizer and UndefinedBehaviorSanitizer.
 
 ```bash
 cmake --preset cpu
@@ -551,7 +551,7 @@ The [recorded run](reports/streaming.json) used 32 batches for 10 MiB of input. 
 
 ### GPU validation
 
-The [Modal launcher](tools/modal_smoke.py) requests one T4. Run it with `.venv/bin/modal run tools/modal_smoke.py` after [environment setup](README.md#first-gpu-check). The [smoke test](docs/decisions/004-cuda-smoke.md) checks zero-length handling, transfers, kernel execution, and event reuse across warp and block boundaries. It runs alongside the CPU suites. A successful run also requires Compute Sanitizer memcheck to pass. The [M1 suite](docs/decisions/005-selection.md) also checks arena capacity, stable selection, signed projection and a hierarchical scan against CUB. It runs the four section 9 sanitizer tools on short scan and selection cases.
+The [Modal launcher](tools/modal_smoke.py) requests one T4. Run it with `.venv/bin/modal run tools/modal_smoke.py` after [environment setup](README.md#reproduce-the-gpu-measurements). The [smoke test](docs/decisions/004-cuda-smoke.md) checks zero-length handling, transfers, kernel execution, and event reuse across warp and block boundaries. It runs alongside the CPU suites. A successful run also requires Compute Sanitizer memcheck to pass. The [M1 suite](docs/decisions/005-selection.md) also checks arena capacity, stable selection, signed projection and a hierarchical scan against CUB. It runs the four section 9 sanitizer tools on short scan and selection cases.
 
 ```bash
 # Build and test inside the Modal worker

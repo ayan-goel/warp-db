@@ -6,7 +6,7 @@
 
 The [label job](https://modal.com/apps/ayan-goel/main/ap-iI6H8fOPLRn0XARbZbQurY) passed 1,000 randomized checks for both dense paths, four bounded Compute Sanitizer tools and 279 recorded query calls. The [label report](../reports/labels/README.md) separates logical pairs, active labels and weighted updates. Fewer updates gave mixed results, including a slower selective median and worse hot-tape p95. [Decision 017](decisions/017-label-multiplicity.md) keeps the variant opt-in. The same default tape had materially different times on separate workers. The [three-engine comparison](../reports/engines/README.md) uses only the shared allocation.
 
-The final source archive passed all 11 CPU tests in release and sanitizer configurations. Nine Python tests cover the data, numerical references, warp boundaries, dense exchange and corrupted records. The engine verifier replayed all input checksums and answers. All WarpDB Modal apps stopped. The meter read $0.69 before credits and $0 billed. The physical two-GPU link is unavailable through the topology probe. Repeat measurements across hosts before generalizing performance. Nsight remains deferred per [decision 009](decisions/009-profiling.md).
+Updated inbound setup links in the specification and earlier reports to match the product README. The final source archive passed all 11 CPU tests in release and sanitizer configurations. Nine Python tests cover the data, numerical references, warp boundaries, dense exchange and corrupted records. The engine verifier replayed all input checksums and answers. All WarpDB Modal apps stopped. The meter read $0.69 before credits and $0 billed. The physical two-GPU link is unavailable through the topology probe. Repeat measurements across hosts before generalizing performance. Nsight remains deferred per [decision 009](decisions/009-profiling.md).
 
 ## 2026-12-20 · Count label multiplicity before updating portfolios
 
@@ -153,7 +153,7 @@ Added an opt-in CUDA preset, device buffer and stream/event owners, and a [Modal
 
 ## 2026-12-20 · M0 CPU reference
 
-Implemented [the typed CPU plan](decisions/003-cpu-reference.md), two duplicate-preserving join strategies, checked integer aggregation, the JSON query command, and deterministic E1 fixtures. The [CPU instructions](../README.md#run-the-cpu-reference) reproduce the build and checks.
+Implemented [the typed CPU plan](decisions/003-cpu-reference.md), two duplicate-preserving join strategies, checked integer aggregation, the JSON query command, and deterministic E1 fixtures. The [CPU instructions](../README.md#run-locally) reproduce the build and checks.
 
 **Verification** · All five CTest suites passed in Release and under AddressSanitizer plus UndefinedBehaviorSanitizer on macOS arm64 with Apple Clang 21, CMake 4.0.3, Python 3.14.4, and DuckDB 2.0.1.
 
