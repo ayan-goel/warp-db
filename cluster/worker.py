@@ -9,6 +9,7 @@ import tempfile
 import time
 from pathlib import Path
 
+from . import nccl
 from .data import partials, reduce_groups, shard
 from .exchange import GROUPS, INPUTS, counts, transfer, validate
 from .wire import ANY, COORD, TIMEOUT, Peer, Stage
@@ -36,6 +37,10 @@ def execute(peer, args, root):
               {"host": socket.gethostname(), "device": args.device, "backend": args.backend,
                "pid": os.getpid()})
     plan = peer.receive(Stage.PLAN, COORD, rank)
+    if plan["transport"] not in ("host", "nccl"):
+        raise ValueError("unknown exchange transport")
+    if plan["transport"] == "nccl" and args.backend != "direct":
+        raise ValueError("NCCL requires the direct backend")
     source, joined = root / "source", root / "joined"
     source.mkdir()
     joined.mkdir()
@@ -50,7 +55,10 @@ def execute(peer, args, root):
         raise SystemExit(RETRY)
     matrix = peer.receive(Stage.INPUT_COUNTS, COORD, rank)
     validate(matrix, INPUTS, plan["fixture"], plan["exchange"])
-    transfer(peer, rank, matrix, INPUTS, files, joined)
+    if plan["transport"] == "nccl":
+        nccl.transfer(peer, args, plan, matrix, INPUTS, files, joined)
+    else:
+        transfer(peer, rank, matrix, INPUTS, files, joined)
 
     start = time.monotonic()
     files = partials(args, joined)
@@ -58,7 +66,10 @@ def execute(peer, args, root):
     peer.send(Stage.PARTIAL_COUNTS, rank, COORD, counts(files, (GROUPS,)))
     matrix = peer.receive(Stage.PARTIAL_COUNTS, COORD, rank)
     validate(matrix, (GROUPS,), plan["fixture"], plan["exchange"])
-    transfer(peer, rank, matrix, (GROUPS,), files, joined)
+    if plan["transport"] == "nccl":
+        nccl.transfer(peer, args, plan, matrix, (GROUPS,), files, joined)
+    else:
+        transfer(peer, rank, matrix, (GROUPS,), files, joined)
     start = time.monotonic()
     rows = reduce_groups(joined, rank, plan["fixture"])
     timings["merge_seconds"] = time.monotonic() - start

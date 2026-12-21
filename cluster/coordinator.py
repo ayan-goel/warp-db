@@ -7,6 +7,7 @@ import sys
 import time
 from contextlib import ExitStack
 
+from . import nccl
 from .data import verify
 from .exchange import GROUPS, INPUTS, relay, validate
 from .wire import ANY, COORD, RANKS, TIMEOUT, Peer, Stage, session_key
@@ -32,9 +33,11 @@ def register(stack, server, query, attempt, args):
             raise ValueError("unexpected rank registration")
         peers[peer.rank] = peer
         hosts[peer.rank] = info
+    shared = nccl.rendezvous(stack, hosts, query, attempt) if args.transport == "nccl" else None
     for rank in RANKS:
         peers[rank].send(Stage.PLAN, COORD, rank,
                          {"exchange": args.exchange, "fixture": args.fixture, "backend": args.backend,
+                          "transport": args.transport, "shared": shared,
                           "drop": args.inject_failure and attempt == 1 and rank == 1})
     return peers, hosts
 
@@ -65,12 +68,13 @@ def coordinate(server, args):
                     raise ConnectionError("injected rank 1 exit after input counts")
                 for r in RANKS:
                     peers[r].send(Stage.INPUT_COUNTS, COORD, r, matrix)
-                inputs = relay(peers, matrix, INPUTS, args.exchange)
+                transport = nccl.coordinate if args.transport == "nccl" else relay
+                inputs = transport(peers, matrix, INPUTS, args.exchange)
                 partials = [peers[r].receive(Stage.PARTIAL_COUNTS, r, COORD) for r in RANKS]
                 validate(partials, (GROUPS,), args.fixture, args.exchange)
                 for r in RANKS:
                     peers[r].send(Stage.PARTIAL_COUNTS, COORD, r, partials)
-                groups = relay(peers, partials, (GROUPS,), args.exchange)
+                groups = transport(peers, partials, (GROUPS,), args.exchange)
                 results = [peers[r].receive(Stage.RESULT, r, COORD) for r in RANKS]
                 rows = verify([result[0] for result in results], args.fixture)
                 # Only this boundary can publish after every rank has finished
@@ -79,6 +83,7 @@ def coordinate(server, args):
                     peers[r].send(Stage.ACK, COORD, r, None)
                 return {"query_id": query, "attempt": attempt, "fixture": args.fixture,
                         "exchange": args.exchange, "backend": args.backend, "ranks": hosts,
+                        "transport": args.transport,
                         "snapshot": snapshot, "input_counts": matrix, "partial_counts": partials,
                         "input_transfer": inputs, "partial_transfer": groups,
                         "rank_timings": [result[1] for result in results],

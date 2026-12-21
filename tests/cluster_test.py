@@ -3,16 +3,23 @@
 import json
 import os
 import secrets
+import shutil
 import socket
 import subprocess
 import sys
+import tempfile
 import unittest
-from contextlib import contextmanager
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from cluster.exchange import INPUTS, validate
+from cluster import nccl
+from cluster.data import partials, reduce_groups, shard, verify
+from cluster.exchange import GROUPS, INPUTS, counts, validate
 from cluster.wire import CHUNK, Peer, Stage, address
 
 
@@ -61,6 +68,57 @@ class Protocol(unittest.TestCase):
                 validate([[[count, 0], [3, 0]], [[3, 0], [2, 0]]], INPUTS, "trades-small", "shuffle")
 
 
+def copy_peer_files(engine, *args):
+    # Exercise orchestration only. Real collectives require two GPUs on Modal.
+    flags = dict(zip(args[::2], args[1::2]))
+    rank, path = flags["--rank"], flags["--directory"]
+    for src in range(2):
+        shutil.copyfile(path / f"send-{src}-{rank}.bin", path / f"recv-{rank}-{src}.bin")
+    sent = (path / f"send-{rank}-{1 - rank}.bin").stat().st_size
+    received = (path / f"recv-{rank}-{1 - rank}.bin").stat().st_size
+    return json.dumps(dict(rank=rank, sent_bytes=sent, received_bytes=received, nccl_version=1,
+                           rounds=(max(sent, received) + CHUNK - 1) // CHUNK))
+
+
+class Staging(unittest.TestCase):
+    def test_private_rendezvous(self):
+        hosts = {r: {"host": socket.gethostname(), "device": r} for r in range(2)}
+        with ExitStack() as stack:
+            name = nccl.rendezvous(stack, hosts, 10, 1)
+            with self.assertRaises(ValueError):
+                nccl.directory(SimpleNamespace(query=10, attempt=2), name, INPUTS)
+            hosts[1]["device"] = 0
+            with self.assertRaises(ValueError):
+                nccl.rendezvous(stack, hosts, 10, 1)
+
+    def test_control_plane(self):
+        with ExitStack() as stack:
+            hosts = {r: {"host": socket.gethostname(), "device": r} for r in range(2)}
+            args = [SimpleNamespace(rank=r, engine=ENGINE, backend="cpu") for r in range(2)]
+            links = [stack.enter_context(loopback()) for _ in args]
+            roots = [Path(stack.enter_context(tempfile.TemporaryDirectory())) for _ in args]
+            plan = dict(fixture="trades-small", exchange="shuffle", backend="cpu",
+                        shared=nccl.rendezvous(stack, hosts, 10, 1))
+            sources = [root / "source" for root in roots]
+            inputs = [shard(arg, plan, source)[1] for arg, source in zip(args, sources)]
+            stack.enter_context(patch.object(nccl, "helper", return_value="unused"))
+            stack.enter_context(patch.object(nccl, "native", side_effect=copy_peer_files))
+            pool = stack.enter_context(ThreadPoolExecutor(max_workers=2))
+            for tables in (INPUTS, (GROUPS,)):
+                files = inputs if tables == INPUTS else [partials(a, d) for a, d in zip(args, roots)]
+                matrix = [counts(f, tables) for f in files]
+                tasks = [pool.submit(nccl.transfer, links[r][0], args[r], plan, matrix,
+                                     tables, files[r], roots[r]) for r in range(2)]
+                metrics = nccl.coordinate([link[1] for link in links], matrix, tables, "shuffle")
+                for task in tasks:
+                    task.result()
+                self.assertEqual(metrics["relay_body_bytes"], 0)
+                self.assertGreater(metrics["peer_payload_bytes"], 0)
+            result = verify([reduce_groups(d, i, "trades-small") for i, d in enumerate(roots)],
+                            "trades-small")
+            self.assertEqual([row["turnover"] for row in result], [940, 540])
+
+
 class Integration(unittest.TestCase):
     def launch(self, fixture, exchange, retry=False):
         cmd = [sys.executable, "-m", "cluster", "local", "--engine", ENGINE,
@@ -72,6 +130,7 @@ class Integration(unittest.TestCase):
         # One JSON object rules out publication from a failed attempt.
         result = json.loads(proc.stdout)
         self.assertIs(result["verified"], True)
+        self.assertEqual(result["transport"], "host")
         self.assertEqual(result["attempt"], 2 if retry else 1)
         self.assertEqual(len(result["failures"]), int(retry))
         return result

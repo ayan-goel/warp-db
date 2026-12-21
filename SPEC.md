@@ -12,7 +12,7 @@ Build a columnar query engine with three ways to run the same physical plan. Use
 
 **First demo** Run the same join over two datasets with the same row counts and total matches. Distribute matches evenly in one dataset and concentrate them on a few probe rows in the other. Show how long the slowest workers stay busy, then change the work assignment without changing the answer.
 
-The [CPU commands](#cpu-commands) are implemented. GPU execution supports the reference plan. The two-rank worker protocol runs on CPU loopback. Multi-GPU verification is next. No GPU performance numbers are assumed.
+The [CPU commands](#cpu-commands) are implemented. GPU execution supports the reference plan. The two-rank worker protocol runs on CPU loopback. GPU exchange and recovery launchers are ready for validation. No GPU performance numbers are assumed.
 
 ## Contents
 
@@ -577,6 +577,12 @@ compute-sanitizer --tool synccheck ./build/cuda-release/gpu_tests --case diamond
 ```
 
 `--backend all` is a verification convenience. Timing runs enumerate explicit modes. Reject an unknown option, unsupported backend or invalid policy pairing. Return a nonzero exit status on incorrect results, skipped mandatory hardware coverage or execution errors. Keep machine-readable results on standard output and diagnostics on standard error.
+
+### GPU exchange checks
+
+From a clean checkout with the Modal environment active, choose fresh output directories. Run `.venv/bin/modal run -m tools.modal_cluster --hosts 1 --output reports/dual` first. Check both strategies and all four fixtures against a verified single-device execution. The [optional NCCL path](docs/decisions/012-gpu-transport.md) uses grouped sends and receives between two devices on the same host and host staging between operators. When compiled, repeat the entire matrix with that transport. The private TCP relay is always exercised.
+
+Run `.venv/bin/modal run -m tools.modal_cluster --hosts 2 --output reports/recovery` for the separate-host topology. A [launcher](tools/modal_cluster.py) checks disjoint Linux workers, drives rank startup and records the topology and attempt traces. Each invocation requests two GPUs total.
 
 ### Two-host demonstration for R4
 

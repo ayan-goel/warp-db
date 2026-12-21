@@ -11,6 +11,7 @@ from pathlib import Path
 
 from .coordinator import coordinate, listen
 from .data import BACKENDS, FIXTURES, STRATEGIES
+from .nccl import helper
 from .wire import RANKS, TIMEOUT, address, session_key
 from .worker import worker
 
@@ -50,6 +51,7 @@ def main():
         if role != "worker":
             cmd.add_argument("--fixture", choices=FIXTURES, default="trades-small")
             cmd.add_argument("--exchange", choices=STRATEGIES, default="shuffle")
+            cmd.add_argument("--transport", choices=("host", "nccl"), default="host")
             cmd.add_argument("--inject-failure", action="store_true")
         if role == "coordinator":
             cmd.add_argument("--listen", type=address, required=True)
@@ -58,10 +60,14 @@ def main():
             cmd.add_argument("--rank", type=int, choices=RANKS, required=True)
             cmd.add_argument("--device", type=int, default=0)
     args = parser.parse_args()
+    if args.role != "worker" and args.transport == "nccl" and args.backend != "direct":
+        parser.error("NCCL requires --backend direct")
     if args.role != "coordinator":
         args.engine = args.engine.resolve()
         if not args.engine.is_file() or not os.access(args.engine, os.X_OK):
             parser.error("expected an executable rank engine")
+    if args.role == "local" and args.transport == "nccl":
+        helper(args.engine)
     if args.role == "worker":
         session_key()
         if args.device < 0:

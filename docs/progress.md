@@ -1,6 +1,12 @@
 # WarpDB progress
 
-**Current stage** · M7 verified on one T4. M8 and M9 have CPU loopback coverage.
+**Current stage** · GPU exchange and two-host validation ready to run.
+
+## 2026-12-20 · Transport integration and sanitizer checks
+
+All 30 bounded Compute Sanitizer invocations in the [single-T4 run](https://modal.com/apps/ayan-goel/main/ap-20yBNKtSJu1eQI5l0CZi1J) completed with zero reported errors or hazards. This covers memcheck, initcheck, racecheck and synccheck for streaming and GPU partitioning.
+
+Added an optional one-host NCCL helper and [two GPU validation topologies](decisions/012-gpu-transport.md). Both CPU presets passed nine tests each. The loopback suite includes a file-copy stand-in for the NCCL handshake. Native peer transfer and separate-host execution still require Modal.
 
 ## 2026-12-20 · CUPTI capture, streaming SQL and rank exchange
 

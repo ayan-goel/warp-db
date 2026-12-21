@@ -1,0 +1,85 @@
+"""Run one-host or two-host GPU validation from a recorded checkout."""
+
+import json
+from pathlib import Path
+import secrets
+import socket
+import subprocess
+
+import modal
+
+from tools import cluster_checks as checks
+from tools.modal_smoke import CUDA_IMAGE, ROOT, image
+
+app = modal.App("warpdb-exchange")
+LIMITS = dict(image=image, cpu=(2, 4), memory=(4096, 12288), timeout=600,
+              retries=0, max_containers=1)
+PRIVATE = dict(**LIMITS, region="us-east", cloud="aws", i6pn=True)
+CASES = (("broadcast", False), ("shuffle", False), ("shuffle", True))
+
+
+@app.function(gpu="T4:2", **LIMITS)
+def single_node():
+    return checks.dual()
+
+
+@app.function(gpu="T4", **PRIVATE)
+def leader(queue):
+    node = checks.prepare(1)
+    expected = checks.oracle("concentrated")
+    peer = queue.get(partition="ready", timeout=180)
+    # Separate Linux boot identities and GPU models distinguish two machines
+    # from two workers placed on the same host.
+    if (node["boot_digest"] == peer["boot_digest"] or node["host"] == peer["host"]
+            or node["gpus"][0].split(",")[0] == peer["gpus"][0].split(",")[0]):
+        raise RuntimeError("distinct GPU hosts could not be verified")
+    address = socket.getaddrinfo("i6pn.modal.local", None, socket.AF_INET6)[0][4][0]
+    runs = []
+    for index, (strategy, retry) in enumerate(CASES):
+        endpoint = f"{address}:{7300 + index}"
+        # The short-lived queue carries rendezvous data only. Never put
+        # session credentials or the private address in a saved result.
+        key = secrets.token_hex(32)
+        queue.put((endpoint, key), partition="start")
+        result = checks.coordinate(endpoint, key, strategy, retry)
+        checks.validate(result, expected, retry)
+        if [result["ranks"][r]["host"] for r in ("0", "1")] != [node["host"], peer["host"]]:
+            raise RuntimeError("rank map disagrees with worker registration")
+        runs.append(result)
+    return {"nodes": [node, peer], "runs": runs, "single_gpu_verified": True}
+
+
+@app.function(gpu="L4", **PRIVATE)
+def follower(queue):
+    queue.put(checks.prepare(1), partition="ready")
+    for _ in CASES:
+        endpoint, key = queue.get(partition="start", timeout=180)
+        checks.worker(endpoint, 1, key)
+
+
+def separate_nodes():
+    with modal.Queue.ephemeral() as queue:
+        other = follower.spawn(queue)
+        try:
+            results = leader.remote(queue)
+            other.get(timeout=90)
+            return results
+        except BaseException:
+            # A failed coordinator cannot consume another worker attempt.
+            other.cancel(terminate_containers=True)
+            raise
+
+
+@app.local_entrypoint()
+def main(output: str, hosts: int = 1):
+    directory = Path(output)
+    if hosts not in (1, 2) or directory.exists():
+        raise ValueError("choose one or two hosts and a new output directory")
+    if subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT):
+        raise RuntimeError("commit or isolate changes before recording validation")
+    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    result = single_node.remote() if hosts == 1 else separate_nodes()
+    result.update(commit=commit, image=CUDA_IMAGE, hosts=hosts)
+    directory.mkdir(parents=True)
+    (directory / "validation.json").write_text(json.dumps(result, indent=2) + "\n")
+    print(f"Verified {len(result['runs'])} distributed executions on {hosts} host(s).")
