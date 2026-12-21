@@ -5,12 +5,15 @@ import sys
 
 if __package__:
     from .report import LABELS, load
+    from .chart import draw
 else:
     from report import LABELS, load
+    from chart import draw
 
 
 def write(directory):
     info, stats = load(directory)
+    chart = {}
     lines = [
         "# Repeated queries on a fixed snapshot", "",
         "[Hardware](manifest.json) · [Inputs and answers](cases.json) · [Raw samples](engines.jsonl) · "
@@ -31,6 +34,7 @@ def write(directory):
                      f"{setup['WarpDB pinned']:.3f} | {setup['WarpDB resident']:.3f} |")
     lines += [
         "", "## Engine comparison", "",
+        "![Pinned host query medians](comparison.svg)", "",
         "One T4 and four CPU cores on Modal. DuckDB uses four threads. WarpDB uses compiled "
         "queries, DuckDB uses prepared SQL and cuDF uses dataframe expressions. Tape rows use "
         "symbol preaggregation for WarpDB and the lower observed median across both plans for each "
@@ -43,7 +47,9 @@ def write(directory):
         columns = ["WarpDB pinned", "DuckDB", "cuDF", "WarpDB resident", "cuDF resident"]
         values = [min(stats[case, key][0] for key in (k, k + " join") if (case, key) in stats)
                   for k in columns]
+        chart[case] = values[:3]
         lines.append(f"| {label} | " + " | ".join(f"{value:.4f}" for value in values) + " |")
+    draw(directory / "comparison.svg", LABELS, chart, pinned=True)
     lines += [
         "", "## Per-plan statistics", "",
         "The first call for each plan shares process state. Five warmups precede 30 measured "

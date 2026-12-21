@@ -486,11 +486,11 @@ Report median, p95, mean and spread per engine and plan. The primary table choos
 
 [Decision 018](docs/decisions/018-prepared.md) defines explicit prepared handles for repeated turnover, Q3-derived and Q6-derived queries. Both paths allocate the working arena once. Pinned input incurs a full upload on every execution. Resident input incurs the upload during preparation. Each query recomputes the result. [The bindings](bench/engines/prepared.py) use a private snapshot on the current GPU and require explicit close before switching devices. Recreate the plan to change its input. Pinned snapshots are limited to 256 MiB per handle.
 
-Run `.venv/bin/modal run -m tools.modal_perf --suite reuse --output /tmp/warpdb-reuse` on a clean commit. Include preparation costs, first calls, median, p95 and matched controls. Keep the separate timing boundaries visible.
+Run `.venv/bin/modal run -m tools.modal_perf --suite reuse --output /tmp/warpdb-reuse` on a clean commit. Include preparation costs, first calls, median, p95 and matched controls. Keep the separate timing boundaries visible. The [54-configuration comparison](reports/reuse/README.md) measured 1.35× to 2.11× lower median query time with pinned uploads and resource reuse across seven inputs.
 
 ### Prepared rank output
 
-The [direct partials experiment](docs/decisions/019-direct-partials.md) bypasses local sorting for the bounded portfolio domain. Compare the original dense exchange, pinned input and resident input on the same pair of T4s with `.venv/bin/modal run -m tools.modal_perf --suite shards --output /tmp/warpdb-shards`. Check every rank's sums and counts before measuring, then verify the global answer after every call. A one-host scaling measurement cannot establish cross-host speedup.
+The [direct partials experiment](docs/decisions/019-direct-partials.md) bypasses local sorting for the bounded portfolio domain. Compare the original dense exchange, pinned input and resident input on the same pair of T4s with `.venv/bin/modal run -m tools.modal_perf --suite shards --output /tmp/warpdb-shards`. Check every rank's sums and counts before measuring, then verify the global answer after every call. The [measured comparison](reports/shards/README.md) achieved a 1.615× speedup with pinned input and 0.955× with resident input. A one-host scaling measurement cannot establish cross-host speedup.
 
 ### Timing and reporting protocol
 

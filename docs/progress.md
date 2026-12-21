@@ -1,6 +1,12 @@
 # WarpDB progress
 
-**Current stage** · Measuring the effect of removing local portfolio ordering and reusing snapshots.
+**Current stage** · Prepared paths measured on one and two T4s. Investigating the remaining large scan bottleneck.
+
+## 2026-12-20 · Repeated-query performance and local scaling
+
+Rechecked [all 54 configurations](../reports/reuse/README.md), including 1,620 timed observations, against seven reconstructed datasets and single-threaded DuckDB. Pinned uploads with resource reuse lowered all seven medians by factors of 1.35–2.11. The four-million-line Q6 derivative took 11.08 ms from pinned input versus 0.308 ms from resident input and 6.87 ms for DuckDB. Investigate a smaller transfer representation for this scan.
+
+The [two-T4 job](https://modal.com/apps/ayan-goel/main/ap-zJZSyZokSGr06u1DHDvYNr) passed the prepared tests, randomized tape checks and four sanitizer tools. [All 270 measured queries](../reports/shards/README.md) matched the reference. Pinned input scaled from 5.185 to 3.210 ms. Resident input regressed from 0.839 to 0.879 ms. Keep both boundaries visible and avoid a general two-GPU routing rule.
 
 ## 2026-12-20 · Eliminate local sorting before the global merge
 
