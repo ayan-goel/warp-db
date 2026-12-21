@@ -53,6 +53,8 @@ if(WARPDB_CUDA)
         target_link_libraries(nccl_exchange PRIVATE CUDA::cudart ${NCCL_LIBRARY})
     endif()
     add_library(warpdb_analytics SHARED
+        src/plan/host_merge.cpp
+        src/cuda/analytics/host_rank.cu
         src/cuda/analytics/bridge.cpp
         src/cuda/analytics/fast_tape.cu
         src/cuda/analytics/fast_orders.cu
@@ -94,7 +96,7 @@ if(BUILD_TESTING)
         target_link_libraries(gpu_tests PRIVATE warpdb_gpu)
         add_test(NAME cuda_round_trip COMMAND gpu_tests)
         set_tests_properties(cuda_round_trip PROPERTIES TIMEOUT 60)
-        foreach(suite IN ITEMS analytics tape prepared fast_tape fast_orders fast_scan grouped_orders)
+        foreach(suite IN ITEMS analytics tape prepared fast_tape fast_orders fast_scan grouped_orders host_rank)
             add_executable(gpu_${suite} tests/cuda/${suite}.cpp)
             target_link_libraries(gpu_${suite} PRIVATE warpdb_analytics)
             add_test(NAME cuda_${suite} COMMAND gpu_${suite})
@@ -123,6 +125,10 @@ if(BUILD_TESTING)
         target_link_libraries(test_${suite} PRIVATE warpdb_cpu)
         add_test(NAME ${suite} COMMAND test_${suite})
     endforeach()
+
+    add_executable(test_host_merge tests/host_merge.cpp src/plan/host_merge.cpp)
+    target_link_libraries(test_host_merge PRIVATE warpdb_cpu)
+    add_test(NAME host_merge COMMAND test_host_merge)
 
     # Prefer the checkout's isolated DuckDB installation. A missing oracle must
     # fail validation instead of silently narrowing coverage to C++ comparisons.

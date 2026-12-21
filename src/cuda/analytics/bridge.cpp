@@ -1,4 +1,5 @@
 #include "prepared.hpp"
+#include "host_rank.hpp"
 
 #include <algorithm>
 #include <cstddef>
@@ -135,6 +136,16 @@ extern "C" int fast_orders(warpdb::Customers customers, warpdb::Orders orders,
     return invoke([&] {
         if (!out) throw std::invalid_argument("missing orders handle");
         *out = warpdb::analytics::prepare_fast_orders(customers, orders, lines, resident).release();
+        return 0;
+    });
+}
+
+extern "C" int prepare_host(const warpdb::Tape* tape, bool resident, bool packed,
+                            Prepared** out) noexcept {
+    return invoke([&] {
+        if (!out || !tape) throw std::invalid_argument("missing host rank handle");
+        auto prepare = packed ? warpdb::analytics::prepare_packed_rank : warpdb::analytics::prepare_host_rank;
+        *out = prepare(*tape, resident).release();
         return 0;
     });
 }

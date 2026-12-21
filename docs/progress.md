@@ -1,6 +1,12 @@
 # WarpDB progress
 
-**Current stage** · Measuring the private transport for multi-host performance.
+**Current stage** · Testing cross-host rank outputs, exact merging and direct networking.
+
+## 2026-12-21 · Prepare the cross-host data path
+
+The [east T4 probe](https://modal.com/apps/ayan-goel/main/ap-cK5jjbykk63UBO4i7AFV56) timed out. Two US West A10 workers connected directly, but the [first check](https://modal.com/apps/ayan-goel/main/ap-p95KmkDOzFeV3A8tM7vNKM) assumed one receive filled an entire frame. A [four-container probe](https://modal.com/apps/ayan-goel/main/ap-RrCDKR3w5j2MlyXJZDYvyw) read until complete and found just two distinct Linux boot identities. Select one worker per distinct host and GPU for timing.
+
+Added [dense and packed GPU output](decisions/031-host-rank.md), [snapshot checks](decisions/032-host-data.md) and [global selection](decisions/033-host-merge.md). Standalone merge, sanitizer and CPU data checks passed. The 25,165,824-trade input reaches 125,315 matches on a portfolio globally, but no two-way shard exceeds 62,881. Next run the GPU gates and benchmark the same snapshots across private links.
 
 ## 2026-12-21 · Simplify the GPU count chart
 

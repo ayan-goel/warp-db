@@ -666,6 +666,10 @@ python -m cluster worker --coordinator "$HOST:7300" --engine build/cuda-release/
 
 The coordinator emits one JSON record with both attempts, topology, shard digests, counts, transfer metrics and verified rows. Keep fault injection separate from performance measurements.
 
+### Cross-host trade query
+
+Use [reproducible snapshots](docs/decisions/032-host-data.md) on separate Linux workers for the cross-host timing study. Keep a full DuckDB result and validate all local slots against each independent shard query. Use the [GPU rank exporter](docs/decisions/031-host-rank.md) to return either 4,096 full sums and counts or one checked 48-bit turnover and 16-bit count pair per portfolio. Decode each partial before summation. The [global CPU merge](docs/decisions/033-host-merge.md) must preserve ties, duplicate contributions and counts exceeding the packed local limit. Never apply the limit to an incomplete portfolio.
+
 ### Benchmark records
 
 Each JSONL record contains `run_id`, `commit`, `hardware_id`, `query_id`, `plan_hash`, `backend`, `policy`, `seed`, `distribution`, `iteration`, `input_rows`, `matches`, `device_ms`, `end_to_end_ms`, `peak_device_bytes`, `verified` and `status`. Link a separate manifest with immutable machine and build configuration. Preserve failed records and never count them as timing wins.
