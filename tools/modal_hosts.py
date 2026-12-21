@@ -66,7 +66,7 @@ def worker(queue, slot):
     assignment = queue.get(partition=f"assign-{slot}", timeout=135)
     if assignment is None:
         return
-    rank, width, secret, blocks = assignment
+    rank, width, secret, blocks, seed = assignment
     print(f"Building rank {rank} of {width}", flush=True)
     build(rank, node, blocks)
     from bench.engines.host_link import connect
@@ -76,7 +76,7 @@ def worker(queue, slot):
         from bench.engines.host_runner import run
     with ExitStack() as stack:
         peers = connect(stack, queue, rank, width, secret)
-        result = run(rank, width, peers)
+        result = run(rank, width, peers, seed) if blocks else run(rank, width, peers)
     if identify() != initial:
         raise ValueError("worker identity changed during execution")
     return node, gzip.compress(json.dumps(result, allow_nan=False).encode()) if rank == 0 else None
@@ -111,7 +111,7 @@ def select(queue, candidates, wanted):
     return chosen[:width]
 
 
-def launch(candidates, wanted, blocks):
+def launch(candidates, wanted, blocks, seed):
     with modal.Queue.ephemeral() as queue:
         calls = {}
         try:
@@ -126,7 +126,7 @@ def launch(candidates, wanted, blocks):
                 calls[slot].cancel(terminate_containers=True)
                 del calls[slot]
             for rank, slot in enumerate(selected):
-                queue.put((rank, len(selected), secret, blocks), partition=f"assign-{slot}")
+                queue.put((rank, len(selected), secret, blocks, seed), partition=f"assign-{slot}")
             results = []
             for slot in selected:
                 results.append(calls[slot].get(timeout=560))
@@ -138,20 +138,23 @@ def launch(candidates, wanted, blocks):
 
 
 @app.local_entrypoint()
-def main(output: str, candidates: int = 8, hosts: int = 4, blocks: bool = False):
+def main(output: str, candidates: int = 8, hosts: int = 4, blocks: bool = False, holdout: bool = False):
     from bench.engines.host_evidence import load
     dest = Path(output)
+    if holdout and not blocks:
+        raise ValueError("holdout requires --blocks")
+    seed = 50 if holdout else 42
     if hosts not in (2, 4, 8) or not hosts <= candidates <= LIMIT or dest.exists():
         raise ValueError("choose 2, 4 or 8 hosts, at most ten candidates and a fresh output path")
     if text("git", "-C", ROOT, "status", "--porcelain"):
         raise ValueError("record from a clean checkout")
     commit = text("git", "-C", ROOT, "rev-parse", "HEAD")
     start = time.monotonic()
-    nodes, (cases, samples) = launch(candidates, hosts, blocks)
-    meta = dict(commit=commit, image=CUDA_IMAGE, blocks=blocks, certified=blocks,
+    nodes, (cases, samples) = launch(candidates, hosts, blocks, seed)
+    meta = dict(commit=commit, image=CUDA_IMAGE, blocks=blocks, certified=blocks, pipeline=blocks,
                 width=len(nodes), nodes=nodes, route="i6pn",
                 scales=sorted({int(key.split("/")[0]) for key in cases}),
-                seed=42, warmups=5, rounds=30, remote_seconds=time.monotonic()-start)
+                seed=seed, warmups=5, rounds=30, remote_seconds=time.monotonic()-start)
     dest.mkdir(parents=True)
     for name, data in (("manifest", meta), ("cases", cases)):
         (dest / f"{name}.json").write_text(json.dumps(data, indent=2, allow_nan=False) + "\n")

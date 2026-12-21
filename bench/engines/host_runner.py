@@ -1,8 +1,8 @@
 """Coordinator clock around complete distributed requests, including the merge."""
 
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
 import random
-import struct
 from time import perf_counter_ns as clock
 
 import numpy as np
@@ -10,12 +10,11 @@ import numpy as np
 from .host_data import snapshot
 from .host_evidence import matrix
 from .host_plan import prepare
+from .host_pipeline import TIME, pipeline, receive
 from .native import Native
 
-TIME = struct.Struct("<Q")
 
-
-def issue(peers, command, plan, width, batch):
+def issue(peers, command, plan, width, batch, pool=None):
     if width == 1 and hasattr(plan, "run"):
         start = clock()
         answers = [plan.run() for _ in range(batch)]
@@ -26,30 +25,36 @@ def issue(peers, command, plan, width, batch):
     for peer in peers[:width-1]:
         peer.send(command)
     rows = np.empty((batch, width, plan.words), dtype=np.uint64)
-    local = clock()
-    for result in rows:
-        plan.execute(result[0])
-    durations = [(clock() - local) / 1e6]
-    for index, peer in enumerate(peers[:width-1], 1):
-        for result in rows:
-            data = peer.receive(plan.words * 8 + TIME.size)
-            result[index] = np.frombuffer(data, dtype="<u8", offset=TIME.size)
-        durations.append(TIME.unpack_from(data)[0] / 1e6)
-    begin = clock()
-    answers = [plan.merge(result) for result in rows]
-    end = clock()
-    timing = dict(ms=(end - start)/1e6, rank_ms=durations, merge_ms=(end - begin)/1e6)
-    if b"/cert/" in command:
+    if b"/stream" in command:
+        answers, ranks, merge = pipeline(pool, peers[:width-1], plan, rows)
+    else:
+        answers, ranks, merge = sequential(peers[:width-1], plan, rows)
+    timing = dict(ms=(clock() - start)/1e6, rank_ms=ranks, merge_ms=merge)
+    if b"cert/" in command:
         # If a missing contribution can still win, recompute the entire
         # immutable batch with full replies. Charge both passes to this call.
         timing["fallback"] = any(answer is None for answer in answers)
         if timing["fallback"]:
-            retry = command.replace(b"/cert/", b"/packed/")
-            answers, extra = issue(peers, retry, plan.full, width, batch)
+            retry = command.replace(b"/stream-cert/", b"/stream/").replace(b"/cert/", b"/packed/")
+            answers, extra = issue(peers, retry, plan.full, width, batch, pool)
             timing["ms"] = (clock() - start)/1e6
             timing["merge_ms"] += extra["merge_ms"]
-            timing["rank_ms"] = [a+b for a, b in zip(durations, extra["rank_ms"])]
+            timing["rank_ms"] = [a+b for a, b in zip(ranks, extra["rank_ms"])]
     return answers, timing
+
+
+def sequential(peers, plan, rows):
+    local = clock()
+    for result in rows:
+        plan.execute(result[0])
+    durations = [(clock() - local) / 1e6]
+    for index, peer in enumerate(peers, 1):
+        for result in rows:
+            elapsed = receive(peer, result[index])
+        durations.append(elapsed)
+    begin = clock()
+    answers = [plan.merge(result) for result in rows]
+    return answers, durations, (clock() - begin)/1e6
 
 
 def serve(peer, plans):
@@ -76,6 +81,11 @@ def measure(scale, data, peers, plans, details, cases, samples):
         if message["checksum"] != data.checksum:
             raise ValueError("different snapshots across ranks")
         records.append(message["plans"])
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        compare(scale, data, peers, plans, records, cases, samples, pool)
+
+
+def compare(scale, data, peers, plans, records, cases, samples, pool):
     order = list(plans)
     rng = random.Random(42)
     for iteration in range(-6, 30):
@@ -84,7 +94,7 @@ def measure(scale, data, peers, plans, details, cases, samples):
         rng.shuffle(order)
         for name in order:
             plan, width, batch = plans[name]
-            answers, times = issue(peers, name.encode(), plan, width, batch)
+            answers, times = issue(peers, name.encode(), plan, width, batch, pool)
             if any(rows != data.answer for rows in answers):
                 raise ValueError(f"global answer mismatch for {scale}/{name}")
             key = f"{scale}/{name}"

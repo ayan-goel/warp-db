@@ -11,12 +11,12 @@ BLOCKS = 8
 GROUPS = 4096
 
 
-def block(index):
+def block(index, seed=42):
     if type(index) is not int or index not in range(BLOCKS):
         raise ValueError("invalid trade block index")
     # Vary only the trades. A single fixed label relation preserves join
     # multiplicity when independently generated blocks are concatenated.
-    config = TapeConfig(rows=ROWS, seed=42 + index)
+    config = TapeConfig(rows=ROWS, seed=seed + index)
     tables = tape(config)
     tables["labels"] = tape(TapeConfig())["labels"]
     bound = turnover_bound(tables)

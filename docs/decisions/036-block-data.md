@@ -1,6 +1,6 @@
 # 036 · Bound multi-host inputs with independent trade blocks
 
-Accepted · 2026-12-21
+Accepted · 2026-12-21 · [039](039-host-pipeline.md) adds a second set of trade seeds.
 
 ## Context
 

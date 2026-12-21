@@ -34,15 +34,20 @@ class Link(unittest.TestCase):
         return Channel(local, b"k" * 32, rank, True), Channel(remote, remote_key, rank, False)
 
     def test_batch(self):
+        for cmd in ("test", "4/resident/stream/8"):
+            with self.subTest(cmd=cmd):
+                self.batch(cmd)
+
+    def batch(self, cmd):
         plans = [Partial(i) for i in range(4)]
-        with ThreadPoolExecutor(3) as pool:
+        with ThreadPoolExecutor(4) as pool:
             peers, workers = [], []
             for i in range(1, 4):
                 leader, worker = self.pair(i)
                 peers.append(leader)
-                workers.append(pool.submit(serve, worker, {"test": (plans[i], 4, 8)}))
+                workers.append(pool.submit(serve, worker, {cmd: (plans[i], 4, 8)}))
             try:
-                results, timing = issue(peers, b"test", plans[0], 4, 8)
+                results, timing = issue(peers, cmd.encode(), plans[0], 4, 8, pool)
                 self.assertEqual(len(timing["rank_ms"]), 4)
                 for i, row in enumerate(results, 1):
                     self.assertEqual(row, [i, 100+i, 200+i, 300+i])
@@ -54,16 +59,23 @@ class Link(unittest.TestCase):
                 worker.result()
 
     def test_inconclusive_batch(self):
+        for fmt in ("cert", "stream-cert"):
+            with self.subTest(fmt=fmt):
+                self.inconclusive(fmt)
+
+    def inconclusive(self, fmt):
         leader, remote = self.pair()
         summary, full = Partial(0), Partial(0)
         summary.full = full
         summary.merge = lambda rows: None
         first, second = Partial(1), Partial(1)
-        plans = {"2/pinned/cert/8": (first, 2, 8), "2/pinned/packed/8": (second, 2, 8)}
-        with ThreadPoolExecutor(1) as pool:
+        request = f"2/pinned/{fmt}/8"
+        full_request = "2/pinned/stream/8" if fmt == "stream-cert" else "2/pinned/packed/8"
+        plans = {request: (first, 2, 8), full_request: (second, 2, 8)}
+        with ThreadPoolExecutor(2) as pool:
             worker = pool.submit(serve, remote, plans)
             try:
-                rows, timing = issue([leader], b"2/pinned/cert/8", summary, 2, 8)
+                rows, timing = issue([leader], request.encode(), summary, 2, 8, pool)
                 self.assertTrue(timing["fallback"])
                 self.assertEqual(rows, [[i, i+100] for i in range(1, 9)])
                 self.assertEqual([p.calls for p in (first, second, summary, full)], [8]*4)

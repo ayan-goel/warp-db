@@ -29,7 +29,7 @@ def ownership(width, rank):
     return range(size * rank, size * (rank + 1))
 
 
-def variants(width, certified):
+def variants(width, certified, pipeline):
     yield "cpu", 1
     yield "dense", 1
     if width > 1:
@@ -40,6 +40,9 @@ def variants(width, certified):
     if certified and width > 1:
         yield "cert", 1
         yield "cert", 8
+        if pipeline:
+            yield "stream", 8
+            yield "stream-cert", 8
 
 
 class Bank(Export):
@@ -77,12 +80,12 @@ class Staged(Export):
             np.sum(self.rows, axis=0, out=out)
 
 
-def register(stack, engine, rank, widths):
+def register(stack, engine, rank, widths, seed):
     owned = {i for w in widths if rank < w for i in ownership(w, rank)}
     parts, costs, hashes, totals = {}, {}, [], []
     for index in range(BLOCKS):
         print(f"Rank {rank} verifying block {index}", flush=True)
-        data = block(index)
+        data = block(index, seed)
         hashes.append(data.checksum)
         totals.append(data.totals)
         if index in owned:
@@ -101,11 +104,11 @@ def register(stack, engine, rank, widths):
     return parts, costs, hashes, totals
 
 
-def run(rank, width, peers):
+def run(rank, width, peers, seed):
     widths = [w for w in WIDTHS if w <= width]
     cases, samples, plans, details = {}, [], {}, {}
     with ExitStack() as stack:
-        parts, costs, hashes, totals = register(stack, Native(), rank, widths)
+        parts, costs, hashes, totals = register(stack, Native(), rank, widths, seed)
         data = SimpleNamespace(checksum=digest(hashes), answer=combine(totals)[0])
         for w in widths:
             if rank >= w:
@@ -115,7 +118,11 @@ def run(rank, width, peers):
             for mode in ("pinned", "resident"):
                 inputs = [parts[i, mode] for i in ids]
                 cache = {}
-                for codec, batch in variants(w, True):
+                for codec, batch in variants(w, True, True):
+                    # Overlap changes coordinator scheduling alone. Reuse the
+                    # exact same prepared reduction and worker-side codecs.
+                    if codec in ("stream", "stream-cert"):
+                        cache[codec] = cache["packed" if codec == "stream" else "cert"]
                     if codec == "cert" and codec not in cache:
                         # The same checked packed GPU plan supplies both paths.
                         # Only the CPU summary and the reply differ.
@@ -160,7 +167,7 @@ def validate_blocks(meta, cases):
             continue
         subset = [digest([parts[i] for i in ownership(w, rank)]) for rank in range(w)]
         for mode in ("pinned", "resident"):
-            for codec, count in variants(w, meta.get("certified", False)):
+            for codec, count in variants(w, meta.get("certified", False), meta.get("pipeline", False)):
                 key = f"{SCALE}/{w}/{mode}/{codec}/{count}"
                 row = cases[key]
                 if (row["blocks"] != parts or row["checksum"] != digest(parts)
@@ -170,10 +177,10 @@ def validate_blocks(meta, cases):
     return expected
 
 
-def verify_blocks(cases):
+def verify_blocks(cases, seed):
     totals, digests = [], []
     for index in range(BLOCKS):
-        data = block(index)
+        data = block(index, seed)
         digests.append(data.checksum)
         totals.append(data.totals)
         del data

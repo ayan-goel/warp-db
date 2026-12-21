@@ -1,6 +1,10 @@
 # WarpDB progress
 
-**Current stage** · Exact sparse replies and matched one-host controls
+**Current stage** · Pipelined batch exchange and independent inputs
+
+## 2026-12-21 · Overlap reply processing with coordinator GPU work
+
+Added a [single receiver and per-query merge](decisions/039-host-pipeline.md) for batches, with and without candidate summaries. Preserved sequential comparisons. Fixed the holdout before measurement at seeds 50 through 57. The [block report](../reports/blocks/README.md) documents the original dense baseline and staged control. Both local builds passed 14/14 CPU tests on the certificate implementation. The 31 local Python tests passed, including ordered overlap and fallback. Next run the independent snapshot and validate all distributions and answers.
 
 ## 2026-12-21 · Measure eight A10 hosts and reduce network traffic
 
