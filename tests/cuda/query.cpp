@@ -136,7 +136,7 @@ int main(int argc, char** argv) {
     constexpr Configuration cases[] = {
         {"rows", Mode::Rows, 0}, {"tiles", Mode::Tiles, 0}, {"graph", Mode::Graph, 0},
         {"grid-stride", Mode::GridStride, 0}, {"persistent", Mode::Persistent, 0},
-        {"persistent-one", Mode::Persistent, 1},
+        {"persistent-one", Mode::Persistent, 1}, {"tasks", Mode::Tasks, 0},
     };
     for (auto [name, mode, workers] : cases) {
         GpuOptions options;

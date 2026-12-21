@@ -2,7 +2,7 @@
 
 WarpDB is a columnar query engine for studying how GPUs handle uneven join workloads. It runs the reference join expansion three ways, using direct CUDA launches, CUDA Graph replay, and a persistent kernel whose thread blocks claim work as they finish.
 
-**Status** · The [CPU reference](SPEC.md#cpu-commands) and [five CUDA expansion configurations](SPEC.md#gpu-query-commands) agree on the reference and skew workloads. [SPEC.md](SPEC.md) is the source of truth.
+**Status** · The [CPU reference](SPEC.md#cpu-commands) and [six CUDA expansion configurations](SPEC.md#gpu-query-commands) agree on the reference and skew workloads. [SPEC.md](SPEC.md) is the source of truth.
 
 ## Run the CPU reference
 
@@ -58,6 +58,8 @@ The [launcher](tools/modal_smoke.py) builds the CPU and CUDA targets, runs CTest
 ### First T4 results
 
 With one trade owning all matches, median expansion dropped from 228.71 ms with row assignment to 0.081 ms with fixed output tiles. Persistent workers took 0.082 ms. These [900 verified timings](reports/e1/e1.md) isolate expansion and omit query setup, transfers, and final ordering.
+
+The [task-graph backend](docs/decisions/007-task-graph.md) adds dependencies, work stealing, and split tasks. It is tested separately from this initial comparison.
 
 ## Roadmap
 

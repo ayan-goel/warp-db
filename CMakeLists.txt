@@ -14,7 +14,7 @@ if(WARPDB_CUDA)
     set(CMAKE_CUDA_STANDARD_REQUIRED ON)
 endif()
 
-add_library(warpdb_cpu src/column/fixtures.cpp src/cpu/execute.cpp)
+add_library(warpdb_cpu src/column/fixtures.cpp src/cpu/execute.cpp src/plan/task_graph.cpp)
 target_include_directories(warpdb_cpu PUBLIC include)
 add_executable(query apps/query.cpp)
 target_link_libraries(query PRIVATE warpdb_cpu)
@@ -24,6 +24,9 @@ if(WARPDB_CUDA)
     add_library(warpdb_gpu
         src/cuda/execute.cpp
         src/cuda/runtime/schedule.cu
+        src/cuda/runtime/task_runtime.cu
+        src/cuda/runtime/task_workers.cu
+        src/cuda/runtime/hints.cu
         src/cuda/primitives/scan.cu
         src/cuda/operators/selection.cu
         src/cuda/operators/join.cu
@@ -49,7 +52,7 @@ if(BUILD_TESTING)
         target_link_libraries(gpu_query PRIVATE warpdb_gpu)
         add_test(NAME cuda_query COMMAND gpu_query)
         set_tests_properties(cuda_query PROPERTIES TIMEOUT 150)
-        foreach(suite IN ITEMS arena scan selection replay)
+        foreach(suite IN ITEMS arena scan selection replay graph)
             add_executable(gpu_${suite} tests/cuda/${suite}.cu)
             target_link_libraries(gpu_${suite} PRIVATE warpdb_gpu)
             add_test(NAME cuda_${suite} COMMAND gpu_${suite})
@@ -57,7 +60,7 @@ if(BUILD_TESTING)
         endforeach()
     endif()
 
-    foreach(suite IN ITEMS fixtures cpu randomized skew arena_layout)
+    foreach(suite IN ITEMS fixtures cpu randomized skew arena_layout task_graph)
         add_executable(test_${suite} tests/${suite}.cpp)
         target_link_libraries(test_${suite} PRIVATE warpdb_cpu)
         add_test(NAME ${suite} COMMAND test_${suite})

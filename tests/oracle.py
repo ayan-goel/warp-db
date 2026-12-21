@@ -31,6 +31,7 @@ def check_reference(db, query, gpu):
     compare(query, expected[:1], "--limit", "1")
     if gpu:
         compare(query, expected, "--fixture", "trades-small", "--backend", "all", "--verify")
+        compare(query, expected, "--backend", "tasks", "--workers", "1", "--tile-size", "1")
 
 
 def check_skew(db, query, gpu):

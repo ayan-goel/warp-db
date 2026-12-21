@@ -2,7 +2,7 @@
 
 **Engineering specification · v0.1 · 20 December 2026**
 
-**Status** M0–M4 correctness checks passed on a Modal T4. The [first E1 report](reports/e1/e1.md) covers expansion only. This file is the source of truth for WarpDB. See the [progress log](docs/progress.md) for completed work and [design decisions](docs/decisions/) for the rationale behind changes.
+**Status** M0–M5 correctness checks passed on a Modal T4. The [first E1 report](reports/e1/e1.md) covers expansion only. This file is the source of truth for WarpDB. See the [progress log](docs/progress.md) for completed work and [design decisions](docs/decisions/) for the rationale behind changes.
 
 **Target** C++23 on the host and CUDA C++20 on the device, targeting Linux with one NVIDIA GPU for R1. Use [Modal](https://modal.com/) for GPU testing.
 
@@ -524,12 +524,14 @@ compute-sanitizer --tool memcheck --error-exitcode 1 --leak-check full ./build/c
 
 ### GPU query commands
 
-The [five expansion configurations](docs/decisions/006-expansion.md) share direct selection, sorted-run probe, and finalization. Use `--backend direct` with `--policy rows|tiles|grid-stride`, or `--backend graph|persistent`. The default tile size is 4,096. Set `--workers` for grid-stride or persistent execution. The default derives from occupancy. Add `--verify` for a CPU comparison. Use `--device-budget-bytes` to override the default arena reservation. The default reserves up to 8 MiB plus 256 bytes per input row under the 70% ceiling. Unsupported sizes and unprovable sums fail explicitly.
+The [five initial expansion configurations](docs/decisions/006-expansion.md) share direct selection, sorted-run probe, and finalization. Use `--backend direct` with `--policy rows|tiles|grid-stride`, or `--backend graph|persistent`. The default tile size is 4,096. Set `--workers` for grid-stride or persistent execution. The default derives from occupancy. Add `--verify` for a CPU comparison. Use `--device-budget-bytes` to override the default arena reservation. The default reserves up to 8 MiB plus 256 bytes per input row under the 70% ceiling. Unsupported sizes and unprovable sums fail explicitly.
 
 ```bash
 ./build/cuda-release/query --fixture trades-small --backend all --verify
 ./build/cuda-release/query --fixture join-skew --distribution concentrated --backend persistent --workers 1 --verify
 ```
+
+The [task-graph backend](docs/decisions/007-task-graph.md) is selected with `--backend tasks`. It schedules groups of eight output tiles and a fan-in barrier, using four hint shards of eight slots each. The worker count defaults to 32 and can be set with `--workers`. These experimental settings apply to the expansion stage only. The CLI also includes this backend in `--backend all --verify`.
 
 ### Initial E1 comparison
 

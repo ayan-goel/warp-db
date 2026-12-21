@@ -1,6 +1,7 @@
 #include "engine/gpu.hpp"
 #include "arena.cuh"
 #include "schedule.cuh"
+#include "task_runtime.cuh"
 
 #include <algorithm>
 #include <limits>
@@ -66,8 +67,21 @@ QueryResult run(const Dataset& data, const TurnoverPlan& plan, const GpuOptions&
     auto* pairs = options.diagnostics ? arena.allocate<Pair>(total) : nullptr;
     const auto groups = prepare_groups(data.labels, arena, stream);
     const Expansion work{selection, ranges, groups, total, pairs};
-    Schedule schedule(work, options, arena, stream);
-    schedule.submit(stream);
+    if (options.mode == Mode::Tasks) {
+        if (!options.tile_size) throw std::invalid_argument("tile size must be positive");
+        const auto tiles = total / options.tile_size + (total % options.tile_size != 0);
+        // Limit metadata to the remaining arena before constructing the host graph.
+        // The allocator checks the exact layout, including edges and ring storage.
+        const auto parents = tiles / 8 + (tiles % 8 != 0);
+        if (parents > (arena.capacity_bytes() - arena.used_bytes()) / sizeof(TileTask)) {
+            throw std::length_error("task descriptors exceed remaining capacity");
+        }
+        const GraphOptions config{options.tile_size, options.workers ? options.workers : 32u, 8, 4};
+        (void)run_graph(work, expansion_graph(tiles), config, arena, stream);
+    } else {
+        Schedule schedule(work, options, arena, stream);
+        schedule.submit(stream);
+    }
     QueryResult result;
     result.rows = finish_groups(groups, plan.limit, arena, stream);
     if (options.diagnostics) {

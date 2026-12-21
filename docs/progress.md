@@ -1,6 +1,12 @@
 # WarpDB progress
 
-**Current stage** · M0–M4 passed. The first E1 measurements are available.
+**Current stage** · M0–M5 correctness checks passed. M6 measurements are in progress.
+
+## 2026-12-20 · M5 dependency workers
+
+Added [validated task graphs](decisions/007-task-graph.md), bounded hints, shard stealing and split ranges. The [T4 run](https://modal.com/apps/ayan-goel/main/ap-bHEdpxlWAvDapb5DnFx3ff) passed all 14 tests, including 100 randomized GPU graphs, chains, diamonds, high fan-in, one worker, disabled hints, single-slot queues and delayed publication. The graph suite checked physical pair positions and exactly-once completion. All four sanitizer tools reported clean short graph cases. Local release and sanitizer builds passed all seven CPU tests including 1,000 randomized DAGs.
+
+Added follow-up tests for corrupted graph metadata, empty barriers and an explicit single-worker CLI invocation. These cases await the next GPU run.
 
 ## 2026-12-20 · E1 expansion results
 

@@ -94,22 +94,24 @@ std::vector<Variant> variants(const Options& options) {
     const auto backend = options.backend;
     const auto policy = options.policy.value_or("tiles");
     // Each override must affect a requested mode. In all-mode verification,
-    // worker counts apply only to the two modes with adjustable grids.
+    // worker counts apply only to modes with adjustable grids.
     if (options.policy && backend != "direct") {
         throw std::invalid_argument("--policy requires --backend direct");
     }
     if (options.tile_size && (policy == "rows" || !*options.tile_size)) {
         throw std::invalid_argument("--tile-size requires tiled execution and a positive size");
     }
-    const bool adjustable = backend == "persistent" || backend == "all" || policy == "grid-stride";
+    const bool adjustable = backend == "persistent" || backend == "tasks" ||
+                            backend == "all" || policy == "grid-stride";
     if (options.workers && (!*options.workers || !adjustable)) {
-        throw std::invalid_argument("--workers requires a positive grid-stride or persistent count");
+        throw std::invalid_argument("--workers requires a positive grid-stride, tasks or persistent count");
     }
     if (backend == "all") {
         if (!options.verify) throw std::invalid_argument("--backend all requires --verify");
         return {{Mode::Rows, "rows"}, {Mode::Tiles, "tiles"}, {Mode::GridStride, "grid-stride"},
-                {Mode::Graph, "graph"}, {Mode::Persistent, "persistent"}};
+                {Mode::Graph, "graph"}, {Mode::Persistent, "persistent"}, {Mode::Tasks, "tasks"}};
     }
+    if (backend == "tasks") return {{Mode::Tasks, backend}};
     if (backend == "graph") return {{Mode::Graph, backend}};
     if (backend == "persistent") return {{Mode::Persistent, backend}};
     if (backend != "direct") throw std::invalid_argument("unknown backend " + std::string(backend));
@@ -131,7 +133,7 @@ std::vector<Group> run(const Dataset& data, const Options& options) {
         gpu.mode = mode;
         gpu.budget_bytes = options.budget_bytes.value_or(0);
         if (mode != Mode::Rows && options.tile_size) gpu.tile_size = *options.tile_size;
-        if (mode == Mode::GridStride || mode == Mode::Persistent) {
+        if (mode == Mode::GridStride || mode == Mode::Persistent || mode == Mode::Tasks) {
             gpu.workers = options.workers.value_or(0);
         }
         rows = execute_gpu(data, options.plan, gpu).rows;

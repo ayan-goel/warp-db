@@ -7,7 +7,7 @@
 namespace warpdb {
 
 // Only expansion changes backend. Selection, probe, and finalization remain direct.
-enum class Mode { Rows, Tiles, Graph, Persistent, GridStride };
+enum class Mode { Rows, Tiles, Graph, Persistent, GridStride, Tasks };
 
 struct GpuOptions {
     Mode mode = Mode::Tiles;
