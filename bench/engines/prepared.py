@@ -6,7 +6,7 @@ from .native import Customers, Group, Lines, Orders, Revenue
 
 
 class Prepared:
-    def __init__(self, engine, kind, tables, tape, resident, compact=False):
+    def __init__(self, engine, kind, tables, tape, resident, compact=False, fast=False):
         lib = self.lib = engine.lib
         self.handle = c.c_void_p()
         self.kind = kind
@@ -19,17 +19,20 @@ class Prepared:
         lib.release_prepared.argtypes = [c.c_void_p]
         lib.release_prepared.restype = None
 
+        lib.fast_scan.argtypes = lib.prepare_scan.argtypes
+        lib.fast_orders.argtypes = lib.prepare_orders.argtypes
+        lib.fast_tape.argtypes = lib.prepare_turnover.argtypes
         args = resident, c.byref(self.handle)
         if kind == "tape":
-            rc = lib.prepare_turnover(tape.handle, *args)
+            rc = (lib.fast_tape if fast else lib.prepare_turnover)(tape.handle, *args)
         else:
             buyers, orders, lines = engine.views(kind, tables)
             if kind == "q3":
-                rc = lib.prepare_orders(buyers, orders, lines, *args)
+                rc = (lib.fast_orders if fast else lib.prepare_orders)(buyers, orders, lines, *args)
             elif compact:
                 rc = lib.prepare_compact_scan(lines, c.byref(self.handle))
             else:
-                rc = lib.prepare_scan(lines, *args)
+                rc = (lib.fast_scan if fast else lib.prepare_scan)(lines, *args)
         if rc != 0:
             raise RuntimeError(lib.warpdb_error().decode())
 

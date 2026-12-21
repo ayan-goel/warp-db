@@ -16,6 +16,13 @@ public:
 };
 
 using Plan = std::unique_ptr<Prepared>;
+Plan prepare_fast_scan(LineItems, bool resident);
+Plan prepare_fast_orders(Customers, Orders, LineItems, bool resident);
+Plan prepare_fast_tape(const Tape&, bool resident);
+#ifdef WARPDB_NCCL
+Plan prepare_collective(const Tape&, int ranks, bool resident);
+void audit_collective(Prepared&, std::uint64_t*, std::size_t, float*, int);
+#endif
 Plan prepare_compact(LineItems);
 Plan prepare_q6(LineItems, bool resident);
 Plan prepare_q3(Customers, Orders, LineItems, bool resident);

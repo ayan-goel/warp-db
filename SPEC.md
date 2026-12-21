@@ -496,6 +496,12 @@ Run `.venv/bin/modal run -m tools.modal_perf --suite reuse --output /tmp/warpdb-
 
 The [direct partials experiment](docs/decisions/019-direct-partials.md) bypasses local sorting for the bounded portfolio domain. Compare the original dense exchange, pinned input and resident input on the same pair of T4s with `.venv/bin/modal run -m tools.modal_perf --suite shards --output /tmp/warpdb-shards`. Check every rank's sums and counts before measuring, then verify the global answer after every call. The [measured comparison](reports/shards/README.md) achieved a 1.615× speedup with pinned input and 0.955× with resident input. A one-host scaling measurement cannot establish cross-host speedup.
 
+### Pipelined analytics
+
+Use the narrow, explicit prepared layouts for [trades](docs/decisions/021-fast-tape.md), [orders](docs/decisions/022-fast-orders.md) and the [scan](docs/decisions/023-fast-scan.md) only when the host columns fit. Layout conversion is timed separately. Each invocation recomputes the complete query. Run `.venv/bin/modal run -m tools.modal_perf --suite fast --output /tmp/warpdb-fast` from a clean checkout. Interleave the old and new paths and both competitors on the same T4. Use the new pinned path on every chart row regardless of the observed winner. Keep resident timings separate.
+
+[Device reduction](docs/decisions/024-device-reduction.md) uses one process with reusable NCCL communicators and checks the complete global portfolio array before timed comparisons. It is an additional single-host execution path. Retain the process-based backends for distributed recovery.
+
 ### Timing and reporting protocol
 
 1. Record commit, build flags, Modal image identifier, toolkit, driver, CPU, GPU model, SM count, available memory, clock policy, interconnect, seed, plan, actual backends and input checksum.

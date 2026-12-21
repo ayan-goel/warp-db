@@ -114,6 +114,19 @@ def shards():
     return collect(meta, "scale", "--reuse")
 
 
+@app.function(image=sources(analytics_image), gpu="T4", **limits)
+def fast():
+    targets = ["gpu_fast_" + name for name in ("tape", "orders", "scan")]
+    meta = build(*targets, "gpu_prepared", "gpu_analytics", "gpu_tape")
+    for binary in ("gpu_prepared", "gpu_analytics", "gpu_tape", *targets):
+        run(bin_dir / binary)
+    for binary in targets:
+        for tool in ("memcheck", "initcheck", "racecheck", "synccheck"):
+            run("compute-sanitizer", "--tool", tool, "--error-exitcode", "1",
+                bin_dir / binary, "--quick")
+    return collect(meta, "compare", "--fast")
+
+
 def collect(metadata, suite, *args):
     run(sys.executable, "-m", f"bench.engines.{suite}", "build/results", *args)
     files = {p.name: gzip.compress(p.read_bytes(), mtime=0)
@@ -133,7 +146,7 @@ def main(suite: str, output: str):
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     start = time.monotonic()
     suites = {"e2": experiment, "engines": engines, "scale": scale, "labels": labels,
-              "reuse": reuse, "compact": reuse, "shards": shards}
+              "reuse": reuse, "compact": reuse, "shards": shards, "fast": fast}
     options = {"compact": True} if suite == "compact" else {}
     meta, records = suites[suite].remote(**options)
     meta.update(commit=revision, suite=suite, remote_seconds=time.monotonic() - start)
@@ -146,6 +159,7 @@ def main(suite: str, output: str):
                "labels": [("engines/label_report.py", dest)],
                "shards": [("engines/shard_report.py", dest)],
                "reuse": [("engines/reuse_report.py", dest)],
+               "fast": [("engines/fast_report.py", dest)],
                "compact": [("engines/reuse_report.py", dest)],
                "engines": [("engines/report.py", dest)], "scale": [("engines/scale_report.py", dest)]}
     for script, path in scripts[suite]:

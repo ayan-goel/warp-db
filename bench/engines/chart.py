@@ -3,7 +3,7 @@
 from html import escape
 
 
-def draw(path, labels, values, pinned=False, compact=False):
+def draw(path, labels, values, pinned=False, compact=False, fast=False):
     svg = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 528" role="img">',
            '<title>Median query time in milliseconds by engine</title>',
            '<rect width="1040" height="528" fill="#f7f9fc" rx="14"/>',
@@ -37,5 +37,7 @@ def draw(path, labels, values, pinned=False, compact=False):
             if pinned else "Trade rows show each engine’s faster tested plan. The two order workloads use custom integer queries.")
     if compact:
         note = "WarpDB uploads pinned columns on every call, packed for Q6. Setup is excluded. Competitors use their faster trade plan."
+    if fast:
+        note = "WarpDB transfers packed input on every call. Setup is excluded. Competitors use their faster trade plan."
     text(28, 508, note, 15)
     path.write_text("\n".join([*svg, "</g></svg>", ""]))

@@ -22,17 +22,19 @@ def load(directory):
     info = json.loads((directory / "cases.json").read_text())
     meta = json.loads((directory / "manifest.json").read_text())
     if (set(info["cases"]) != set(LABELS) or info["threads"] != 4 or info["rounds"] != 30 or
-            info["warmups"] != 5 or meta["suite"] not in ("engines", "reuse", "compact") or not meta["commit"]):
+            info["warmups"] != 5 or meta["suite"] not in ("engines", "reuse", "compact", "fast") or not meta["commit"]):
         raise ValueError("invalid benchmark manifest")
     samples = {}
     for name, case in info["cases"].items():
         variants = list(VARIANTS)
         if case["query"] == "tape":
             variants += [x + " join" for x in VARIANTS]
-        if meta["suite"] in ("reuse", "compact"):
+        if meta["suite"] in ("reuse", "compact", "fast"):
             prepared = ["WarpDB pinned", "WarpDB resident"]
-            if meta["suite"] == "compact" and name.startswith("q6-"):
+            if meta["suite"] in ("compact", "fast") and name.startswith("q6-"):
                 prepared.append("WarpDB compact")
+            if meta["suite"] == "fast":
+                prepared.extend(["WarpDB fast pinned", "WarpDB fast resident"])
             variants += prepared
             for key in prepared:
                 ms = case["preparation_ms"][key]

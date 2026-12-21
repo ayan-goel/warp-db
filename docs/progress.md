@@ -1,6 +1,10 @@
 # WarpDB progress
 
-**Current stage** · Measured all seven workloads with pinned and resident inputs. Validated two-rank exchange and process recovery. Direct cross-host scaling remains unmeasured.
+**Current stage** · Integrating the pipelined single-device and NCCL plans.
+
+## 2026-12-21 · Compact uploads and GPU ranking
+
+Added forced trade, order and scan layouts with explicit domain checks and overlapping uploads. The [device reduction](decisions/024-device-reduction.md) combines the full arrays of portfolio sums and counts across GPUs before the global top ten. Host syntax checks passed for all three new test drivers and the C ABI. Run the randomized CUDA drivers, sanitizer cases and matched engine comparison on Modal, then check scaling on a single multi-GPU host.
 
 ## 2026-12-21 · Compact scan results and verification
 

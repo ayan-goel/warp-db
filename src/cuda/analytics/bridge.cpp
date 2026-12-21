@@ -104,3 +104,47 @@ extern "C" int execute_prepared(Prepared* plan, void* out, std::size_t bytes) no
 }
 
 extern "C" void release_prepared(Prepared* plan) noexcept { delete plan; }
+
+extern "C" int fast_scan(warpdb::LineItems lines, bool resident, Prepared** out) noexcept {
+    return invoke([&] {
+        if (!out) throw std::invalid_argument("missing scan handle");
+        *out = warpdb::analytics::prepare_fast_scan(lines, resident).release();
+        return 0;
+    });
+}
+
+extern "C" int fast_orders(warpdb::Customers customers, warpdb::Orders orders,
+                           warpdb::LineItems lines, bool resident, Prepared** out) noexcept {
+    return invoke([&] {
+        if (!out) throw std::invalid_argument("missing orders handle");
+        *out = warpdb::analytics::prepare_fast_orders(customers, orders, lines, resident).release();
+        return 0;
+    });
+}
+
+extern "C" int fast_tape(const warpdb::Tape* tape, bool resident, Prepared** out) noexcept {
+    return invoke([&] {
+        if (!out || !tape) throw std::invalid_argument("missing tape handle");
+        *out = warpdb::analytics::prepare_fast_tape(*tape, resident).release();
+        return 0;
+    });
+}
+
+#ifdef WARPDB_NCCL
+extern "C" int prepare_team(const warpdb::Tape* tape, int ranks, bool resident, Prepared** out) noexcept {
+    return invoke([&] {
+        if (!out || !tape) throw std::invalid_argument("missing collective handle");
+        *out = warpdb::analytics::prepare_collective(*tape, ranks, resident).release();
+        return 0;
+    });
+}
+
+extern "C" int audit_team(Prepared* plan, std::uint64_t* out, std::size_t words,
+                          float* ms, int count) noexcept {
+    return invoke([&] {
+        if (!plan) throw std::invalid_argument("missing plan");
+        warpdb::analytics::audit_collective(*plan, out, words, ms, count);
+        return 0;
+    });
+}
+#endif

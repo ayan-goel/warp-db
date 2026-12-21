@@ -54,11 +54,20 @@ if(WARPDB_CUDA)
     endif()
     add_library(warpdb_analytics SHARED
         src/cuda/analytics/bridge.cpp
+        src/cuda/analytics/fast_tape.cu
+        src/cuda/analytics/fast_orders.cu
+        src/cuda/analytics/fast_scan.cu
         src/cuda/analytics/q6.cu
         src/cuda/analytics/q3.cu
         src/cuda/analytics/tape.cu
         src/cuda/analytics/tape_api.cpp)
     target_link_libraries(warpdb_analytics PUBLIC warpdb_gpu)
+    if(TARGET nccl_exchange)
+        target_sources(warpdb_analytics PRIVATE src/cuda/analytics/collective.cpp)
+        target_compile_definitions(warpdb_analytics PRIVATE WARPDB_NCCL)
+        target_include_directories(warpdb_analytics PRIVATE ${NCCL_INCLUDE_DIR})
+        target_link_libraries(warpdb_analytics PRIVATE ${NCCL_LIBRARY})
+    endif()
     add_executable(dag_bench bench/dag.cpp)
     add_executable(pipeline_bench bench/pipeline.cu)
     add_executable(holdout_bench bench/holdout.cpp)
@@ -84,7 +93,7 @@ if(BUILD_TESTING)
         target_link_libraries(gpu_tests PRIVATE warpdb_gpu)
         add_test(NAME cuda_round_trip COMMAND gpu_tests)
         set_tests_properties(cuda_round_trip PROPERTIES TIMEOUT 60)
-        foreach(suite IN ITEMS analytics tape prepared)
+        foreach(suite IN ITEMS analytics tape prepared fast_tape fast_orders fast_scan)
             add_executable(gpu_${suite} tests/cuda/${suite}.cpp)
             target_link_libraries(gpu_${suite} PRIVATE warpdb_analytics)
             add_test(NAME cuda_${suite} COMMAND gpu_${suite})
