@@ -1,6 +1,7 @@
 """Compare trade layouts on identical blocks, placements and host counts."""
 
 import argparse
+from math import ceil
 from pathlib import Path
 
 from .block_evidence import SCALE
@@ -14,10 +15,10 @@ def key(width, layout, codec, batch):
     return f"{SCALE}/{width}/{layout}/{codec}/{batch}"
 
 
-def compare(stats, widths):
+def compare(stats, widths, prices=False):
     rows = {}
     for width in widths:
-        for layout in layouts():
+        for layout in layouts(prices):
             # Match the reduction policy for all layouts. On one host each
             # batch size gets its faster local control by median wall time.
             times = {}
@@ -38,14 +39,17 @@ def ratios(rows, width, layout):
     return {n: base[n] / ms for n, ms in rows[width, layout].items()}
 
 
-def chart(path, model, rows):
+def chart(path, model, rows, prices):
     fig, axes = canvas("Trade layout speedups", f"One {model} per host", 2)
     fig.subplots_adjust(bottom=.17)
     peak = max(max(ratios(rows, *k).values()) for k, v in rows.items() if 8 in v)
     for ax, (mode, title) in zip(axes, (("pinned", "Pinned host input"), ("resident", "Resident GPU input"))):
         keys = [(w, name) for (w, name), v in rows.items()
                 if name.startswith(mode) and not name.endswith("base") and 8 in v]
-        labels = [("By symbol" if not name.endswith("direct") else "Direct") +
+        if prices:
+            keys = [(w, name) for w, name in keys if not name.endswith("-price")]
+        titles = {"direct": "Time bins" if prices else "Direct", "fused": "Price runs"}
+        labels = [titles.get(name.split("-")[1], "By symbol") +
                   ("\n1 host" if w == 1 else f"\n{w} hosts") for w, name in keys]
         ax.set_title(title, loc="left", color=INK, weight="bold", fontsize=12, pad=11)
         ax.set_xticks(range(len(keys)), labels)
@@ -73,7 +77,7 @@ def results(rows):
         yield f"| {w} | {name} | {times[1]:.4f} | {gain[1]:.2f}× | {batch} |"
 
 
-def uploads(cases):
+def uploads(cases, prices):
     yield "## Host-to-device traffic"
     yield ""
     yield ("MiB across all eight blocks, including labels. Resident layouts load the entire "
@@ -82,12 +86,35 @@ def uploads(cases):
     yield ""
     yield "| Layout | Image MiB | Setup upload MiB | Upload per execution MiB |"
     yield "|---|---:|---:|---:|"
-    for layout in layouts():
+    for layout in layouts(prices):
         sizes = cases[key(1, layout, "cpu", 1)]["sizes"]
         full, selected = (sum(column) / 2**20 for column in zip(*sizes))
         setup = full if layout.startswith("resident") else 0
         upload = full if layout in ("pinned-base", "pinned-full") else selected
         yield f"| {layout} | {full:.3f} | {setup:.3f} | {0 if setup else upload:.3f} |"
+
+
+def setup(rows, stats, cases):
+    yield "## One-host preparation"
+    yield ""
+    yield ("These estimates use the observed preparation time of the plan with the lower "
+           "single-query median. Divide additional setup by the saving per query and round "
+           "up. Estimates exclude common registration, assume an unchanged input and use "
+           "a single setup observation per plan.")
+    yield ""
+    yield "| Layout | Reduction | Setup ms | Estimated queries to recover extra setup |"
+    yield "|---|---|---:|---:|"
+    costs = {}
+    for (w, layout), times in rows.items():
+        if w != 1:
+            continue
+        k = min((key(1, layout, codec, 1) for codec in ("cpu", "dense")), key=lambda k: stats[k][0])
+        ref = layout.split("-")[0] + "-base"
+        costs[layout] = cases[k]["setup_ms"][0]
+        saved = rows[1, ref][1] - times[1]
+        count = max(0, ceil((costs[layout] - costs[ref]) / saved)) if saved > 0 else "—"
+        yield f"| {layout} | {k.split('/')[3]} | {costs[layout]:,.1f} | {count} |"
+    yield ""
 
 
 def write(root):
@@ -96,7 +123,8 @@ def write(root):
         raise ValueError("expected a window layout experiment")
     width = meta["width"]
     stats = {k: summary(s) for k, s in samples.items()}
-    rows = compare(stats, (1,) if width == 1 else (1, width))
+    prices = meta.get("prices", False)
+    rows = compare(stats, (1,) if width == 1 else (1, width), prices)
     model = meta["nodes"][0]["model"]
     lines = [
         f"# Time partitions on {SCALE << 20:,} trades", "",
@@ -106,10 +134,16 @@ def write(root):
         f"{meta['seed']+7} share one label relation. Each query ranks the top ten portfolios "
         "for timestamps from 100 through 109. Every timed result matches the combined DuckDB reference.", "",
         "The pinned baseline uploads per-symbol price deltas. The resident baseline groups "
-        "trades by symbol. The new layouts partition by time, then symbol. The chart compares "
-        "reducing by symbol before joining labels (pruned and window) with adding contributions "
-        "directly to portfolios (direct). Both read only the selected time partition on the GPU. "
-        "The full-upload control is measured for single queries on one host only.", "",
+        "trades by symbol. The new layouts partition by time, then symbol. "
+        + ("The chart compares direct portfolio updates on time bins (direct) and on "
+           "[price runs](../../docs/decisions/045-price-runs.md) within time bins (fused). "
+           "The table also reports the price layout with an intermediate symbol reduction (price). "
+           "All three read the selected partition only. Price runs keep exact ticks in a separate "
+           "column that the aligned query can skip." if prices else
+           "The chart compares reducing by symbol before joining labels (pruned and window) "
+           "with adding contributions directly to portfolios (direct). Both read only the "
+           "selected time partition on the GPU. The full-upload control is measured for "
+           "single queries on one host only."), "",
         "![Layout speedups for single queries and batch throughput](speedup.png)", "",
         "Ratios compare each layout with its baseline at the same placement, host count and "
         "request size. One host uses the faster median of CPU staging and dense GPU reduction "
@@ -123,7 +157,7 @@ def write(root):
             "If a bound is inconclusive, the timed request repeats with all packed slots. "
             "The detailed table includes the packed controls.", "",
         ]
-    lines += ["## Matched comparisons", "", *results(rows), "", *uploads(cases), ""]
+    lines += ["## Matched comparisons", "", *results(rows), "", *uploads(cases, prices), "", *setup(rows, stats, cases)]
     if width > 1:
         lines += ["## Fallbacks", "", "| Key | Repeated requests |", "|---|---:|"]
         for k, series in sorted(samples.items()):
@@ -139,7 +173,7 @@ def write(root):
         "initial timed request after validation.", "",
         *timings(stats, cases),
     ]
-    chart(root / "speedup.png", model, rows)
+    chart(root / "speedup.png", model, rows, prices)
     (root / "README.md").write_text("\n".join(lines) + "\n")
 
 

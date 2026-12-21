@@ -1,6 +1,10 @@
 # WarpDB progress
 
-**Current stage** · Price-run transfer and execution comparison
+**Current stage** · Detached GPU validation and paired price-run measurement
+
+## 2026-12-21 · Isolate placement from the local client
+
+The [first price comparison](https://modal.com/apps/ayan-goel/main/ap-hdmXx6GeSfGPsuPDqV20BV) expired at assignment and the [test driver](https://modal.com/apps/ayan-goel/main/ap-F7hZbGKRvt1dCEVxkPNpUR) lost its client after compilation. Both stopped. The local CPU build passed 16 tests. Its sanitizer build timed out during the relay check after a 900-second clock gap. Retry without changing the deadlines. Moved [assignment into Modal](decisions/047-remote-rendezvous.md) and added a setup estimate to the [local report](../reports/local/README.md). Next check detached runs.
 
 ## 2026-12-21 · Verify time partitions and add skew-aware price grouping
 

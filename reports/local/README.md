@@ -36,6 +36,20 @@ MiB across all eight blocks, including labels. Resident layouts load the entire 
 | resident-window | 537.809 | 537.809 | 0.000 |
 | resident-direct | 537.809 | 537.809 | 0.000 |
 
+## One-host preparation
+
+These estimates use the observed preparation time of the plan with the lower single-query median. Divide additional setup by the saving per query and round up. Estimates exclude common registration, assume an unchanged input and use a single setup observation per plan.
+
+| Layout | Reduction | Setup ms | Estimated queries to recover extra setup |
+|---|---|---:|---:|
+| pinned-base | cpu | 1,247.1 | — |
+| pinned-full | cpu | 3,186.4 | 105 |
+| pinned-pruned | cpu | 3,182.1 | 65 |
+| pinned-direct | dense | 3,157.1 | 64 |
+| resident-base | dense | 1,859.9 | — |
+| resident-window | dense | 3,253.7 | 485 |
+| resident-direct | dense | 3,212.3 | 459 |
+
 ## All configurations
 
 Keys give trade count in units of 1,048,576, hosts, layout, reduction and queries per request. Five warmups precede 30 interleaved rounds. Times cover the whole request in ms. The p95 is the 29th sorted sample. Rank is the median slowest local execution interval. Merge covers CPU selection. Setup is the maximum local preparation time. First is the initial timed request after validation.

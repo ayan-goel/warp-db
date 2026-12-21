@@ -115,7 +115,10 @@ def select(queue, candidates, wanted):
     return chosen[:width]
 
 
+@app.function(image=image, timeout=720, max_containers=1, retries=0)
 def launch(candidates, wanted, blocks, seed, sweep, window, prices):
+    # Keep the short placement deadline and ephemeral session key inside
+    # Modal so a sleeping client cannot strand live workers at rendezvous.
     with modal.Queue.ephemeral() as queue:
         calls = {}
         try:
@@ -164,7 +167,7 @@ def main(output: str, candidates: int = 8, hosts: int = 4, blocks: bool = False,
         raise ValueError("record from a clean checkout")
     commit = text("git", "-C", ROOT, "rev-parse", "HEAD")
     start = time.monotonic()
-    nodes, (cases, samples) = launch(candidates, hosts, blocks, seed, sweep, window, prices)
+    nodes, (cases, samples) = launch.remote(candidates, hosts, blocks, seed, sweep, window, prices)
     meta = dict(commit=commit, image=CUDA_IMAGE, blocks=blocks, certified=blocks, pipeline=blocks, sweep=sweep,
                 width=len(nodes), nodes=nodes, window=window, prices=prices, route="local" if len(nodes) == 1 else "i6pn",
                 scales=sorted({int(key.split("/")[0]) for key in cases}),

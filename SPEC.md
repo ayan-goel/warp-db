@@ -670,6 +670,8 @@ The coordinator emits one JSON record with both attempts, topology, shard digest
 
 ### Time-partitioned trade execution
 
+Use [remote assignment](docs/decisions/047-remote-rendezvous.md) with `modal run --detach` for long comparisons. Worker assignments and returns travel through Modal. Only the elected GPU workers participate in timed queries. Record a setup break-even estimate per single-host layout using matching per-call medians and the extra observed plan preparation time.
+
 The [one-host run](reports/local/README.md) measured the baseline, full time-partitioned upload and selected partition on seeds 42 through 49. For the second input run `--prices --holdout --hosts 8 --candidates 9` with the same launcher. Add [price runs](docs/decisions/045-price-runs.md) for symbols with 4,096 or more trades per bucket. Compare [warp reductions](docs/decisions/046-price-scan.md) into symbol totals and direct portfolio updates against the same original layouts and the direct time-only layout. The image includes exact timestamps. Upload only selected word, descriptor and label data on pinned executions.
 
 Run the [paired comparison](docs/decisions/044-window-comparison.md) from a clean checkout using `.venv/bin/modal run -m tools.modal_hosts --window --hosts 1 --output /tmp/warpdb-local`. For a second input and distributed results use `--window --holdout --hosts 8 --candidates 10`. Require every local slot, global winner, shard identity and byte count to reproduce. Separate full-snapshot transfer from time pruning and from resident execution.
