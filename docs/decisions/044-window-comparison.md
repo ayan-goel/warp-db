@@ -16,6 +16,10 @@ Use one local worker on seeds 42 through 49 to compare plans. Repeat with seeds 
 
 The [one-host measurements](../../reports/local/README.md) favored the direct kernel on both placements. Retain that control alongside the original layouts on the second set of seeds. The [price comparison](046-price-scan.md) adds both per-symbol and direct variants of the same price layout. Include the separate timestamp column in the complete image and omit it from the selected upload. Check both lengths using per-symbol and per-price CPU histograms independent of the native encoder.
 
+## Accounting for transfer limits
+
+Divide the pinned bytes sent per replay by the matched one-host single-query median. Report decimal GB/s and binary MiB. This wall-clock rate captures the effect of overlap, computation and result handling. A similar rate across very different byte counts supports attributing most of the latency change to payload size. Only an isolated transfer measurement could establish the link limit. Omit a rate for resident plans because the input crosses the link during setup.
+
 ## Alternatives and tradeoffs
 
 The chart compares the best measured local combinations, so separate rows show each reduction. Report preparation costs separately. Calculating a break-even point from the setup difference and per-call medians is an estimate for repeated use of a fixed snapshot. It excludes data loading and registration common to all plans. Pruning relies on an exactly aligned time predicate. The benchmark measures no arbitrary SQL speedup.

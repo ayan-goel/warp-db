@@ -77,21 +77,25 @@ def results(rows):
         yield f"| {w} | {name} | {times[1]:.4f} | {gain[1]:.2f}× | {batch} |"
 
 
-def uploads(cases, prices):
+def uploads(cases, prices, rows):
     yield "## Host-to-device traffic"
     yield ""
     yield ("MiB across all eight blocks, including labels. Resident layouts load the entire "
            "image once during setup. Pinned layouts copy the full image or the selected "
-           "time partition on each execution. The figures exclude replies and scratch space.")
+           "time partition on each execution. The figures exclude replies and scratch space. "
+           "The effective rate divides the uploaded bytes by the complete one-host single-query "
+           "median, including compute and ranking. It measures useful traffic per second across "
+           "the query and does not isolate PCIe bandwidth.")
     yield ""
-    yield "| Layout | Image MiB | Setup upload MiB | Upload per execution MiB |"
-    yield "|---|---:|---:|---:|"
+    yield "| Layout | Image MiB | Setup upload MiB | Upload per execution MiB | Effective GB/s |"
+    yield "|---|---:|---:|---:|---:|"
     for layout in layouts(prices):
         sizes = cases[key(1, layout, "cpu", 1)]["sizes"]
         full, selected = (sum(column) / 2**20 for column in zip(*sizes))
         setup = full if layout.startswith("resident") else 0
         upload = full if layout in ("pinned-base", "pinned-full") else selected
-        yield f"| {layout} | {full:.3f} | {setup:.3f} | {0 if setup else upload:.3f} |"
+        rate = "—" if setup else f"{upload * 2**20 / (rows[1, layout][1] * 1e6):.2f}"
+        yield f"| {layout} | {full:.3f} | {setup:.3f} | {0 if setup else upload:.3f} | {rate} |"
 
 
 def setup(rows, stats, cases):
@@ -157,7 +161,7 @@ def write(root):
             "If a bound is inconclusive, the timed request repeats with all packed slots. "
             "The detailed table includes the packed controls.", "",
         ]
-    lines += ["## Matched comparisons", "", *results(rows), "", *uploads(cases, prices), "", *setup(rows, stats, cases)]
+    lines += ["## Matched comparisons", "", *results(rows), "", *uploads(cases, prices, rows), "", *setup(rows, stats, cases)]
     if width > 1:
         lines += ["## Fallbacks", "", "| Key | Repeated requests |", "|---|---:|"]
         for k, series in sorted(samples.items()):

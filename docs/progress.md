@@ -1,6 +1,14 @@
 # WarpDB progress
 
-**Current stage** · Matched GPU comparisons
+**Current stage** · Local GPU and eight-host measurements verified
+
+## 2026-12-21 · Measure the trade layout and transfer limits
+
+[Single A10](https://modal.com/apps/ayan-goel/main/ap-yE8FgGIEJYC2jqmWKdw0Al) · [Eight A10 hosts](https://modal.com/apps/ayan-goel/main/ap-oZaCcDeJ5LF89GwYro1dct)
+
+Direct dispatch and the connected team launcher both completed. The [standalone comparison](../reports/price_local/README.md) recorded 960 observations. The [matched scaling comparison](../reports/prices/README.md) recorded 1,920. Both refreshed CPU builds passed 16/16 tests each. All 43 local benchmark tests passed. Regenerating the three reports and their Matplotlib figures reproduced identical files. Replayed both comparisons and the 780 observations from the [first input](../reports/local/README.md) against independent CPU inputs, ordered DuckDB results, byte counts and any certificate decisions. All 480 timed certified requests succeeded without fallback.
+
+The [transfer accounting](decisions/044-window-comparison.md) shows 24.22 GB/s effective for the pinned baseline and 24.32 GB/s with price runs. Shrinking the upload from 966 to 176.351 MiB cut single-host latency 5.50×. Resident execution improved 6.14×. On eight hosts, resident fused execution took 1.96 ms end to end with a median maximum local time of 0.18 ms. Network and coordinator work now limit single-request scaling. The measurements do not isolate physical link saturation. Next separate dispatch and reply time before changing distributed scheduling. Hardware counter work remains deferred as described in the [profiling decision](decisions/009-profiling.md).
 
 ## 2026-12-21 · Separate one-host dispatch from team placement
 

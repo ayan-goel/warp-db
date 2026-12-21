@@ -24,17 +24,17 @@ Ratios compare each layout with its baseline at the same placement, host count a
 
 ## Host-to-device traffic
 
-MiB across all eight blocks, including labels. Resident layouts load the entire image once during setup. Pinned layouts copy the full image or the selected time partition on each execution. The figures exclude replies and scratch space.
+MiB across all eight blocks, including labels. Resident layouts load the entire image once during setup. Pinned layouts copy the full image or the selected time partition on each execution. The figures exclude replies and scratch space. The effective rate divides the uploaded bytes by the complete one-host single-query median, including compute and ranking. It measures useful traffic per second across the query and does not isolate PCIe bandwidth.
 
-| Layout | Image MiB | Setup upload MiB | Upload per execution MiB |
-|---|---:|---:|---:|
-| pinned-base | 966.000 | 0.000 | 966.000 |
-| pinned-full | 537.809 | 0.000 | 537.809 |
-| pinned-pruned | 537.809 | 0.000 | 270.915 |
-| pinned-direct | 537.809 | 0.000 | 270.915 |
-| resident-base | 1544.000 | 1544.000 | 0.000 |
-| resident-window | 537.809 | 537.809 | 0.000 |
-| resident-direct | 537.809 | 537.809 | 0.000 |
+| Layout | Image MiB | Setup upload MiB | Upload per execution MiB | Effective GB/s |
+|---|---:|---:|---:|---:|
+| pinned-base | 966.000 | 0.000 | 966.000 | 24.22 |
+| pinned-full | 537.809 | 0.000 | 537.809 | 24.30 |
+| pinned-pruned | 537.809 | 0.000 | 270.915 | 23.58 |
+| pinned-direct | 537.809 | 0.000 | 270.915 | 24.47 |
+| resident-base | 1544.000 | 1544.000 | 0.000 | — |
+| resident-window | 537.809 | 537.809 | 0.000 | — |
+| resident-direct | 537.809 | 537.809 | 0.000 | — |
 
 ## One-host preparation
 

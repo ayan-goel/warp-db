@@ -2,7 +2,7 @@
 
 WarpDB is a C++23 and CUDA columnar query engine for filtering, joining and aggregating data on NVIDIA GPUs. It runs the same join with direct CUDA launches, CUDA Graph replay or persistent workers. A CPU reference checks exact answers, including duplicate matches and ties.
 
-[Specification](SPEC.md) · [Engine benchmarks](reports/grouped/README.md) · [GPU scaling](reports/symbols/README.md) · [Multi-host scaling](reports/holdout/README.md) · [Scheduling experiments](reports/e2/README.md) · [GPU timeline](reports/instrumented/README.md)
+[Specification](SPEC.md) · [Engine benchmarks](reports/grouped/README.md) · [GPU scaling](reports/symbols/README.md) · [Multi-host scaling](reports/holdout/README.md) · [Trade layouts](reports/price_local/README.md) · [Scheduling experiments](reports/e2/README.md) · [GPU timeline](reports/instrumented/README.md)
 
 ## WarpDB vs. DuckDB and cuDF
 
@@ -44,7 +44,7 @@ The [scaling report](reports/symbols/README.md) compares symbol partitions with 
 
 ![Single-query speedup and batch throughput across eight A10 hosts on 201,326,592 trades](reports/holdout/scaling.png)
 
-The [multi-host benchmark](reports/holdout/README.md) splits **201,326,592 trades** across up to eight Linux hosts in one Modal region, with one A10 per host. Every query scans all eight blocks and returns the ten highest-turnover portfolios. Pinned input crosses the host-to-GPU link on every call. Grouped resident input stays on the GPU.
+The [multi-host benchmark](reports/holdout/README.md) uses price deltas for pinned input and groups resident trades by symbol. It splits **201,326,592 trades** across up to eight Linux hosts in one Modal region, with one A10 per host. Every query scans all eight blocks and returns the ten highest-turnover portfolios. Pinned input crosses the host-to-GPU link on every call. Grouped resident input stays on the GPU.
 
 Each worker has a copy of the symbol labels. The coordinator scans its own shard while peers compute theirs. In the chart, each peer returns 4,096 sums and counts over private TCP. For batches, the coordinator reads and merges each result while the GPUs work on subsequent queries. This raised eight-host resident throughput from **881.7 to 1,223.6 queries/s**.
 
@@ -58,6 +58,23 @@ Each worker has a copy of the symbol labels. The coordinator scans its own shard
 The chart and table use individual requests for latency and batches of eight for throughput. In a [batch-size sweep](reports/depth/README.md), eight hosts reached **7.83× throughput** on pinned input (32 queries in 170.55 ms) and **6.76×** on resident input (128 queries in 69.96 ms, or **1,829.6 queries/s**).
 
 The timings include dispatch, authentication, transfers during execution and global ranking. The shards and connections are ready before timing. [Smaller inputs](reports/hosts/README.md) can favor one machine. On 25,165,824 GPU-resident trades, one host took 0.52 ms versus 1.91 ms on four.
+
+## Local GPU execution and transfer
+
+![Single-query and batch speedups for time partitions and price runs on one A10](reports/price_local/speedup.png)
+
+On [one A10](reports/price_local/README.md), grouping trades by time, symbol and price cut the upload from **966.0 to 176.4 MiB per query**. The baselines use per-symbol price deltas for pinned input and symbol grouping for resident input. The effective upload rate stayed near 24 GB/s across the full request. Moving 82% fewer bytes accounts for most of the pinned speedup.
+
+| Input | Baseline | Time partitions | Time partitions with price runs | Speedup over baseline |
+|---|---:|---:|---:|---:|
+| Pinned | 41.83 ms | 11.61 ms | **7.60 ms** | **5.50×** |
+| GPU resident | 3.692 ms | 0.737 ms | **0.602 ms** | **6.14×** |
+
+Each query ranks the top ten portfolios for ticks 100 through 109 on an immutable snapshot of **201,326,592 trades**. [Time partitions](reports/local/README.md) let the GPU skip trades outside this interval. For busy symbols, [price runs](docs/decisions/045-price-runs.md) share one price across many trades and pack six quantities into each 64-bit word. Each execution recomputes turnover and counts every matching label, including duplicates.
+
+The medians cover execution through final ranking over 30 interleaved rounds. Packing the price runs and preparing the plan took about **4.1 seconds** outside the timer. Relative to the baseline, the [estimated break-even point](reports/price_local/README.md#one-host-preparation) was **85 pinned queries** or **782 resident queries** on the same snapshot.
+
+**When to use eight hosts.** In the [matched scaling run](reports/prices/README.md), pinned latency with price runs fell from **7.60 ms to 2.60 ms** across eight A10s. For resident data, a single query was faster on one host (0.61 ms versus 1.96 ms with the same plan). The slowest worker took a median of just 0.18 ms locally. Dispatch and collecting replies dominated the request. In batches of eight resident queries with price runs, one host processed **1,714 queries/s** and eight hosts processed **2,267 queries/s**. Time partitions alone reached **2,290 queries/s** across eight hosts.
 
 ## Run locally
 
@@ -77,7 +94,7 @@ The small fixture returns portfolios 7 and 9 with turnover of 940 and 540. Rebui
 ```sh
 .venv/bin/python -m bench.engines.verify reports/grouped
 .venv/bin/python -m bench.engines.verify_teams reports/symbols
-for run in hosts blocks certified holdout depth; do
+for run in hosts blocks certified holdout depth local price_local prices; do
     .venv/bin/python -m bench.engines.host_evidence "reports/$run"
 done
 ```
@@ -95,6 +112,9 @@ for run in blocks certified holdout; do
     .venv/bin/python -m bench.engines.block_report "reports/$run"
 done
 .venv/bin/python -m bench.engines.depth_report reports/depth
+for run in local price_local prices; do
+    .venv/bin/python -m bench.engines.window_report "reports/$run"
+done
 ```
 
 For fresh measurements, use a clean checkout and an authenticated Modal account. These commands incur charges and require new output directories. The engine comparison requests one T4. The scaling suite requests eight GPUs on a single host and records the actual model. The multi-host runs request A10 candidates in US West and release unused workers before building. Check the recorded host count in each manifest.
@@ -107,6 +127,9 @@ For fresh measurements, use a clean checkout and an authenticated Modal account.
 .venv/bin/modal run -m tools.modal_hosts --blocks --hosts 8 --candidates 10 --output /tmp/warpdb-blocks
 .venv/bin/modal run -m tools.modal_hosts --blocks --holdout --hosts 8 --candidates 9 --output /tmp/warpdb-holdout
 .venv/bin/modal run -m tools.modal_hosts --blocks --holdout --sweep --hosts 8 --candidates 10 --output /tmp/warpdb-depth
+.venv/bin/modal run -m tools.modal_hosts --window --hosts 1 --output /tmp/warpdb-local
+.venv/bin/modal run -m tools.modal_hosts --prices --holdout --hosts 1 --output /tmp/warpdb-price-local
+.venv/bin/modal run -m tools.modal_hosts --prices --holdout --hosts 8 --candidates 9 --output /tmp/warpdb-prices
 ```
 
 See the [workload parameters](docs/decisions/015-engine-comparison.md) for the input distributions, the [profiling guide](SPEC.md#profiling) for phase timing and CUPTI capture, and the [exchange checks](SPEC.md#gpu-exchange-checks) for multi-host execution.
