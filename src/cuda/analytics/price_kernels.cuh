@@ -14,6 +14,20 @@ __device__ __forceinline__ Word hot_amount(const Word* words, Segment segment, u
     // A warp covers the entire segment. Padding must contain zero quantities,
     // while zero-quantity trades still count through the physical row length.
     static_assert(price_rows == 32 * 6);
+    const Word price = segment.base & (wide_flag - 1u);
+    if (segment.base & wide_flag) {
+        Word units = 0;
+        if (2 * lane < segment.rows) {
+            const Word word = words[segment.first + lane];
+            units = (word >> 32) + static_cast<unsigned>(word);
+        }
+        // Up to 64 signed-positive 32-bit quantities can exceed a native
+        // warp sum. Tape bounds the final product and all group additions.
+        #pragma unroll
+        for (unsigned step = 16; step; step >>= 1)
+            units += __shfl_xor_sync(0xffffffffu, units, step);
+        return price * units;
+    }
     unsigned units = 0;
     if (6 * lane < segment.rows) {
         const Word word = words[segment.first + lane];
@@ -21,7 +35,6 @@ __device__ __forceinline__ Word hot_amount(const Word* words, Segment segment, u
               + three_quantities(static_cast<unsigned>(word >> 30));
     }
     // The sum is at most 192 * 1023. Widen only the price multiplication.
-    const Word price = segment.base & 0xfffffu;
     return price * warp_sum(units);
 }
 

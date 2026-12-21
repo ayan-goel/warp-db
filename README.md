@@ -22,6 +22,8 @@ WarpDB uses compiled plans on immutable snapshots. [Trade prices](docs/decisions
 
 The [full report](reports/grouped/README.md) includes all 77 configurations, p95, first calls and preparation costs. The [per-call allocation benchmark](reports/engines/README.md) measures a different usage pattern.
 
+The [historical benchmark](docs/decisions/048-historical-market.md) uses individual [Binance Vision spot trades](https://data.binance.vision/?prefix=data/spot/daily/trades/) for 12 USDT pairs on 11 and 14 January 2024. It ranks pairs by traded value during the second half of each UTC day.
+
 ## Execution
 
 - **Skewed joins** · Splitting 1,048,576 matches into fixed output tiles cut median expansion from 1.317 ms to 0.078 ms on the [concentrated input](reports/e1/e1.md). Fusing expansion and grouping avoided a 16-byte write per pair. Persistent modes are opt-in. Neither met the [full-query routing thresholds](reports/e2/holdout.md).

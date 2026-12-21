@@ -1,5 +1,5 @@
 #include "window_tape.hpp"
-#include "price_pack.hpp"
+#include "market_pack.hpp"
 #include "price_kernels.cuh"
 
 #include <cstring>
@@ -51,8 +51,8 @@ struct WindowTape::State {
         unsigned char* p{};
         cuda::check(cudaMallocHost(&p, buffer.bytes()), "allocate time partitions");
         host.reset(p);
-        // Keep the complete snapshot in both modes. The aligned [100,110)
-        // partition and its label table form a single transferable prefix.
+        // Both formats store the entire snapshot. Bucket one holds the
+        // selected interval and forms a transferable prefix with the labels.
         std::size_t cursor = 0;
         auto append = [&](const auto& values) {
             const auto start = cursor;
@@ -106,10 +106,12 @@ struct WindowTape::State {
     }
 };
 
-WindowTape::WindowTape(const Tape& tape, bool resident, bool prune, bool direct, std::size_t* sizes, bool prices)
-    : state_(std::make_unique<State>(tape, prices ? window::encode_prices(tape)
-                                                 : PriceImage{window::encode(tape), {}},
-                                     resident, prune, direct, sizes, prices)) {}
+WindowTape::WindowTape(const Tape& tape, bool resident, bool prune, bool direct, std::size_t* sizes,
+                       bool prices, bool market) {
+    auto data = market ? window::encode_market(tape)
+                      : prices ? window::encode_prices(tape) : PriceImage{window::encode(tape), {}};
+    state_ = std::make_unique<State>(tape, data, resident, prune, direct, sizes, prices || market);
+}
 WindowTape::~WindowTape() = default;
 cudaStream_t WindowTape::stream() const { return state_->compute.get(); }
 unsigned long long* WindowTape::totals() const { return state_->sums.data(); }

@@ -668,6 +668,10 @@ python -m cluster worker --coordinator "$HOST:7300" --engine build/cuda-release/
 
 The coordinator emits one JSON record with both attempts, topology, shard digests, counts, transfer metrics and verified rows. Keep fault injection separate from performance measurements.
 
+### Historical spot trades
+
+Use the [historical protocol](docs/decisions/048-historical-market.md) and the [Binance Vision daily trades](https://data.binance.vision/?prefix=data/spot/daily/trades/) on 11 and 14 January 2024. Rank pairs by exact afternoon turnover. Keep every exchange trade and check all 12 totals and counts against the source decimal columns. Use the fused graph with separate 10-bit and 32-bit quantity runs. Compare prepared host inputs and resident GPU inputs separately. Keep setup outside execution, include host ranking and compare against both full-day and partitioned competitors. Run on a single Modal A10 with `.venv/bin/modal run -m tools.modal_perf --suite market --output /tmp/warpdb-market`.
+
 ### Time-partitioned trade execution
 
 Dispatch a standalone worker directly for one host. Coordinate teams from a connected client by default. Use [remote assignment](docs/decisions/047-remote-rendezvous.md) only with the experimental `--remote-assignment` flag. Worker assignments and returns travel through Modal. Only the elected GPU workers participate in timed queries. Report effective upload GB/s over the full one-host pinned request. Record a setup break-even estimate per single-host layout using matching per-call medians and the extra observed plan preparation time.

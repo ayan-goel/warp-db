@@ -73,7 +73,7 @@ def smoke(benchmark: str = ""):
                    check=True, cwd=WORKDIR)
     # Keep instrumentation separate from randomized sweeps. The short cases
     # still exercise warp tails, multilevel scans, and repeated reuse.
-    full = ("scan", "selection", "query", "replay", "graph", "stream", "partition", "window_rank", "price_rank")
+    full = ("scan", "selection", "query", "replay", "graph", "stream", "partition", "window_rank", "price_rank", "market_rank")
     for suite in ("tests", "arena", *full):
         tools = ("memcheck", "initcheck", "racecheck", "synccheck")
         for tool in tools if suite in full else ("memcheck",):

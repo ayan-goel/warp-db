@@ -1,6 +1,10 @@
 # WarpDB progress
 
-**Current stage** · Local GPU and eight-host measurements verified
+**Current stage** · Historical trade comparison
+
+## 2026-12-21 · Preserve exchange quantities and prices
+
+Verified all 24 Binance Vision archive checksums for the [historical benchmark](decisions/048-historical-market.md). Loaded 8,758,816 and 3,944,801 individual trades. All three DuckDB plans reproduced the original decimal totals and counts on both dates. Added wide quantity segments and retained exact exchange milliseconds. Both CPU builds passed 17/17 including 1,000 seeded round trips. Next check CUDA, Compute Sanitizer and all nine plans on the same A10.
 
 ## 2026-12-21 · Measure the trade layout and transfer limits
 

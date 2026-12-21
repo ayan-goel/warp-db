@@ -17,6 +17,8 @@ Plan prepare_window_rank(const Tape&, bool resident, bool prune, bool direct,
 
 Plan prepare_price_rank(const Tape&, bool resident, bool direct, std::size_t* sizes = nullptr);
 
+Plan prepare_market_rank(const Tape&, bool resident, std::size_t* sizes = nullptr);
+
 class RankGraph;
 
 // The dense rank owns both the graph and its captured buffers. A bank

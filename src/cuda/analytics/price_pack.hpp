@@ -6,6 +6,7 @@
 
 namespace warpdb::analytics::window {
 inline constexpr unsigned price_flag = 0x80000000u;
+inline constexpr unsigned wide_flag = 0x40000000u;
 inline constexpr unsigned price_rows = 192;
 inline constexpr unsigned hot_rows = 4096;
 

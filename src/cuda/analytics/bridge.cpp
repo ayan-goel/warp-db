@@ -149,6 +149,15 @@ extern "C" int prepare_blocks(Prepared* const* plans, unsigned count, bool packe
     });
 }
 
+extern "C" int prepare_market(const warpdb::Tape* tape, bool resident, Prepared** out,
+                              std::size_t* sizes, std::size_t capacity) noexcept {
+    return invoke([&] {
+        if (!out || !tape || !sizes || capacity < 2) throw std::invalid_argument("invalid market arguments");
+        *out = warpdb::analytics::prepare_market_rank(*tape, resident, sizes).release();
+        return 0;
+    });
+}
+
 extern "C" int prepare_window(const warpdb::Tape* tape, bool resident, bool prune, bool direct, bool prices,
                               Prepared** out, std::size_t* sizes, std::size_t capacity) noexcept {
     return invoke([&] {
