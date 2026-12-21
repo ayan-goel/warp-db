@@ -9,6 +9,7 @@ from pathlib import Path
 from time import perf_counter_ns
 
 from .datasets import TapeConfig, checksum, tape
+from .partials import merge_dense, merge_rows, pack
 
 BASE = 1_048_576
 RANKS = {"single": 1, "strong": 2, "weak": 2}
@@ -40,13 +41,19 @@ def rank_task(pipe, rank, inputs, symbols, groups):
             cleanup.callback(handle.close)
             bound[name] = handle
         pipe.send("ready")
-        while (name := pipe.recv()) is not None:
+        while (request := pipe.recv()) is not None:
+            name, layout = request
             handle = bound[name]
             # End the worker interval before serializing partials for IPC.
             start = perf_counter_ns()
-            rows = handle.run(limit=groups, device=rank, dense=True)
+            if layout == "dense":
+                raw, count = handle.run_buffer(groups, rank, True)
+                payload = pack(raw, count, groups)
+            else:
+                payload = handle.run(limit=groups, device=rank)
+                count = len(payload)
             ms = (perf_counter_ns() - start) / 1e6
-            pipe.send((rows, ms))
+            pipe.send((payload, ms, count))
 
 
 def receive(pipe):
@@ -96,31 +103,20 @@ def workers(cases, config):
                 proc.join()
 
 
-def merge(partials):
-    # Every local group participates. Truncating before this merge could
-    # omit a portfolio that wins globally through contributions on both ranks.
-    groups = {}
-    for rows, _ in partials:
-        for portfolio, turnover, matches in rows:
-            total, count = groups.get(portfolio, (0, 0))
-            groups[portfolio] = (total + turnover, count + matches)
-    rows = [(portfolio, *values) for portfolio, values in groups.items()]
-    return sorted(rows, key=lambda row: (-row[1], row[0]))[:10]
-
-
-def measure(pipes, name, expected):
+def measure(pipes, name, layout, expected):
     active = pipes[:RANKS[name]]
     start = perf_counter_ns()
     for pipe in active:
-        pipe.send(name)
+        pipe.send((name, layout))
     partials = [receive(pipe) for pipe in active]
-    actual = merge(partials)
+    merge = merge_dense if layout == "dense" else merge_rows
+    actual = merge([payload for payload, _, _ in partials])
     elapsed = (perf_counter_ns() - start) / 1e6
     if actual != expected:
         raise ValueError(f"{name} disagrees with DuckDB: {actual} vs {expected}")
-    rank_ms = [ms for _, ms in partials]
+    rank_ms = [ms for _, ms, _ in partials]
     return dict(rank_ms=rank_ms, slowest_rank_ms=max(rank_ms), end_to_end_ms=elapsed,
-                rank_groups=[len(rows) for rows, _ in partials], verified=True)
+                layout=layout, rank_groups=[n for _, _, n in partials], verified=True)
 
 
 def run(output):
@@ -141,18 +137,21 @@ def run(output):
                              rank_rows=[n // ranks] * ranks)
 
     output.mkdir(parents=True, exist_ok=True)
-    with (output / "scale.jsonl").open("x", encoding="utf-8") as log, workers(cases, config) as pipes:
-        order = list(cases)
+    with ExitStack() as stack:
+        paths = {"rows": "control.jsonl", "dense": "scale.jsonl"}
+        logs = {k: stack.enter_context((output / f).open("x")) for k, f in paths.items()}
+        pipes = stack.enter_context(workers(cases, config))
+        order = [(case, layout) for case in cases for layout in paths]
         rng = random.Random(SEED)
         # Interleave the three cases once per round to distribute temporal
         # drift. Warmup responses must pass the same oracle as timed samples.
         for iteration in range(-WARMUPS, SAMPLES):
             rng.shuffle(order)
-            for name in order:
-                timing = measure(pipes, name, expected[name])
+            for name, layout in order:
+                timing = measure(pipes, name, layout, expected[name])
                 if iteration >= 0:
                     record = {**details[name], **timing, "iteration": iteration}
-                    print(json.dumps(record, allow_nan=False), file=log, flush=True)
+                    print(json.dumps(record, allow_nan=False), file=logs[layout], flush=True)
 
 
 if __name__ == "__main__":

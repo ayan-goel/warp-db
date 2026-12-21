@@ -29,15 +29,17 @@ def summarize(samples):
                    tuple(median(rank) for rank in ranks))
 
 
-def load(path):
+def load(path, layout=None, checksums=None):
     samples = {name: {} for name in CASES}
-    checksums = {}
+    checksums = {} if checksums is None else checksums
     with path.open(encoding="utf-8") as source:
         for number, line in enumerate(source, 1):
             try:
                 row = json.loads(line)
                 name, i = row["case"], row["iteration"]
                 ranks, trades = CASES[name]
+                if row.get("layout") != layout:
+                    raise ValueError("unexpected group representation")
                 if type(i) is not int or i not in range(SAMPLES) or i in samples[name]:
                     raise ValueError("invalid or duplicate iteration")
                 if row["verified"] is not True or row["seed"] != 42:
@@ -100,7 +102,7 @@ def figure(stats):
     return "\n".join(svg + ["</g></svg>", ""])
 
 
-def report(stats):
+def report(stats, control=None):
     single, strong, weak = (stats[name] for name in CASES)
     speedup = single.elapsed / strong.elapsed
     change = weak.elapsed / single.elapsed - 1
@@ -119,6 +121,20 @@ def report(stats):
         times = ", ".join(f"{ms:.5g}" for ms in row.rank_ms)
         lines.append(f"| {case.title()} | {ranks} | {rows:,} | {rows//ranks:,} | {row.elapsed:.5g} "
                      f"| {row.p95:.5g} | {times} | {row.slowest:.5g} |")
+    if control is not None:
+        lines.extend([
+            "", "## Cost of returning portfolio groups", "",
+            "The same workers alternated [Python tuples](control.jsonl) and two dense int64 "
+            "columns per rank in shuffled order. Both paths return every group, merge and then "
+            "apply the global limit. Ratios divide the tuple median by the dense median. "
+            "The chart above uses dense results only.", "",
+            "| Case | Tuples ms | Tuples p95 ms | Dense ms | Dense p95 ms | Speedup |",
+            "|---|---:|---:|---:|---:|---:|",
+        ])
+        for case, row in stats.items():
+            old = control[case]
+            lines.append(f"| {case.title()} | {old.elapsed:.4f} | {old.p95:.4f} | "
+                         f"{row.elapsed:.4f} | {row.p95:.4f} | {old.elapsed/row.elapsed:.3f}× |")
     lines.extend([
         "", "## What the clock includes", "",
         "Each worker process starts with a disjoint host trade slice and a full copy of the "
@@ -146,8 +162,14 @@ if __name__ == "__main__":
     try:
         if not (root / "manifest.json").is_file():
             raise ValueError("missing run manifest")
-        results = load(root / "scale.jsonl")
+        control = None
+        if (root / "control.jsonl").is_file():
+            checksums = {}
+            control = load(root / "control.jsonl", "rows", checksums)
+            results = load(root / "scale.jsonl", "dense", checksums)
+        else:
+            results = load(root / "scale.jsonl")
         (root / "scale.svg").write_text(figure(results), encoding="utf-8")
-        (root / "scale.md").write_text(report(results), encoding="utf-8")
+        (root / "scale.md").write_text(report(results, control), encoding="utf-8")
     except (ValueError, OSError) as error:
         parser.error(str(error))

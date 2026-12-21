@@ -440,7 +440,7 @@ Force labels as the build side and disable preaggregation in this controlled exp
 
 ### E2 · Separate partitioning from runtime effects
 
-[Decision 013](docs/decisions/013-runtime-comparisons.md) defines the controlled scheduler and pipeline matrices. The [six comparisons](reports/e2/README.md) include a [full query holdout](reports/e2/holdout.md) and [stage statistics](reports/e2/ablations.csv). Use a fixed 128-thread, 4,096-match configuration across held-out probe orders and powers of two. Measure task setup separately from device execution. Run `.venv/bin/modal run -m tools.modal_perf --suite e2 --output reports/e2` from a clean commit with a fresh output directory.
+[Decision 013](docs/decisions/013-runtime-comparisons.md) defines the controlled scheduler and pipeline matrices. The [six comparisons](reports/e2/README.md) include a [full query holdout](reports/e2/holdout.md) and [stage statistics](reports/e2/ablations.csv). Use a fixed 128-thread, 4,096-match configuration across held-out probe orders and powers of two. Measure task setup separately from device execution. Run `.venv/bin/modal run -m tools.modal_perf --suite e2 --output /tmp/warpdb-e2` from a clean commit with a fresh output directory.
 
 | Comparison | Question |
 |---|---|
@@ -473,11 +473,11 @@ Use Python 3.12 with NumPy 2.2.6 and DuckDB 2.0.1 for local input reproduction. 
 .venv/bin/python -m bench.engines.verify reports/engines
 .venv/bin/python -m bench.engines.datasets tape /tmp/tape.npz --rows 1048576 --skew 0.8
 .venv/bin/python -m bench.engines.datasets commerce /tmp/orders.npz --rows 4194304
-.venv/bin/modal run -m tools.modal_perf --suite engines --output reports/engines
-.venv/bin/modal run -m tools.modal_perf --suite scale --output reports/scale
+.venv/bin/modal run -m tools.modal_perf --suite engines --output /tmp/warpdb-engines
+.venv/bin/modal run -m tools.modal_perf --suite scale --output /tmp/warpdb-scale
 ```
 
-Report median, p95, mean and spread per engine and plan. The primary table chooses each engine's lower observed median for the two join rewrites on each tape. Keep first calls separate and exclude resident cuDF from this comparison. A correctness failure invalidates the run. Scaling uses a separate host coordinator over prepartitioned trades, with all groups returned and merged before limiting.
+Report median, p95, mean and spread per engine and plan. The primary table chooses each engine's lower observed median for the two join rewrites on each tape. Keep first calls separate and exclude resident cuDF from this comparison. A correctness failure invalidates the run. Scaling uses a separate host coordinator over prepartitioned trades, with all groups returned and merged before limiting. The [tuple baseline](reports/scale/scale.md) measured 0.936× strong scaling. Compare it with dense totals by interleaving both layouts within the same run per [decision 016](docs/decisions/016-portfolio-exchange.md).
 
 ### Timing and reporting protocol
 

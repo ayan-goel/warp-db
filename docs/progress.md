@@ -1,6 +1,10 @@
 # WarpDB progress
 
-**Current stage** · E2 and seven engine comparisons measured. Retrying the two-device scaling run.
+**Current stage** · Measured one-host scaling and implemented dense group exchange for comparison.
+
+## 2026-12-20 · Local coordination cost
+
+The [two-T4 retry](https://modal.com/apps/ayan-goel/main/ap-X5fPKrOcjM3zH4aHLjvUUV) captured PCI bus IDs with no physical link visibility. [All 90 trials](../reports/scale/scale.md) matched DuckDB. Strong scaling regressed from 13.58 to 14.51 ms despite faster rank computation. [Decision 016](decisions/016-portfolio-exchange.md) defines a matched experiment for reducing result conversion and coordination overhead. Three CPU tests checked merging, tie order, invalid keys, zero-value groups and overflow. Measure both layouts on the same two GPUs.
 
 ## 2026-12-20 · Measured scheduler controls and equivalent queries
 

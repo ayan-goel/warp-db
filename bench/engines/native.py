@@ -50,13 +50,17 @@ class RegisteredTape:
         if not self.handle:
             raise ValueError(lib.tape_error().decode())
 
-    def run(self, limit=10, device=0, dense=True):
+    def run_buffer(self, limit, device, dense):
         if not self.handle or not 1 <= limit <= 1 << 20:
             raise ValueError("invalid tape handle or limit")
         out = (Group * limit)()
         count = self.lib.tape_run(self.handle, device, dense, out, limit)
         if count < 0:
             raise RuntimeError(self.lib.tape_error().decode())
+        return out, count
+
+    def run(self, limit=10, device=0, dense=True):
+        out, count = self.run_buffer(limit, device, dense)
         return [(r.portfolio, r.turnover, r.matches) for r in out[:count]]
 
     def close(self):
