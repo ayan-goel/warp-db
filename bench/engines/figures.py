@@ -80,8 +80,7 @@ def scaling(path, model, sizes, values):
 
 
 def placement(path, model, sizes, values):
-    fig, axes = canvas("Latency by GPU count",
-                       f"{model}   /   8,388,608 trades   /   30 rounds   /   Lower is faster", 3)
+    fig, axes = canvas("Latency by GPU count", model, 3)
     fig.subplots_adjust(wspace=.28)
     for ax, (mode, title) in zip(axes, (("pinned", "Host input"), ("resident", "Resident"),
                                          ("grouped", "Grouped resident"))):

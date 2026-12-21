@@ -522,7 +522,7 @@ The [grouped rank run](reports/rank8/README.md) measured 0.1311 ms for 8,388,608
 
 On the [H100 allocation](reports/symbols/README.md), the lowest measured median for 8,388,608 trades was 0.0693 ms for four devices with grouped resident trades and partitioned labels. The same layout on eight took 0.1041 ms. With pinned input, eight devices with replicated labels led at 0.3937 ms against 0.9257 ms on one. Keep placements explicit. A prepartitioned snapshot trades setup time for lower repeated-query latency and does not establish cross-host throughput.
 
-The [Matplotlib source](bench/engines/figures.py) renders the README from validated timings. Rebuild with `.venv/bin/python -m bench.engines.fast_report reports/grouped` and `.venv/bin/python -m bench.engines.team_report reports/symbols`. Ratios in the [engine table](reports/grouped/README.md#speedup-of-the-plans-above) use the original prepared paths on that run and preserve the prior eight-byte pinned Q6 control.
+The second README plot retains the GPU model under the title. Keep the trade count and timing details in the surrounding text. The [Matplotlib source](bench/engines/figures.py) renders the README from validated timings. Rebuild with `.venv/bin/python -m bench.engines.fast_report reports/grouped` and `.venv/bin/python -m bench.engines.team_report reports/symbols`. Ratios in the [engine table](reports/grouped/README.md#speedup-of-the-plans-above) use the original prepared paths on that run and preserve the prior eight-byte pinned Q6 control.
 
 ### Timing and reporting protocol
 

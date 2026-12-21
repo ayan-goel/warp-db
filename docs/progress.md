@@ -1,6 +1,10 @@
 # WarpDB progress
 
-**Current stage** · Single-host performance measurements complete through eight GPUs. Multi-host throughput remains unmeasured.
+**Current stage** · Measuring the private transport for multi-host performance.
+
+## 2026-12-21 · Simplify the GPU count chart
+
+Removed the workload, repetitions and timing direction from the [second README chart](../reports/symbols/placement.png) per request. Regenerated it from the saved H100 timings and verified the hardware label, annotations and plotted curves. The [plotting decision](decisions/029-benchmark-publication.md) records the change. Next check direct private connectivity before launching the cross-host benchmarks.
 
 ## 2026-12-21 · Publish scaling and competitive benchmarks
 
