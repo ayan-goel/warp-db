@@ -1,6 +1,17 @@
 # WarpDB progress
 
-**Current stage** · M0–M5 correctness checks passed. M6 measurements are in progress.
+**Current stage** · M0–M5 correctness checks passed. M6 profiling is blocked on the tested Modal environment.
+
+## 2026-12-20 · M6 profiling blocker
+
+The [second capture](https://modal.com/apps/ayan-goel/main/ap-awGTnnuUFT8qfhfxC6yttX) compiled with CUDA 12.8.93 and verified the concentrated query. Changing the profiler packages to CUDA 13.2 reproduced both failures.
+
+- [Nsight Systems 2025.6.3](../reports/profile-13/nsys.log) failed during GPU timestamp conversion. No usable timeline was saved.
+- [Nsight Compute 2026.1.1](../reports/profile-13/ncu.log) could not initialize the counter library and reported `LibraryNotLoaded`. No hardware-counter data was collected.
+
+A working profiler environment or an explicit change to the M6 exit criteria is needed. The [measured latency and worker traces](../reports/comparison/README.md) remain valid for their stated intervals. A complete phase breakdown, remaining E2 comparisons and independent holdout validation are still outstanding. No automatic routing threshold has been changed.
+
+All eight Modal apps stopped. The CPU build from a clean Git archive and the local ASan/UBSan build each passed seven tests. The final GPU comparison build passed all 14 tests. The graph, replay and query sanitizer checks were run before the 256-thread extension.
 
 ## 2026-12-20 · M6 profiler compatibility
 
