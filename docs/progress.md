@@ -1,6 +1,10 @@
 # WarpDB progress
 
-**Current stage** · Integrating the pipelined single-device and NCCL plans.
+**Current stage** · Rebuilding the pipelined CUDA targets after an event interface mismatch.
+
+## 2026-12-21 · Expose borrowed CUDA events
+
+The [first build](https://modal.com/apps/ayan-goel/main/ap-NMTbOTOqcIrXp4TzF4mMao) stopped during compilation. The stream dependency calls required a native event accessor. Added a borrowed handle following the stream ownership pattern. No timings were recorded.
 
 ## 2026-12-21 · Compact uploads and GPU ranking
 

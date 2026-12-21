@@ -498,7 +498,7 @@ The [direct partials experiment](docs/decisions/019-direct-partials.md) bypasses
 
 ### Pipelined analytics
 
-Use the narrow, explicit prepared layouts for [trades](docs/decisions/021-fast-tape.md), [orders](docs/decisions/022-fast-orders.md) and the [scan](docs/decisions/023-fast-scan.md) only when the host columns fit. Layout conversion is timed separately. Each invocation recomputes the complete query. Run `.venv/bin/modal run -m tools.modal_perf --suite fast --output /tmp/warpdb-fast` from a clean checkout. Interleave the old and new paths and both competitors on the same T4. Use the new pinned path on every chart row regardless of the observed winner. Keep resident timings separate.
+Use the narrow, explicit prepared layouts for [trades](docs/decisions/021-fast-tape.md), [orders](docs/decisions/022-fast-orders.md) and the [scan](docs/decisions/023-fast-scan.md) only when the host columns fit. Layout conversion is timed separately. Each invocation recomputes the complete query. The upload and compute streams use borrowed CUDA event handles for their dependencies. Run `.venv/bin/modal run -m tools.modal_perf --suite fast --output /tmp/warpdb-fast` from a clean checkout. Interleave the old and new paths and both competitors on the same T4. Use the new pinned path on every chart row regardless of the observed winner. Keep resident timings separate.
 
 [Device reduction](docs/decisions/024-device-reduction.md) uses one process with reusable NCCL communicators and checks the complete global portfolio array before timed comparisons. It is an additional single-host execution path. Retain the process-based backends for distributed recovery.
 

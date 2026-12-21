@@ -40,6 +40,8 @@ public:
     Event(const Event&) = delete;
     Event& operator=(const Event&) = delete;
 
+    cudaEvent_t get() const { return event_; }
+
     void record(const Stream& stream) {
         check(cudaEventRecord(event_, stream.get()), "record event");
     }
