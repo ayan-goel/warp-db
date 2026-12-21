@@ -1,6 +1,10 @@
 # WarpDB progress
 
-**Current stage** · E2 and E3 benchmarks are being validated.
+**Current stage** · E2 and E3 are awaiting Modal execution.
+
+## 2026-12-20 · CUDA image compatibility
+
+The [first image build](https://modal.com/apps/ayan-goel/main/ap-GtXtsuZmTS70CGPKDSuUgH) stopped before measurement. The pinned cuDF version selects Numba 0.61.2, which requires NumPy below 2.3. Aligned both Modal data generators on NumPy 2.2.6 in [decision 014](decisions/014-analytics.md).
 
 ## 2026-12-20 · Performance experiments and analytics kernels
 

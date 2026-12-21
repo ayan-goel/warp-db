@@ -12,6 +12,8 @@ Offer a separate registered trade plan. Validate ownership, nonnegative products
 
 For the two [TPC-H-derived workloads](https://www.tpc.org/tpc_documents_current_versions/pdf/tpc-h_v3.0.1.pdf), store integer dates and prices in cents with integer discount points. Q6 uses a fused predicate and block reduction. Q3 joins dense zero-based keys by indexed lookup, keeps an explicit presence flag for zero sums, and reduces per-block winners to ten before reading their order priorities. Validate every foreign key and reject products outside the supported domain.
 
+Use NumPy 2.2.6 on both Modal data generators. The initial NumPy 2.3.5 pin exceeded the upper bound for the Numba version required by the pinned cuDF release.
+
 ## Tradeoffs
 
 These are compiled physical plans with typed C interfaces. They trade SQL generality for checked layout and arithmetic assumptions. The benchmark must disclose that general-purpose engines plan equivalent expressions themselves. The tests are derived from query shapes and use independent synthetic data. No official TPC-H score or compliance claim applies.

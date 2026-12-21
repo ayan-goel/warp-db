@@ -455,7 +455,7 @@ Sweep 128 and 256 threads per block and 256, 1,024, 4,096 and 16,384 matches per
 
 ### E3 · Realistic analytics and distribution
 
-[Decision 014](docs/decisions/014-analytics.md) defines dense symbol preaggregation and compiled integer Q6 and Q3 derivatives. Prices use cents with whole discount points and a checked 64-bit sum. Execution starts from borrowed or registered host columns and returns scalar or ordered host rows. CPU-only builds do not require the shared CUDA library.
+[Decision 014](docs/decisions/014-analytics.md) defines dense symbol preaggregation and compiled integer Q6 and Q3 derivatives. Prices use cents with whole discount points and a checked 64-bit sum. Execution starts from borrowed or registered host columns and returns scalar or ordered host rows. CPU-only builds do not require the shared CUDA library. The comparison image uses Python 3.12, NumPy 2.2.6, DuckDB 2.0.1, pandas 2.3.3 and cuDF 25.10.0 for CUDA 12.
 
 - Add a trade tape with configurable timestamp selectivity, symbol skew, group cardinality and build-side duplication. Generate and publish inputs without requiring proprietary market data.
 - Add a TPC-H Q6-derived integer filter and reduction first, then a Q3-derived join pipeline as the SQL surface expands. Document every schema, arithmetic and query change. Label these as derived workloads. Reserve official query names for unchanged semantics and make no audited TPC-H claims.

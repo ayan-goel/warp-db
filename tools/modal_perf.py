@@ -14,7 +14,7 @@ from tools.modal_smoke import ROOT, WORKDIR, CUDA_IMAGE, base, sources
 app = modal.App("warpdb-perf")
 bin_dir = Path(WORKDIR) / "build/cuda-release"
 limits = dict(cpu=(4, 4), memory=(8192, 16384), timeout=900, retries=0, max_containers=1)
-analytics_image = base.pip_install("numpy==2.3.5", "pandas==2.3.3", "cudf-cu12==25.10.0",
+analytics_image = base.pip_install("numpy==2.2.6", "pandas==2.3.3", "cudf-cu12==25.10.0",
                                    extra_index_url="https://pypi.nvidia.com")
 
 
@@ -67,7 +67,7 @@ def engines():
     return collect(meta, "compare")
 
 
-@app.function(image=sources(base.pip_install("numpy==2.3.5")), gpu="T4:2", **limits)
+@app.function(image=sources(base.pip_install("numpy==2.2.6")), gpu="T4:2", **limits)
 def scale():
     meta = build("warpdb_analytics")
     return collect(meta, "scale")
