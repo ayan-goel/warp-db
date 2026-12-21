@@ -23,10 +23,17 @@ def load(root):
     if width not in (2, 4, 8) or meta["suite"] != f"team{width}" or not meta["commit"]:
         raise ValueError("wrong collective suite")
     sizes = [r for r in (1, 2, 4, 8) if r <= width]
-    expected = {(n, r, place) for r in sizes for n in (1, r, 8) for place in ("pinned", "resident")}
+    modes = ["pinned", "resident"]
+    if meta.get("rank_graph"):
+        modes.extend(["direct-pinned", "direct-resident"])
+    devices = [row.split(",")[0] for row in meta["gpu"].splitlines()[1:]]
+    if len(devices) != width or len(set(devices)) != 1:
+        raise ValueError("missing or mixed GPUs")
+    expected = {(n, r, place) for r in sizes for n in (1, r, 8) for place in modes}
     if set(info) != {f"{n}/{r}/{p}" for n, r, p in expected}:
         raise ValueError("incomplete team matrix")
     checksums, answers = {}, {}
+    control(root / "dense.jsonl", "dense", checksums)
     prior = {k: control(root / f"{k}.jsonl", k, checksums) for k in ("pinned", "resident")}
     values = {k: {} for k in info}
     for key, item in info.items():
@@ -52,11 +59,14 @@ def load(root):
 
 def write(root):
     meta, sizes, info, values, prior = load(root)
+    model = meta["gpu"].splitlines()[1].split(",")[0]
+    method = "CUDA Graph replay" if meta.get("rank_graph") else "direct CUDA launches"
     lines = [
         "# Single-host scaling with NCCL", "",
         "[Hardware](manifest.json) · [Inputs, setup and rank diagnostics](teams.json) · "
         "[Raw timings](team.jsonl) · [Method](../../docs/decisions/024-device-reduction.md)", "",
-        f"One worker with {meta['width']} GPUs, using the same prefix of devices at each size. "
+        f"One worker with {meta['width']} {model} GPUs and {method}, using the same "
+        "prefix of devices at each size. "
         "All times are milliseconds. Each GPU receives disjoint trades and replicates the 262,144 "
         "labels. The tape targets 50% selectivity and samples 80% of trades from the hottest "
         "1% of symbols. Only rank zero orders portfolios after the 4,096 sums and counts are reduced. "
@@ -78,6 +88,22 @@ def write(root):
             x, y = elapsed(1, 1)/small, elapsed(8, 1)/large
             lines.append(f"| {mode} | {r} | {small:.4f} | {x:.3f}× | {x/r:.1%} | {large:.4f} | "
                          f"{y:.3f}× | {y/r:.1%} | {weak:.4f} | {weak/elapsed(1, 1)-1:+.1%} |")
+    if meta.get("rank_graph"):
+        lines += [
+            "", "## Rank submission", "",
+            "Compare local launches with CUDA Graph replay using the same snapshot, buffers "
+            "and communicator. Setup is shared. Only local work is captured. Both paths "
+            "perform the same NCCL reduction and rank the combined totals on GPU zero. "
+            "The scaling table above always uses replay.", "",
+            "| Key | Direct ms | Replay ms | Direct / replay |", "|---|---:|---:|---:|",
+        ]
+        for key, samples in values.items():
+            n, r, p = key.split("/")
+            if p.startswith("direct-"):
+                continue
+            direct = median(values[f"{n}/{r}/direct-{p}"])
+            graph = median(samples)
+            lines.append(f"| {key} | {direct:.4f} | {graph:.4f} | {direct/graph:.3f}× |")
     lines += [
         "", "## Prior coordinator on the same allocation", "",
         "The [pinned](pinned.jsonl) and [resident](resident.jsonl) process controls ran first "

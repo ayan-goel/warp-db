@@ -1,6 +1,14 @@
 # WarpDB progress
 
-**Current stage** · Checking multi-GPU capacity and timing the T4 comparison.
+**Current stage** · Verifying smaller transfers and rank-local CUDA Graph replay.
+
+## 2026-12-21 · Measure direct launches through eight GPUs
+
+Both local CPU presets passed 11/11 tests. The [single T4](https://modal.com/apps/ayan-goel/main/ap-E0cD3M9jqLQn2lMMBRtgQW) passed the six GPU drivers, four Compute Sanitizer tools on quick cases for each new layout, and all [70 configurations](../reports/pipeline/README.md). The offline DuckDB replay matched all seven input hashes and answers.
+
+The [four T4s](https://modal.com/apps/ayan-goel/main/ap-kQGGZfo13HqjyBJMuLRIV4) and [eight A100s](https://modal.com/apps/ayan-goel/main/ap-m0yvTKVMh21FBjYvwFmzrq) returned correct complete arrays and ordered results. Local replay matched the checksums and winners of all [16 T4](../reports/team4/README.md) and [20 A100](../reports/team8-direct/README.md) configurations. The T4 resident path lost at four devices on both fixed inputs. The GPU topology probes failed, so we make no link bandwidth claims.
+
+Added [price offsets](decisions/025-delta-tape.md) and [rank graphs](decisions/026-rank-graphs.md) to test the remaining transfer and launch costs. Repeat the T4 and eight-device experiments and record regressions as well as wins.
 
 ## 2026-12-21 · Widen the eight-device hardware choices
 

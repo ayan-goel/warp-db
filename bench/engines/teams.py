@@ -23,12 +23,17 @@ class Team(Prepared):
         self.handle = c.c_void_p()
         lib = self.lib = tape_handle.lib
         lib.prepare_team.argtypes = [c.c_void_p, c.c_int, c.c_bool, c.POINTER(c.c_void_p)]
+        lib.replay_team.argtypes = [c.c_void_p, c.c_bool]
         lib.audit_team.argtypes = [c.c_void_p, c.c_void_p, c.c_size_t, c.c_void_p, c.c_int]
         lib.release_prepared.argtypes = [c.c_void_p]
         lib.release_prepared.restype = None
         lib.execute_prepared.argtypes = [c.c_void_p, c.c_void_p, c.c_size_t]
         if lib.prepare_team(tape_handle.handle, ranks, resident, c.byref(self.handle)):
             raise RuntimeError(lib.warpdb_error().decode())
+
+    def replay(self, enabled):
+        if self.lib.replay_team(self.handle, enabled):
+            raise RuntimeError(self.lib.warpdb_error().decode())
 
     def audit(self, expected):
         # Download all groups in separate diagnostic calls. Copying them
@@ -72,14 +77,17 @@ def prepare(stack, width):
             for ranks in sizes if scale in (1, 8) else [scale]:
                 print(f"Preparing {scale}x with {ranks} devices", flush=True)
                 for placement in ("pinned", "resident"):
-                    key = f"{scale}/{ranks}/{placement}"
                     start = perf_counter_ns()
                     plan = Team(bound, ranks, placement == "resident")
                     cost = (perf_counter_ns() - start) / 1e6
                     stack.callback(plan.close)
-                    plans[key] = plan
-                    details[key] = dict(scale=scale, ranks=ranks, placement=placement,
-                                        checksum=digest, setup_ms=cost, answer=answers[scale])
+                    # Pair dispatch methods on identical buffers and communicators.
+                    # Setup is shared, including the cost of building the graph.
+                    for mode in (placement, "direct-" + placement):
+                        key = f"{scale}/{ranks}/{mode}"
+                        plans[key] = plan
+                        details[key] = dict(scale=scale, ranks=ranks, placement=mode,
+                                            checksum=digest, setup_ms=cost, answer=answers[scale])
         finally:
             bound.close()
     return plans, details, answers, arrays
@@ -96,10 +104,12 @@ def run(root, width):
             if iteration == 0:
                 for key in order:
                     info = details[key]
+                    plans[key].replay(not info["placement"].startswith("direct-"))
                     info["rank_ms"] = [plans[key].audit(arrays[info["scale"]]) for _ in range(5)]
             for key in order:
                 info = details[key]
                 scale, plan = info["scale"], plans[key]
+                plan.replay(not info["placement"].startswith("direct-"))
                 start = perf_counter_ns()
                 rows = plan.run()
                 ms = (perf_counter_ns() - start) / 1e6

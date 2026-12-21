@@ -504,6 +504,10 @@ Use the narrow, explicit prepared layouts for [trades](docs/decisions/021-fast-t
 
 Run `.venv/bin/modal run -m tools.modal_perf --suite team8 --output /tmp/warpdb-team8` to compare one, two, four and eight devices on a shared allocation. The `team4` and `team2` suites use smaller maxima. Each requests T4s with L4 as an alternative for four or eight. The eight-device allocation also accepts A100 or H100. Verify the published configuration matrix, input hashes and ordered winners offline with `.venv/bin/python -m bench.engines.verify_teams reports/team8`. Time fixed inputs of 1,048,576 and 8,388,608 trades and a weak scaling series with 1,048,576 trades per GPU. Rerun the process control on the same worker. Record CUDA events directly on each rank's compute stream in separate diagnostic calls to measure rank intervals.
 
+The [eight-byte trade run](reports/pipeline/README.md) measured 1.60–2.78× pinned speedups across seven inputs against the prior paths on the same T4. The initial direct-launch runs measured 3.34× with [four T4s](reports/team4/README.md) and 3.91× with [eight A100s](reports/team8-direct/README.md) on 8,388,608 trades with host input, each relative to a single device on its own worker.
+
+Use [per-symbol price offsets](docs/decisions/025-delta-tape.md) on eligible pinned snapshots. Fall back to the checked eight-byte representation when the row, dictionary or fanout constraints fail. For each device count, interleave [rank-local graph replay](docs/decisions/026-rank-graphs.md) with direct launches using identical allocations. Report both methods and use replay consistently in the scaling table. Preserve the earlier raw results with their original revisions.
+
 ### Timing and reporting protocol
 
 1. Record commit, build flags, Modal image identifier, toolkit, driver, CPU, GPU model, SM count, available memory, clock policy, interconnect, seed, plan, actual backends and input checksum.

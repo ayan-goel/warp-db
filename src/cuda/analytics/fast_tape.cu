@@ -1,5 +1,5 @@
 #include "fast_tape.hpp"
-#include "fast_tape_top.cuh"
+#include "fast_tape_delta.cuh"
 #include "arena_layout.hpp"
 
 namespace warpdb::analytics {
@@ -59,6 +59,7 @@ Shape admitted(const Tape& tape) {
 struct FastTape::State {
     using Word = fast::Word;
     fast::Shape s;
+    unsigned fanout{};
     cuda::Stream compute, uploads;
     cuda::Event free, ready;
     cuda::DeviceBuffer<Word> trades, sums;
@@ -71,7 +72,8 @@ struct FastTape::State {
         : s(fast::admitted(tape)), trades(s.trades), sums(2 * (s.symbols + s.groups)),
           labels(s.labels), temp(2 * fast::top * fast::blocks(s.groups)),
           input(fast::pinned<Word>(s.bytes())), output(fast::pinned<fast::Result>(result.bytes())) {
-        fast::pack(tape, s, input.get(), label_input());
+        if (!resident) fanout = fast::delta_pack(tape, s, input.get(), label_input());
+        if (!fanout) fast::pack(tape, s, input.get(), label_input());
         if (resident) {
             cuda::check(cudaMemcpy(trades.data(), input.get(), trades.bytes(), cudaMemcpyHostToDevice),
                         "load compact trades");
@@ -113,9 +115,9 @@ void FastTape::enqueue() {
         cuda::check(cudaStreamWaitEvent(st.uploads.get(), st.free.get(), 0), "wait for compact input");
     }
     cuda::check(cudaMemsetAsync(st.sums.data(), 0, st.sums.bytes(), stream()), "clear compact totals");
-    constexpr unsigned batch = 1u << 18;
+    if (st.fanout) return fast::enqueue_delta(st, totals());
     for (unsigned offset = 0; offset < s.trades;) {
-        const auto n = st.input ? std::min(batch, s.trades - offset) : s.trades;
+        const auto n = st.input ? std::min(fast::batch, s.trades - offset) : s.trades;
         auto* chunk = st.trades.data() + offset;
         if (st.input) st.upload(chunk, st.input.get() + offset, n * sizeof(fast::Word));
         fast::by_symbol<<<fast::blocks(n), fast::width, 0, stream()>>>(

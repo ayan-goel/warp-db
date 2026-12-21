@@ -1,6 +1,6 @@
 # 021 · Compact trade transfer and bounded portfolio ranking
 
-Accepted · 2026-12-21
+Accepted · 2026-12-21. [Decision 025](025-delta-tape.md) adds a narrower representation for eligible pinned snapshots.
 
 ## Context
 

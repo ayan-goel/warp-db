@@ -130,6 +130,7 @@ def fast():
 def measure_team(width):
     meta = build("gpu_fast_tape", "nccl_exchange")
     meta["width"] = width
+    meta["rank_graph"] = True
     # Re-run the previous one/two-device process protocol on this allocation
     # before starting the single-process experiment. Separate process lifetime
     # prevents interference between the two sets of CUDA contexts.

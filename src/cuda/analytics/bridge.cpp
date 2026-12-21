@@ -139,6 +139,14 @@ extern "C" int prepare_team(const warpdb::Tape* tape, int ranks, bool resident, 
     });
 }
 
+extern "C" int replay_team(Prepared* plan, bool enabled) noexcept {
+    return invoke([&] {
+        if (!plan) throw std::invalid_argument("missing plan");
+        warpdb::analytics::replay_collective(*plan, enabled);
+        return 0;
+    });
+}
+
 extern "C" int audit_team(Prepared* plan, std::uint64_t* out, std::size_t words,
                           float* ms, int count) noexcept {
     return invoke([&] {

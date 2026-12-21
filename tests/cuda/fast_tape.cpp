@@ -1,5 +1,5 @@
 #include "../../src/cuda/analytics/fast_tape.hpp"
-#include "../../src/cuda/analytics/fast_tape_pack.hpp"
+#include "../../src/cuda/analytics/fast_tape_delta.hpp"
 
 #include <array>
 #include <iostream>
@@ -106,6 +106,45 @@ Tape sample(unsigned seed, unsigned n, unsigned labels) {
     }
     return Tape(std::move(data), 31, 257);
 }
+void delta_case(unsigned seed, unsigned n, unsigned fanout, bool fallback) {
+    Dataset data;
+    auto& [t, l] = data;
+    std::mt19937 rng(seed);
+    constexpr unsigned symbols = 5;
+    for (unsigned i = 0; i < n; ++i) {
+        const int id = static_cast<int>(i % symbols);
+        t.trade_id.push_back(i);
+        t.symbol_id.push_back(id);
+        t.ts.push_back(78 + static_cast<int>(rng() % 32));
+        t.price_ticks.push_back(id * 1000 + static_cast<int>(rng() % 256));
+        t.qty.push_back(static_cast<int>(rng() % 1024));
+    }
+    for (unsigned i = 0; i < symbols * fanout; ++i) {
+        l.symbol_id.push_back(static_cast<int>(i / fanout));
+        l.portfolio_id.push_back(static_cast<int>(rng() % 3));
+    }
+    // Exercise a 255-tick delta and all-ones quantity and time fields.
+    t.ts[0] = 78;
+    t.price_ticks[0] = 0;
+    t.ts[5] = 109;
+    t.price_ticks[5] = 255;
+    t.qty[5] = 1023;
+    if (fallback) {
+        switch (seed % 4) {
+        case 0: t.price_ticks.back() = 1000000; break;
+        case 1: t.ts.back() = 110; break;
+        case 2: t.qty.back() = 1024; break;
+        default: std::swap(l.symbol_id.front(), l.symbol_id.back());
+        }
+    }
+    Tape tape(std::move(data), symbols, 3);
+    const auto s = analytics::fast::shape(tape);
+    std::vector<analytics::fast::Word> trades(n);
+    std::vector<unsigned> labels(s.labels);
+    const auto chosen = analytics::fast::delta_pack(tape, s, trades.data(), labels.data());
+    require(chosen == (fallback ? 0u : fanout));
+    compare(tape, false, seed == 0);
+}
 } // namespace
 
 int main(int argc, char** argv) {
@@ -116,8 +155,12 @@ int main(int argc, char** argv) {
         round_trip();
         boundaries();
         invalid();
-        if (!quick) compare(sample(42, (1u << 18) + 3, 4), false, true);
-        for (; seed < (quick ? 3u : 1000u); ++seed) {
+        if (!quick) {
+            compare(sample(42, (1u << 18) + 3, 4), false, true);
+            for (bool fallback : {false, true}) delta_case(0, (1u << 18) + 3, 1, fallback);
+        }
+        for (; seed < (quick ? 4u : 1000u); ++seed) {
+            for (bool fallback : {false, true}) delta_case(seed, 9 + seed % 300, 1 + seed % 8, fallback);
             compare(sample(seed, 1 + seed % 300, 1 + seed % 100), seed % 2 != 0);
         }
     } catch (const std::exception& e) {
