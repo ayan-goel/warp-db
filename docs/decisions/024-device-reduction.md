@@ -12,7 +12,7 @@ Use one coordinator thread per experiment on a single host. Give each GPU a cont
 
 Use separate unranked validation runs to compare all sums and counts with DuckDB and time each worker using device events. Check ordered host results on every measured run. Include local submission, uploads for pinned inputs, collective reduction, final ranking and host retrieval. Exclude sharding, setup and diagnostics. Interleave sizes and placements within one allocation, and separate weak scaling from strong scaling.
 
-Request a single [Modal GPU allocation](https://modal.com/docs/guide/gpu) for each run. Test power-of-two device counts on that allocation. The process controls run separately before the NCCL experiment so their CUDA contexts do not affect the new path. State the actual model and device count. A smaller allocation is evidence only for the counts it exercised.
+Request a single [Modal GPU allocation](https://modal.com/docs/guide/gpu) for each run. Test power-of-two device counts on that allocation. The process controls run separately before the NCCL experiment so their CUDA contexts do not affect the new path. Accept A100 and H100 for the eight-device case when a full T4 or L4 host is unavailable. State the actual model and device count and never compute speedup across hosts. Allow for the higher [per-second costs](https://modal.com/pricing) when reserving the full host. A smaller allocation is evidence only for the counts it exercised.
 
 ## Tradeoffs
 

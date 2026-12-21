@@ -137,7 +137,7 @@ def measure_team(width):
     return collect(meta, "teams", str(width))
 
 
-@app.function(image=sources(base.pip_install("numpy==2.2.6")), gpu=["T4:8", "L4:8"], **limits)
+@app.function(image=sources(base.pip_install("numpy==2.2.6")), gpu=["T4:8", "L4:8", "A100:8", "H100:8"], **limits)
 def team8():
     return measure_team(8)
 

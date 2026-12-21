@@ -1,6 +1,10 @@
 # WarpDB progress
 
-**Current stage** · Rechecking the rank diagnostic stream interface.
+**Current stage** · Checking multi-GPU capacity and timing the T4 comparison.
+
+## 2026-12-21 · Widen the eight-device hardware choices
+
+The first [eight-device request](https://modal.com/apps/ayan-goel/main/ap-tWUGOJJitQhzNbSlZjlbWe) remained queued for several minutes. Added two full-host alternatives to [ADR 024](decisions/024-device-reduction.md) and the runner. Added an [offline verifier](../bench/engines/verify_teams.py) for the input digests and ordered answers. Results are pending.
 
 ## 2026-12-21 · Accept native streams when recording events
 
