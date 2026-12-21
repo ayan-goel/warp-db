@@ -1,8 +1,8 @@
 # WarpDB · GPU-resident runtime for a distributed analytical database
 
-**Engineering specification · v0.1 · 20 December 2026**
+**Engineering specification · v0.1 · 21 December 2026**
 
-**Status** M0–M5 correctness checks passed on a Modal T4. M6 has [expansion results](reports/e1/e1.md), [full-query measurements](reports/comparison/README.md) and [phase and CUPTI traces](reports/instrumented/README.md). M7–M9 passed their exit tests for [streaming SQL](reports/streaming.json), [two GPUs](reports/dual/README.md) and [two-host recovery](reports/recovery/README.md). [Nsight](docs/decisions/009-profiling.md) is deferred until before final release. The [E2 holdout](reports/e2/README.md) qualified neither persistent mode. Automatic routing stays disabled. [Three-engine results](reports/compact/README.md) cover seven inputs. [Prepared one-host scaling](reports/shards/README.md) compares one and two T4s. This file is the source of truth for WarpDB. See the [progress log](docs/progress.md) for completed work and [design decisions](docs/decisions/) for the rationale behind changes.
+**Status** M0–M5 correctness checks passed on a Modal T4. M6 has [expansion results](reports/e1/e1.md), [full-query measurements](reports/comparison/README.md) and [phase and CUPTI traces](reports/instrumented/README.md). M7–M9 passed their exit tests for [streaming SQL](reports/streaming.json), [two GPUs](reports/dual/README.md) and [two-host recovery](reports/recovery/README.md). [Nsight](docs/decisions/009-profiling.md) is deferred until before final release. The [E2 holdout](reports/e2/README.md) qualified neither persistent mode. Automatic routing stays disabled. [Three-engine results](reports/grouped/README.md) cover seven inputs and 77 configurations. [Single-host scaling](reports/symbols/README.md) compares one, two, four and eight GPUs with replicated and partitioned labels. This file is the source of truth for WarpDB. See the [progress log](docs/progress.md) for completed work and [design decisions](docs/decisions/) for the rationale behind changes.
 
 **Target** C++23 on the host and CUDA C++20 on the device, targeting Linux with one NVIDIA GPU for R1. Use [Modal](https://modal.com/) for GPU testing.
 
@@ -519,6 +519,10 @@ Install `requirements-plots.txt` alongside `requirements-modal.txt` locally. Use
 The [single-device comparison](reports/grouped/README.md) recorded 4.4363 ms pinned and 0.1984 ms resident on the 4× grouped order plan. On the selective tape, grouping resident trades took 0.2261 ms versus 0.1757 ms with ordinary compact rows.
 
 The [grouped rank run](reports/rank8/README.md) measured 0.1311 ms for 8,388,608 trades grouped on one A100, compared with 0.7339 ms on the compact resident layout on that A100. The grouped median reached 0.1198 ms at four GPUs. To test whether replicating labels limits scaling, interleave [symbol partitioning](docs/decisions/030-symbol-shards.md) and replicated labels in `.venv/bin/modal run -m tools.modal_perf --suite symbols --output /tmp/warpdb-symbols`. The symbol partition benchmark includes partitioning in setup and replays local graphs on the same worker as the controls.
+
+On the [H100 allocation](reports/symbols/README.md), the lowest measured median for 8,388,608 trades was 0.0693 ms for four devices with grouped resident trades and partitioned labels. The same layout on eight took 0.1041 ms. With pinned input, eight devices with replicated labels led at 0.3937 ms against 0.9257 ms on one. Keep placements explicit. A prepartitioned snapshot trades setup time for lower repeated-query latency and does not establish cross-host throughput.
+
+The [Matplotlib source](bench/engines/figures.py) renders the README from validated timings. Rebuild with `.venv/bin/python -m bench.engines.fast_report reports/grouped` and `.venv/bin/python -m bench.engines.team_report reports/symbols`. Ratios in the [engine table](reports/grouped/README.md#speedup-of-the-plans-above) use the original prepared paths on that run and preserve the prior eight-byte pinned Q6 control.
 
 ### Timing and reporting protocol
 

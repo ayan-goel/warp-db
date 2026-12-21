@@ -96,17 +96,20 @@ def write(root):
     if meta.get("grouped"):
         placements.append("grouped")
         if __package__:
-            from .figures import scaling
+            from .figures import placement, scaling
         else:
-            from figures import scaling
+            from figures import placement, scaling
         chart = values
         if meta.get("symbols"):
+            placement(root / "placement.png", model, sizes, values)
             placements.extend(["symbol-pinned", "symbol-resident", "symbol-grouped"])
             chart = {k.replace("/symbol-", "/"): v for k, v in values.items() if "/symbol-" in k}
             lines[4] += (" The chart uses [symbol partitioning](../../docs/decisions/030-symbol-shards.md). "
                          "All symbol plans use replay. Direct comparisons use replicated labels.")
         scaling(root / "scaling.png", model, sizes, chart)
         lines[4:4] = ["![Scaling relative to one GPU](scaling.png)", ""]
+        if meta.get("symbols"):
+            lines[6:6] = ["![Latency by label placement](placement.png)", ""]
         lines[lines.index("## Strong and weak scaling") + 2] += (
             " Grouped is an alternative resident plan with trades laid out by symbol. "
             "Both resident plans evaluate every trade and label on every call.")

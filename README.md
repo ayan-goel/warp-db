@@ -2,24 +2,25 @@
 
 WarpDB is a C++23 and CUDA columnar query engine for filtering, joining and aggregating data on NVIDIA GPUs. It runs the same join with direct CUDA launches, CUDA Graph replay or persistent workers. A CPU reference checks exact answers, including duplicate matches and ties.
 
-[Specification](SPEC.md) · [Engine benchmarks](reports/compact/README.md) · [Scheduling experiments](reports/e2/README.md) · [GPU timeline](reports/instrumented/README.md)
+[Specification](SPEC.md) · [Engine benchmarks](reports/grouped/README.md) · [GPU scaling](reports/symbols/README.md) · [Scheduling experiments](reports/e2/README.md) · [GPU timeline](reports/instrumented/README.md)
 
 ## WarpDB vs. DuckDB and cuDF
 
-![Median host-to-host latency in milliseconds on seven generated workloads](reports/compact/comparison.svg)
+![Matplotlib plot of median latency for seven analytical queries on one T4 and four CPU cores](reports/grouped/comparison.png)
 
-WarpDB had the lowest median on all seven generated workloads in this run. On **1,048,576 trades** at 50% target selectivity, the median was **4.89 ms** for WarpDB, **18.96 ms** for DuckDB and **35.31 ms** for cuDF. WarpDB aggregates by symbol before joining, preserving the contribution of every repeated label.
+On **1,048,576 trades**, WarpDB returned the ten highest-turnover portfolios in **1.32 ms**. DuckDB took **21.10 ms** and cuDF took **40.15 ms**. WarpDB had the lowest median across all seven generated workloads in this run. Its smallest relative lead was the 4,194,304-line scan at 3.43 ms versus 6.70 ms for DuckDB.
 
-The closest result was the 4,194,304-row scan. Packing each row into eight bytes cut the upload from 64 to 32 MiB and the median from 11.03 to 5.87 ms. DuckDB took 6.15 ms and had lower p95 latency at 6.51 ms versus 7.23 ms. The gap is small enough to warrant caution given [timing variation across workers](reports/labels/README.md).
+Across the seven inputs, WarpDB’s [median speedups](reports/grouped/README.md#speedup-of-the-plans-above) ranged from **1.95× to 15.96× over DuckDB** and **9.70× to 30.36× over cuDF**.
 
 ### What the timer includes
 
-The benchmark uses one Modal T4 and four CPU cores. DuckDB 2.0.1 uses four threads and prepared SQL. cuDF 25.10 uses Python dataframe operations. WarpDB runs compiled plans on a fixed snapshot with [bounded integer keys](docs/decisions/014-analytics.md). Q6 uses [lossless packing](docs/decisions/020-compact-scan.md) at both sizes. These synthetic integer derivatives have no official TPC-H standing.
+The chart measures registered host input to host-readable results on one Modal T4 and four CPU cores. WarpDB uploads the complete packed input on each call. DuckDB 2.0.1 runs prepared SQL with four threads. cuDF 25.10 constructs GPU dataframes and evaluates Python dataframe expressions. The trade rows show each competitor’s faster tested plan. Five warmups precede 30 shuffled rounds. All results must match DuckDB exactly.
 
-- **Host input** · Each timed WarpDB call uploads all projected fields from pinned host memory, computes the result and returns host values. Streams and working memory are reused. Preparing the trade snapshot took 12.58 ms once after registration. Packing and preparing the large scan took 22.03 ms.
-- **GPU input** · When the trade columns were already on the GPU, the same query took 0.492 ms after 5.31 ms of setup. These results are separate from the chart.
+WarpDB uses compiled plans on immutable snapshots. [Trade prices](docs/decisions/025-delta-tape.md) are encoded relative to the minimum for each symbol. [Grouped orders](docs/decisions/027-grouped-orders.md) store each order’s lines together. The [five-byte scan](docs/decisions/023-fast-scan.md) requires quantity and integer unit price to reconstruct the full line price exactly. These synthetic integer queries have bounded domains and no official TPC-H standing.
 
-Generation, registration and setup are excluded from query medians. Five warmups precede 30 shuffled measurements. Trade rows show each competitor's faster tested plan. The [full report](reports/compact/README.md) lists all plans, first calls, p95, setup and resident results. See also the [unpacked comparison](reports/reuse/README.md) and [per-call allocation benchmark](reports/engines/README.md).
+**Setup matters for one-off queries.** WarpDB’s registration, allocation and packing are excluded from the chart. Grouping 4,194,304 order lines took 104.44 ms of pinned preparation. Repeated queries then took 4.44 ms including upload, or 0.198 ms on a separately prepared GPU snapshot. Grouping can also hurt. On the selective trade tape, a resident query took 0.226 ms grouped versus 0.176 ms in the compact layout.
+
+The [full report](reports/grouped/README.md) includes all 77 configurations, p95, first calls and preparation costs. The [per-call allocation benchmark](reports/engines/README.md) measures a different usage pattern.
 
 ## Execution
 
@@ -27,11 +28,17 @@ Generation, registration and setup are excluded from query medians. Five warmups
 - **SQL and streaming** · The SQL frontend accepts the [turnover query](queries/turnover.sql) with configurable aliases, time bounds and limit. The [streaming path](reports/streaming.json) partitions inputs to fit a bounded GPU arena. The order benchmarks use dedicated typed plans.
 - **Distributed queries** · Two ranks can broadcast labels or repartition by key over [NCCL or TCP](reports/dual/README.md). The coordinator restarts both ranks against a fixed snapshot after a worker failure and publishes a single [result](reports/recovery/README.md).
 
-## Scaling across two GPUs
+## Scaling across GPUs
 
-With host input, two T4s processed 1,048,576 trades in **3.21 ms** versus **5.18 ms** on one T4, a **1.62× speedup**. With device-resident input, one T4 finished in 0.84 ms and two took 0.88 ms.
+![Median latency for 8,388,608 trades on one to eight H100s, comparing replicated and partitioned labels](reports/symbols/placement.png)
 
-The [scaling benchmark](reports/shards/README.md) starts with partitioned trades and replicated labels on one host. Each rank returns all 4,096 portfolio totals directly. Timing includes dispatch, input transfers for the pinned path, process pipes, the final merge and ordering. The [two-host recovery test](reports/recovery/README.md) uses a private queue relay and measures correctness separately.
+On **8,388,608 trades** with host input, eight H100s took **0.394 ms** versus **0.926 ms** on one GPU with replicated labels, a **2.35× speedup**. With ungrouped resident input, eight achieved **3.09×** on the same worker.
+
+The lowest median was **69.3 µs on four H100s** with trades grouped by symbol and labels partitioned. Eight took 104.1 µs with the same layout. The four-GPU snapshot took 418 ms to prepare. For 1,048,576 trades, a single H100 with grouped resident input finished in 57.8 µs.
+
+Replicating labels gives each GPU a contiguous slice of trades and a full label table. Partitioning assigns each symbol’s trades and labels to one GPU. NCCL sums the 4,096 portfolio totals and counts on GPU zero before the final top ten. The query clock covers CUDA Graph replay, any pinned transfers, reduction, ranking and retrieval. Partitioning happens during setup. The panels use different vertical scales.
+
+The [scaling report](reports/symbols/README.md) compares symbol partitions with replicated labels and direct launches on one host. The [two-host test](reports/recovery/README.md) verifies broadcast, shuffle and recovery through a queue relay. It establishes no multi-host speedup.
 
 ## Run locally
 
@@ -46,25 +53,29 @@ ctest --preset cpu
 .venv/bin/python tools/sql.py --sql-file queries/turnover.sql --explain
 ```
 
-The small fixture returns portfolios 7 and 9 with turnover of 940 and 540. To regenerate all seven benchmark inputs and check the published answers with single-threaded DuckDB, run the offline verifier.
+The small fixture returns portfolios 7 and 9 with turnover of 940 and 540. Rebuild the benchmark inputs and verify the published answers with single-threaded DuckDB.
 
 ```sh
-.venv/bin/python -m bench.engines.verify reports/compact
+.venv/bin/python -m bench.engines.verify reports/grouped
+.venv/bin/python -m bench.engines.verify_teams reports/symbols
 ```
 
 ## Reproduce the GPU measurements
 
-Use a clean checkout and an authenticated Modal account. Each command creates a new output directory and incurs GPU charges. The `shards` and `scale` runs request two T4s. The other runs request one each.
+Regenerate both [Matplotlib plots](bench/engines/figures.py) from the saved results locally.
 
 ```sh
-.venv/bin/python -m pip install -r requirements-modal.txt
-.venv/bin/modal run -m tools.modal_perf --suite compact --output /tmp/warpdb-compact
-.venv/bin/modal run -m tools.modal_perf --suite reuse --output /tmp/warpdb-reuse
-.venv/bin/modal run -m tools.modal_perf --suite shards --output /tmp/warpdb-shards
-.venv/bin/modal run -m tools.modal_perf --suite engines --output /tmp/warpdb-engines
-.venv/bin/modal run -m tools.modal_perf --suite e2 --output /tmp/warpdb-e2
-.venv/bin/modal run -m tools.modal_perf --suite scale --output /tmp/warpdb-scale
-.venv/bin/modal run -m tools.modal_perf --suite labels --output /tmp/warpdb-labels
+.venv/bin/python -m pip install -r requirements-plots.txt
+.venv/bin/python -m bench.engines.fast_report reports/grouped
+.venv/bin/python -m bench.engines.team_report reports/symbols
+```
+
+For fresh measurements, use a clean checkout and an authenticated Modal account. These commands incur charges and require new output directories. The engine comparison requests one T4. The scaling suite requests eight GPUs on a single host and records the actual model.
+
+```sh
+.venv/bin/python -m pip install -r requirements-modal.txt -r requirements-plots.txt
+.venv/bin/modal run -m tools.modal_perf --suite grouped --output /tmp/warpdb-grouped
+.venv/bin/modal run -m tools.modal_perf --suite symbols --output /tmp/warpdb-symbols
 ```
 
 See the [workload parameters](docs/decisions/015-engine-comparison.md) for the input distributions, the [profiling guide](SPEC.md#profiling) for phase timing and CUPTI capture, and the [exchange checks](SPEC.md#gpu-exchange-checks) for multi-host execution.

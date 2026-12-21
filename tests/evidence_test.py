@@ -39,7 +39,8 @@ class Evidence(unittest.TestCase):
 
     def test_snapshot_matrix(self):
         reference, _ = report.load(REPORTS / "engines")
-        for suite, size in (("pipeline", 70), ("fast", 70), ("reuse", 54), ("compact", 56)):
+        suites = (("pipeline", 70), ("fast", 70), ("grouped", 77), ("reuse", 54), ("compact", 56))
+        for suite, size in suites:
             info, metrics = report.load(REPORTS / suite)
             self.assertEqual(len(metrics), size)
             for case, detail in info["cases"].items():
@@ -56,13 +57,14 @@ class Evidence(unittest.TestCase):
             report.load(self.root)
 
     def test_collectives(self):
-        for suite, size in (("team4", 16), ("team8-direct", 20), ("team8", 40)):
+        suites = (("team4", 16), ("team8-direct", 20), ("team8", 40), ("rank8", 60), ("symbols", 90))
+        for suite, size in suites:
             _, _, _, samples, _ = team_report.load(REPORTS / suite)
             self.assertEqual(len(samples), size)
 
         for name in ("manifest.json", "teams.json", "team.jsonl", "dense.jsonl",
                      "pinned.jsonl", "resident.jsonl"):
-            copy(REPORTS / "team8" / name, self.root)
+            copy(REPORTS / "symbols" / name, self.root)
         path = self.root / "team.jsonl"
         original = path.read_text()
         rows = original.splitlines()
@@ -79,7 +81,7 @@ class Evidence(unittest.TestCase):
         for field, value in (("rank_ms", [[1.0]] * 5), ("checksum", "0" * 64),
                              ("first_ms", 0), ("setup_ms", -1)):
             altered = json.loads(valid)
-            altered["8/8/direct-pinned"][field] = value
+            altered["8/8/symbol-pinned"][field] = value
             details.write_text(json.dumps(altered))
             with self.assertRaises(ValueError):
                 team_report.load(self.root)

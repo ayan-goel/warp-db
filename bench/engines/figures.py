@@ -77,3 +77,32 @@ def scaling(path, model, sizes, values):
         ax.yaxis.set_major_locator(MaxNLocator(nbins=6, steps=[1, 2, 5, 10]))
     axes[0].set_ylabel("Speedup vs. one GPU (×)", color=INK, labelpad=8)
     finish(fig, axes[0], path)
+
+
+def placement(path, model, sizes, values):
+    fig, axes = canvas("Latency by GPU count",
+                       f"{model}   /   8,388,608 trades   /   30 rounds   /   Lower is faster", 3)
+    fig.subplots_adjust(wspace=.28)
+    for ax, (mode, title) in zip(axes, (("pinned", "Host input"), ("resident", "Resident"),
+                                         ("grouped", "Grouped resident"))):
+        ax.set_title(title, loc="left", fontsize=12, weight="bold", color=INK, pad=10)
+        ax.grid(axis="y", color="#dbe3ed")
+        ax.set_xticks(range(len(sizes)), sizes)
+        ax.set_xlabel("Active GPUs", color=INK, labelpad=8)
+        data = []
+        for index, (prefix, label) in enumerate((("", "Replicated labels"), ("symbol-", "Partitioned labels"))):
+            series = [1000 * median(values[f"8/{r}/{prefix}{mode}"]) for r in sizes]
+            ax.plot(range(len(sizes)), series, color=COLORS[index], marker=MARKERS[index],
+                    linestyle="--" if index else "-", label=label, linewidth=2.1)
+            data.extend((ms, x, index) for x, ms in enumerate(series))
+        # Show the minimum of the observed medians for this placement.
+        # Vary the upper limit so the resident timings stay legible.
+        best, x, index = min(data)
+        ax.set_xlim(-.18, len(sizes) - .80)
+        ax.set_ylim(0, 1.13 * max(data)[0])
+        ax.yaxis.set_major_locator(MaxNLocator(nbins=5))
+        ax.annotate(f"{best:.1f} µs", (x, best), xytext=(0, -22), textcoords="offset points",
+                    ha="right" if x == len(sizes) - 1 else "center", color=COLORS[index],
+                    fontsize=10, weight="bold")
+    axes[0].set_ylabel("Median latency (µs)", labelpad=6, color=INK)
+    finish(fig, axes[0], path)

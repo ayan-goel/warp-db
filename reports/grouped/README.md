@@ -1,6 +1,6 @@
 # Pipelined queries on one T4
 
-[Raw samples](engines.jsonl) · [Inputs and answers](cases.json) · [Hardware](manifest.json) · [Reproduction](../../SPEC.md#pipelined-analytics)
+[Raw samples](engines.jsonl) · [Inputs and answers](cases.json) · [Hardware](manifest.json) · [Reproduction](../../SPEC.md#grouped-snapshots)
 
 ![Median query time](comparison.png)
 
@@ -15,6 +15,20 @@ The host comparison starts with registered inputs and ends with host-readable re
 | Q6-derived · 4× | 3.4306 | 6.7048 | 33.2633 | 0.1297 | 11.6152 |
 | Q3-derived · 1× | 1.2513 | 9.5604 | 31.8465 | 0.1906 | 17.6978 |
 | Q3-derived · 4× | 4.4363 | 21.6714 | 83.3051 | 0.1984 | 28.8322 |
+
+## Speedup of the plans above
+
+Each entry divides the baseline median by the corresponding WarpDB median. The first three columns include uploads. The last compares GPU-resident WarpDB layouts. Prior pinned uses the eight-byte scan for Q6 and ordinary pinned columns for trades and Q3. Setup is excluded throughout.
+
+| Workload | vs. DuckDB | vs. cuDF | vs. prior pinned | vs. prior resident |
+|---|---:|---:|---:|---:|
+| Trade tape | 15.96× | 30.36× | 3.76× | 1.91× |
+| Selective tape | 10.43× | 25.62× | 4.11× | 1.32× |
+| Hot tape | 9.73× | 27.60× | 3.73× | 2.16× |
+| Q6-derived · 1× | 3.05× | 16.45× | 1.58× | 1.80× |
+| Q6-derived · 4× | 1.95× | 9.70× | 1.61× | 2.31× |
+| Q3-derived · 1× | 7.64× | 25.45× | 2.92× | 3.16× |
+| Q3-derived · 4× | 4.89× | 18.78× | 3.13× | 8.82× |
 
 ## Grouped layouts
 

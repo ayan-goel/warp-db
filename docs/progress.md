@@ -1,6 +1,16 @@
 # WarpDB progress
 
-**Current stage** · Checking partitioned labels against the replicated plans.
+**Current stage** · Single-host performance measurements complete through eight GPUs. Multi-host throughput remains unmeasured.
+
+## 2026-12-21 · Publish scaling and competitive benchmarks
+
+The [H100 experiment](https://modal.com/apps/ayan-goel/main/ap-97ZBX2f1YUF7nuyBAQLI8W) checked all sums and counts outside the timer and every timed top ten. The [90 configurations](../reports/symbols/README.md) contain 2,700 interleaved measurements plus 270 process controls. With 8,388,608 trades, four grouped GPUs partitioned by symbol had a 69.3 µs median after 418.3 ms preparation. Eight took 104.1 µs even though the slowest local event interval fell from 17.8 to 15.8 µs. More GPUs added end-to-end overhead. On the same worker, replicated labels won at eight GPUs for pinned and ordinary resident input. The topology query failed, so no physical link or bandwidth explanation is inferred.
+
+Published the [T4 comparisons](../reports/grouped/README.md) and [H100 curves](../reports/symbols/README.md) from the validated records. The Matplotlib images and report text reproduced byte for byte locally. All eight new benchmark manifests reference commits in the repository. Kept the runtime Python visible in language statistics and excluded the [benchmark harness](decisions/029-benchmark-publication.md) only. The Modal upload filter retained all 163 matching source files and rejected local experiments.
+
+**Verification** · Both local CPU presets passed 12/12 tests. All 12 benchmark unit tests and 16 archived exchange checks passed. Single-threaded DuckDB reproduced all seven competitive cases and all four scaling input sizes. The [complete Modal T4 run](https://modal.com/apps/ayan-goel/main/ap-jdE9Q7UqXsyhw1b6J69TPd) passed 30/30 tests, streaming SQL verification and 30 quick sanitizer checks with no reported errors, hazards or leaks. The meter read $2.98 cumulative and $0 billed after credits with all WarpDB apps stopped.
+
+**Limits** · These are repeated queries on fixed snapshots. Reordering and sharding increase setup time. No automatic routing change follows from these comparisons. Further attribution of the coordination overhead needs separate phase measurements. Direct multi-host performance and the deferred Nsight work remain outside these results.
 
 ## 2026-12-21 · Remove label replication from symbol partitions
 

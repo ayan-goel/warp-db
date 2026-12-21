@@ -13,13 +13,14 @@ else:
 
 def write(root):
     info, stats = load(root)
-    chart = {}
+    chart, ratios = {}, []
     grouped = ("tape", "WarpDB grouped resident") in stats
     figure = "comparison.png" if grouped else "comparison.svg"
+    section = "grouped-snapshots" if grouped else "pipelined-analytics"
     lines = [
         "# Pipelined queries on one T4", "",
         "[Raw samples](engines.jsonl) · [Inputs and answers](cases.json) · "
-        "[Hardware](manifest.json) · [Reproduction](../../SPEC.md#pipelined-analytics)", "",
+        f"[Hardware](manifest.json) · [Reproduction](../../SPEC.md#{section})", "",
         f"![Median query time]({figure})", "",
         "The host comparison starts with registered inputs and ends with host-readable results. "
         "WarpDB uploads its entire packed input on every call. cuDF creates GPU dataframes each time. "
@@ -40,6 +41,14 @@ def write(root):
         values = [min(stats[name, k][0] for k in (key, key + " join") if (name, k) in stats)
                   for key in keys]
         chart[name] = values[:3]
+        if grouped:
+            # Compare like placements on this worker. The prior pinned scan
+            # already used its eight-byte encoding, so keep that control.
+            prior = "WarpDB compact" if name.startswith("q6") else "WarpDB pinned"
+            pinned, duck, cudf, resident, _ = values
+            ratios.append(f"| {label} | {duck/pinned:.2f}× | {cudf/pinned:.2f}× | "
+                          f"{stats[name, prior][0]/pinned:.2f}× | "
+                          f"{stats[name, 'WarpDB resident'][0]/resident:.2f}× |")
         lines.append(f"| {label} | " + " | ".join(f"{x:.4f}" for x in values) + " |")
     if grouped:
         if __package__:
@@ -47,7 +56,14 @@ def write(root):
         else:
             from figures import engines
         engines(root / figure, LABELS, chart)
-        lines += ["", "## Grouped layouts", "",
+        lines += ["", "## Speedup of the plans above", "",
+                  "Each entry divides the baseline median by the corresponding WarpDB median. "
+                  "The first three columns include uploads. The last compares GPU-resident "
+                  "WarpDB layouts. Prior pinned uses the eight-byte scan for Q6 and ordinary "
+                  "pinned columns for trades and Q3. Setup is excluded throughout.", "",
+                  "| Workload | vs. DuckDB | vs. cuDF | vs. prior pinned | vs. prior resident |",
+                  "|---|---:|---:|---:|---:|", *ratios,
+                  "", "## Grouped layouts", "",
                   "Both methods run on the same worker in shuffled rounds. Speedup divides the "
                   "compact median by the grouped median. Setup includes grouping, allocation "
                   "and initial upload for resident data. Cases below 1× favor compact.", "",
