@@ -107,10 +107,11 @@ struct WindowTape::State {
 };
 
 WindowTape::WindowTape(const Tape& tape, bool resident, bool prune, bool direct, std::size_t* sizes,
-                       bool prices, bool market) {
-    auto data = market ? window::encode_market(tape)
-                      : prices ? window::encode_prices(tape) : PriceImage{window::encode(tape), {}};
-    state_ = std::make_unique<State>(tape, data, resident, prune, direct, sizes, prices || market);
+                       WindowLayout layout) {
+    auto data = layout == WindowLayout::time ? PriceImage{window::encode(tape), {}}
+              : layout == WindowLayout::price ? window::encode_prices(tape)
+              : window::encode_market(tape, layout == WindowLayout::sorted_market);
+    state_ = std::make_unique<State>(tape, data, resident, prune, direct, sizes, layout != WindowLayout::time);
 }
 WindowTape::~WindowTape() = default;
 cudaStream_t WindowTape::stream() const { return state_->compute.get(); }

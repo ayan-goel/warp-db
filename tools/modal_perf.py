@@ -130,15 +130,21 @@ def fast(grouped=False):
 
 
 @app.function(image=sources(analytics_image), gpu="A10", **limits)
-def market():
-    meta = build("gpu_market_rank", "gpu_price_rank", "gpu_window_rank")
-    for suite in ("market_rank", "price_rank", "window_rank"):
+def market(once=False):
+    suites = ["market_rank", "price_rank", "window_rank"]
+    if once:
+        suites.append("market_once")
+    meta = build(*["gpu_" + s for s in suites], "test_market_once", "test_market_pack")
+    meta["host_flags"] = (bin_dir / "CMakeFiles/market_cpu.dir/flags.make").read_text()
+    for test in ("test_market_once", "test_market_pack"):
+        run(bin_dir / test)
+    for suite in suites:
         run(bin_dir / f"gpu_{suite}")
-    for suite in ("market_rank", "price_rank"):
+    for suite in (["market_rank", "market_once"] if once else ["market_rank", "price_rank"]):
         for tool in ("memcheck", "initcheck", "racecheck", "synccheck"):
             run("compute-sanitizer", "--tool", tool, "--error-exitcode", "1",
                 bin_dir / f"gpu_{suite}", "--quick")
-    return collect(meta, "market")
+    return collect(meta, "once" if once else "market")
 
 
 def measure_team(width, grouped=False, symbols=False):
@@ -189,10 +195,12 @@ def main(suite: str, output: str):
         raise RuntimeError("record from a clean checkout")
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     start = time.monotonic()
-    suites = {"e2": experiment, "engines": engines, "market": market, "scale": scale, "labels": labels,
+    suites = {"e2": experiment, "engines": engines, "market": market, "once": market, "scale": scale, "labels": labels,
               "reuse": reuse, "compact": reuse, "shards": shards, "fast": fast,
               "grouped": fast, "symbols": team8, "rank8": team8, "team8": team8, "team4": team4, "team2": team2}
     options = {"compact": True} if suite == "compact" else {}
+    if suite == "once":
+        options["once"] = True
     if suite in ("grouped", "rank8"):
         options["grouped"] = True
     if suite == "symbols":
@@ -204,7 +212,7 @@ def main(suite: str, output: str):
     for filename, payload in records.items():
         (dest / filename).write_bytes(gzip.decompress(payload))
     # Keep measured records even if report validation fails locally.
-    scripts = {"market": [], "e2": [("ablation_report.py", dest), ("holdout_report.py", dest / "holdout.jsonl")],
+    scripts = {"market": [], "once": [], "e2": [("ablation_report.py", dest), ("holdout_report.py", dest / "holdout.jsonl")],
                "labels": [("engines/label_report.py", dest)],
                "shards": [("engines/shard_report.py", dest)],
                "reuse": [("engines/reuse_report.py", dest)],

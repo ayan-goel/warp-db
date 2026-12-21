@@ -1,6 +1,10 @@
 # WarpDB progress
 
-**Current stage** · Historical market comparison verified
+**Current stage** · One-off historical query validation
+
+## 2026-12-21 · Eliminate snapshot creation for single requests
+
+Added [direct CPU and GPU scans and a faster reusable builder](decisions/049-one-off-market.md). CPU release and sanitizer builds each passed all 18 tests. The direct CPU scan agreed with both historical decimal references locally. Added DuckDB narrow-key and cuDF host selection controls. Next verify CUDA, run the matched suite, and replay all source counts and timings.
 
 ## 2026-12-21 · Publish two days of individual spot trades
 

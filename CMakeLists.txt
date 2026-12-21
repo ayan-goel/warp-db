@@ -16,8 +16,17 @@ endif()
 
 # The analytics C ABI reuses the same CPU and CUDA operators in a shared library.
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+find_package(Threads REQUIRED)
+add_library(market_cpu OBJECT src/cpu/market_once.cpp)
+target_include_directories(market_cpu PRIVATE include)
+target_link_libraries(market_cpu PRIVATE Threads::Threads)
+# Build on the benchmark worker so the vectorized loop uses its local ISA.
+if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+    target_compile_options(market_cpu PRIVATE "$<$<CONFIG:Release>:-march=native>")
+endif()
 add_library(warpdb_cpu src/column/tape.cpp src/column/fixtures.cpp src/cpu/execute.cpp src/plan/task_graph.cpp)
 target_include_directories(warpdb_cpu PUBLIC include)
+target_link_libraries(warpdb_cpu PRIVATE market_cpu Threads::Threads)
 add_executable(query apps/query.cpp)
 target_link_libraries(query PRIVATE warpdb_cpu)
 add_executable(rank_engine apps/rank_engine.cpp)
@@ -58,6 +67,7 @@ if(WARPDB_CUDA)
         src/cuda/analytics/host_rank.cu
         src/cuda/analytics/host_bank.cu
         src/cuda/analytics/window_tape.cu
+        src/cuda/analytics/market_once.cu
         src/cuda/analytics/bridge.cpp
         src/cuda/analytics/fast_tape.cu
         src/cuda/analytics/fast_orders.cu
@@ -67,7 +77,7 @@ if(WARPDB_CUDA)
         src/cuda/analytics/q3.cu
         src/cuda/analytics/tape.cu
         src/cuda/analytics/tape_api.cpp)
-    target_link_libraries(warpdb_analytics PUBLIC warpdb_gpu)
+    target_link_libraries(warpdb_analytics PUBLIC warpdb_gpu PRIVATE market_cpu Threads::Threads)
     if(TARGET nccl_exchange)
         target_sources(warpdb_analytics PRIVATE src/cuda/analytics/collective.cpp)
         target_compile_definitions(warpdb_analytics PRIVATE WARPDB_NCCL)
@@ -99,7 +109,7 @@ if(BUILD_TESTING)
         target_link_libraries(gpu_tests PRIVATE warpdb_gpu)
         add_test(NAME cuda_round_trip COMMAND gpu_tests)
         set_tests_properties(cuda_round_trip PROPERTIES TIMEOUT 60)
-        foreach(suite IN ITEMS analytics tape prepared fast_tape fast_orders fast_scan grouped_orders host_rank host_bank window_rank price_rank)
+        foreach(suite IN ITEMS analytics tape prepared fast_tape fast_orders fast_scan grouped_orders host_rank host_bank window_rank price_rank market_once)
             add_executable(gpu_${suite} tests/cuda/${suite}.cpp)
             target_link_libraries(gpu_${suite} PRIVATE warpdb_analytics)
             add_test(NAME cuda_${suite} COMMAND gpu_${suite})
@@ -127,7 +137,7 @@ if(BUILD_TESTING)
         endforeach()
     endif()
 
-    foreach(suite IN ITEMS fixtures cpu randomized skew arena_layout task_graph tape symbol_shards market_pack)
+    foreach(suite IN ITEMS fixtures cpu randomized skew arena_layout task_graph tape symbol_shards market_pack market_once)
         add_executable(test_${suite} tests/${suite}.cpp)
         target_link_libraries(test_${suite} PRIVATE warpdb_cpu)
         add_test(NAME ${suite} COMMAND test_${suite})

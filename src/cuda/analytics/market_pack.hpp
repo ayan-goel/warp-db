@@ -1,13 +1,12 @@
 #pragma once
 
-#include "price_pack.hpp"
+#include "market_histogram.hpp"
 
 #include <cstring>
 #include <tuple>
 
 namespace warpdb::analytics::window {
 namespace market {
-constexpr unsigned noon = 43'200'000;
 
 struct Trade {
     unsigned symbol, price, qty, ms;
@@ -43,7 +42,7 @@ inline void pack(std::vector<Trade>& trades, Bucket& bucket, std::vector<unsigne
 }
 } // namespace market
 
-inline PriceImage encode_market(const Tape& tape) {
+inline PriceImage encode_market(const Tape& tape, bool force_sort = false) {
     const auto s = fast::shape(tape);
     const auto& [t, l] = tape.data();
     PriceImage result;
@@ -57,6 +56,7 @@ inline PriceImage encode_market(const Tape& tape) {
             throw std::invalid_argument("expected identity labels");
         result.image.labels.push_back(static_cast<std::uint16_t>(i));
     }
+    if (!force_sort && market::try_histogram(tape, result)) return result;
     std::array<std::vector<market::Trade>, 2> halves;
     for (unsigned i = 0; i < s.trades; ++i) {
         // Tape enforces nonnegative prices and sizes. The upper price bits

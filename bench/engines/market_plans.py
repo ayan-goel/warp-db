@@ -45,15 +45,16 @@ def bind(trades):
     return Native().bind_tape(dict(trades=trades, labels=labels), PAIR_COUNT, PAIR_COUNT)
 
 
-def warp(stack, tape, resident):
+def warp(stack, tape, resident, force_sort=False):
     lib = tape.lib
-    lib.prepare_market.argtypes = [c.c_void_p, c.c_bool, c.POINTER(c.c_void_p),
+    create = lib.prepare_sorted_market if force_sort else lib.prepare_market
+    create.argtypes = [c.c_void_p, c.c_bool, c.POINTER(c.c_void_p),
                                    c.POINTER(c.c_size_t), c.c_size_t]
     lib.execute_prepared.argtypes = [c.c_void_p, c.c_void_p, c.c_size_t]
     lib.release_prepared.argtypes = [c.c_void_p]
     lib.release_prepared.restype = None
     handle, sizes = c.c_void_p(), (c.c_size_t * 2)()
-    if lib.prepare_market(tape.handle, resident, c.byref(handle), sizes, len(sizes)):
+    if create(tape.handle, resident, c.byref(handle), sizes, len(sizes)):
         raise RuntimeError(lib.warpdb_error().decode())
     stack.callback(lib.release_prepared, handle)
     buf = (c.c_uint64 * (2 * PAIR_COUNT))()

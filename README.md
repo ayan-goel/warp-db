@@ -93,6 +93,8 @@ On one A10 and four CPU cores, WarpDB was **3.65–4.48× faster than DuckDB** a
 
 **Data source** · [Binance Vision daily spot trades](https://data.binance.vision/?prefix=data/spot/daily/trades/) · [File format](https://github.com/binance/binance-public-data#trades) · [24 archive checksums](bench/engines/market_archives.py). We converted exchange records to exact fixed-point units and aggregated turnover by pair. Data derivatives are shared under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). See the [dataset terms](https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md).
 
+The [single-request benchmark](docs/decisions/049-one-off-market.md) includes all per-query setup and release for each engine, starting from the full decoded day.
+
 ## Run locally
 
 Use CMake 3.25+, Make, Clang or GCC with C++23 and 128-bit integer support, and Python 3.12. The CPU build requires no CUDA toolkit.

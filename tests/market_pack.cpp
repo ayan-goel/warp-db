@@ -33,6 +33,18 @@ Tape sample(unsigned seed, bool inactive = false) {
     return Tape(std::move(data), 3, 3);
 }
 
+Tape ordered(unsigned seed) {
+    auto data = sample(seed).data();
+    auto& t = data.trades;
+    for (unsigned i = 0; i < t.size(); ++i) {
+        t.symbol_id[i] = static_cast<int>(i / 250);
+        t.ts[i] = i % 250 < 10 ? 0 : 43200000;
+        t.price_ticks[i] = static_cast<int>(100000 + (i % 7) * 100);
+        t.qty[i] = static_cast<int>((i * (seed + 1)) % 1300);
+    }
+    return Tape(std::move(data), 3, 3);
+}
+
 void check(const Tape& tape) {
     const auto& t = tape.data().trades;
     auto image = encode_market(tape);
@@ -82,6 +94,12 @@ void check(const Tape& tape) {
 int main(int argc, char** argv) {
     const bool quick = argc == 2 && std::string_view(argv[1]) == "--quick";
     check(sample(0, true));
+    for (unsigned seed : {1u, 2u, 7u, 19u}) {
+        const auto input = ordered(seed);
+        PriceImage output;
+        if (!market::try_histogram(input, output)) return 1;
+        check(input);
+    }
     for (unsigned i = 0; i < (quick ? 3u : 1000u); ++i) check(sample(i));
     for (unsigned which = 0; which < 3; ++which) {
         auto data = sample(1).data();

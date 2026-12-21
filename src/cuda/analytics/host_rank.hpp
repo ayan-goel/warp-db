@@ -17,7 +17,7 @@ Plan prepare_window_rank(const Tape&, bool resident, bool prune, bool direct,
 
 Plan prepare_price_rank(const Tape&, bool resident, bool direct, std::size_t* sizes = nullptr);
 
-Plan prepare_market_rank(const Tape&, bool resident, std::size_t* sizes = nullptr);
+Plan prepare_market_rank(const Tape&, bool resident, std::size_t* sizes = nullptr, bool force_sort = false);
 
 class RankGraph;
 

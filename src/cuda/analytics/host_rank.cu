@@ -117,11 +117,12 @@ Plan prepare_window_rank(const Tape& input, bool resident, bool prune, bool dire
 }
 
 Plan prepare_price_rank(const Tape& input, bool resident, bool direct, std::size_t* sizes) {
-    return std::make_unique<HostRank<WindowTape>>(input, false, resident, true, direct, sizes, true);
+    return std::make_unique<HostRank<WindowTape>>(input, false, resident, true, direct, sizes, WindowLayout::price);
 }
 
-Plan prepare_market_rank(const Tape& input, bool resident, std::size_t* sizes) {
-    return std::make_unique<HostRank<WindowTape>>(input, false, resident, true, true, sizes, true, true);
+Plan prepare_market_rank(const Tape& input, bool resident, std::size_t* sizes, bool force_sort) {
+    auto layout = force_sort ? WindowLayout::sorted_market : WindowLayout::market;
+    return std::make_unique<HostRank<WindowTape>>(input, false, resident, true, true, sizes, layout);
 }
 
 } // namespace warpdb::analytics

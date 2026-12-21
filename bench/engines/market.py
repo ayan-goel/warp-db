@@ -19,9 +19,9 @@ WARMUPS = 5
 SEED = 42
 
 
-def schedule():
+def schedule(plans=PLANS):
     rng = random.Random(SEED)
-    order = list(PLANS)
+    order = list(plans)
     # Rotate all competitors within each round to distribute drift. Reserve
     # a separate first call and five warmups before collecting the medians.
     for i in range(-1 - WARMUPS, ROUNDS):

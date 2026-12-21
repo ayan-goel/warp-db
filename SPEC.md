@@ -668,6 +668,10 @@ python -m cluster worker --coordinator "$HOST:7300" --engine build/cuda-release/
 
 The coordinator emits one JSON record with both attempts, topology, shard digests, counts, transfer metrics and verified rows. Keep fault injection separate from performance measurements.
 
+### One-off historical turnover
+
+Follow [decision 049](docs/decisions/049-one-off-market.md) to include all per-query setup and teardown, starting at the full decoded host columns. Evaluate one- and four-thread synchronous CPU calls, CUDA reduction, and both packed plan builders against two DuckDB and two cuDF paths. Preserve all integer sums and counts. Execute the [comparison](bench/engines/once.py) on Modal with `--suite once`. Keep execution-only medians separate.
+
 ### Historical spot trades
 
 Use the [historical protocol](docs/decisions/048-historical-market.md) and the [Binance Vision daily trades](https://data.binance.vision/?prefix=data/spot/daily/trades/) on 11 and 14 January 2024. Rank pairs by exact afternoon turnover. Keep every exchange trade and check all 12 totals and counts against the source decimal columns. Use the fused graph with separate 10-bit and 32-bit quantity runs. Compare prepared host inputs and resident GPU inputs separately. Keep setup outside execution, include host ranking and compare against both full-day and partitioned competitors. Run on a single Modal A10 with `.venv/bin/modal run -m tools.modal_perf --suite market --output /tmp/warpdb-market`.
