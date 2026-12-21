@@ -1,4 +1,4 @@
-#include "engine/analytics.hpp"
+#include "../../src/cuda/analytics/prepared.hpp"
 
 #include <algorithm>
 #include <array>
@@ -60,6 +60,11 @@ void compare(const Data& data) {
     });
     if (expected.size() > 10) expected.resize(10);
     require(q6(data.items()) == sum, "wrong Q6 revenue");
+    if (!data.orders.empty()) {
+        auto scan = analytics::prepare_compact(data.items());
+        std::int64_t result{};
+        require(scan->execute(&result, sizeof(result)) == 1 && result == sum, "wrong compact revenue");
+    }
     require(q3(data.buyers(), data.purchases(), data.items()) == expected, "wrong Q3 rows");
 }
 

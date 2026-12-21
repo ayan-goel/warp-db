@@ -488,6 +488,10 @@ Report median, p95, mean and spread per engine and plan. The primary table choos
 
 Run `.venv/bin/modal run -m tools.modal_perf --suite reuse --output /tmp/warpdb-reuse` on a clean commit. Include preparation costs, first calls, median, p95 and matched controls. Keep the separate timing boundaries visible. The [54-configuration comparison](reports/reuse/README.md) measured 1.35× to 2.11× lower median query time with pinned uploads and resource reuse across seven inputs.
 
+### Compact scan
+
+[Decision 020](docs/decisions/020-compact-scan.md) defines a lossless eight-byte Q6 input row for bounded dates and quantities. All filtering and arithmetic stay on the GPU. Compare both pinned representations with `.venv/bin/modal run -m tools.modal_perf --suite compact --output /tmp/warpdb-compact`. Use compact Q6 on both sizes in that chart. Retain the full seven-input matrix and all setup costs.
+
 ### Prepared rank output
 
 The [direct partials experiment](docs/decisions/019-direct-partials.md) bypasses local sorting for the bounded portfolio domain. Compare the original dense exchange, pinned input and resident input on the same pair of T4s with `.venv/bin/modal run -m tools.modal_perf --suite shards --output /tmp/warpdb-shards`. Check every rank's sums and counts before measuring, then verify the global answer after every call. The [measured comparison](reports/shards/README.md) achieved a 1.615× speedup with pinned input and 0.955× with resident input. A one-host scaling measurement cannot establish cross-host speedup.

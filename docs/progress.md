@@ -1,6 +1,10 @@
 # WarpDB progress
 
-**Current stage** · Prepared paths measured on one and two T4s. Investigating the remaining large scan bottleneck.
+**Current stage** · Testing a lossless transfer layout for the derived Q6 scan.
+
+## 2026-12-20 · Halve scan input transfers
+
+[Decision 020](decisions/020-compact-scan.md) defines the 32 MiB upload for 4,194,304 rows. The CUDA driver compares the packed result to an independent scalar sum on every nonempty generated case. Added failure checks for quantities, date spans and discounts that cannot be encoded. Host syntax checks passed and the prior report regenerated unchanged. Rerun the full comparison with this additional plan.
 
 ## 2026-12-20 · Repeated-query performance and local scaling
 

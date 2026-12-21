@@ -6,13 +6,14 @@ from .native import Customers, Group, Lines, Orders, Revenue
 
 
 class Prepared:
-    def __init__(self, engine, kind, tables, tape, resident):
+    def __init__(self, engine, kind, tables, tape, resident, compact=False):
         lib = self.lib = engine.lib
         self.handle = c.c_void_p()
         self.kind = kind
         result = [c.c_bool, c.POINTER(c.c_void_p)]
         lib.prepare_turnover.argtypes = [c.c_void_p, *result]
         lib.prepare_orders.argtypes = [Customers, Orders, Lines, *result]
+        lib.prepare_compact_scan.argtypes = [Lines, c.POINTER(c.c_void_p)]
         lib.prepare_scan.argtypes = [Lines, *result]
         lib.execute_prepared.argtypes = [c.c_void_p, c.c_void_p, c.c_size_t]
         lib.release_prepared.argtypes = [c.c_void_p]
@@ -25,6 +26,8 @@ class Prepared:
             buyers, orders, lines = engine.views(kind, tables)
             if kind == "q3":
                 rc = lib.prepare_orders(buyers, orders, lines, *args)
+            elif compact:
+                rc = lib.prepare_compact_scan(lines, c.byref(self.handle))
             else:
                 rc = lib.prepare_scan(lines, *args)
         if rc != 0:

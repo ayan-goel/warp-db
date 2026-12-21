@@ -54,6 +54,14 @@ extern "C" const char* warpdb_error() noexcept {
 
 using warpdb::analytics::Prepared;
 
+extern "C" int prepare_compact_scan(warpdb::LineItems lines, Prepared** out) noexcept {
+    return invoke([&] {
+        if (!out) throw std::invalid_argument("missing compact handle");
+        *out = warpdb::analytics::prepare_compact(lines).release();
+        return 0;
+    });
+}
+
 extern "C" int prepare_scan(warpdb::LineItems lines, bool resident, Prepared** out) noexcept {
     return invoke([&] {
         if (!out) throw std::invalid_argument("missing scan handle");

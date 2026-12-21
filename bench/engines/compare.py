@@ -57,9 +57,13 @@ def runners(stack, db, kind, config, tables, engine, reuse):
         plans["WarpDB"] = engine.bind(kind, tables)
     if reuse:
         from .prepared import Prepared
-        for label in ("WarpDB pinned", "WarpDB resident"):
+        variants = ["WarpDB pinned", "WarpDB resident"]
+        if reuse == "compact" and kind == "q6":
+            variants.append("WarpDB compact")
+        for label in variants:
             start = perf_counter_ns()
-            plan = Prepared(engine, kind, tables, handle, label.endswith("resident"))
+            plan = Prepared(engine, kind, tables, handle, label == "WarpDB resident",
+                            compact=label == "WarpDB compact")
             stack.callback(plan.close)
             costs[label] = (perf_counter_ns() - start) / 1e6
             plans[label] = plan.run
@@ -133,4 +137,4 @@ def main(output, reuse=False):
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]), "--reuse" in sys.argv[2:])
+    main(Path(sys.argv[1]), "compact" if "--compact" in sys.argv[2:] else "--reuse" in sys.argv[2:])

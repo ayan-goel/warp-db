@@ -18,6 +18,7 @@ void check_orders(bool resident) {
     Orders orders{1, &zero, &date, &priority};
     LineItems lines{2, ids, ship, price, discount, qty};
 
+    auto compact = analytics::prepare_compact(lines);
     auto scan = analytics::prepare_q6(lines, resident);
     auto join = analytics::prepare_q3(customers, orders, lines, resident);
     // A borrowed pointer surviving preparation would change both answers.
@@ -27,11 +28,20 @@ void check_orders(bool resident) {
     std::int64_t sum{};
     require(execute_prepared(join.get(), rows.data(), sizeof(Revenue)) < 0);
     for (int i = 0; i < 3; ++i) {
+        require(compact->execute(&sum, sizeof(sum)) == 1 && sum == 600);
         require(scan->execute(&sum, sizeof(sum)) == 1 && sum == 600);
         require(join->execute(rows.data(), sizeof(rows)) == 1);
         require(rows[0] == Revenue{0, date, 3, 8000});
     }
+    analytics::Prepared* bad{};
+    qty[1] = 256;
+    require(prepare_compact_scan(lines, &bad) < 0 && !bad);
+    qty[1] = 255;
+    ship[1] = ship[0] + 65536;
+    require(prepare_compact_scan(lines, &bad) < 0 && !bad);
+    ship[1] = ship[0] + 65535;
     discount[0] = 101;
+    require(prepare_compact_scan(lines, &bad) < 0 && !bad);
     auto invalid = analytics::prepare_q6(lines, resident);
     require(execute_prepared(invalid.get(), &sum, sizeof(sum)) < 0);
 }

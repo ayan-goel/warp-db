@@ -45,6 +45,19 @@ public:
     }
 
     template<class T, class F>
+    const T* encode(std::size_t count, F encode_row) {
+        // Write the entire transfer directly into locked storage. A second
+        // staging array would double peak host memory for this snapshot.
+        if (!pinned || used || count != columns.bytes() / sizeof(T) || columns.bytes() % sizeof(T)) {
+            throw std::invalid_argument("invalid packed snapshot layout");
+        }
+        auto* rows = reinterpret_cast<T*>(pinned);
+        for (std::size_t i = 0; i < count; ++i) rows[i] = encode_row(i);
+        used = columns.bytes();
+        return reinterpret_cast<const T*>(columns.data());
+    }
+
+    template<class T, class F>
     void bind(std::size_t count, F operation) {
         if (used != columns.bytes()) throw std::logic_error("incomplete snapshot");
         stream.wait();

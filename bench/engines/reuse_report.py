@@ -14,6 +14,7 @@ else:
 def write(directory):
     info, stats = load(directory)
     chart = {}
+    compact = ("q6-1x", "WarpDB compact") in stats
     lines = [
         "# Repeated queries on a fixed snapshot", "",
         "[Hardware](manifest.json) · [Inputs and answers](cases.json) · [Raw samples](engines.jsonl) · "
@@ -32,6 +33,22 @@ def write(directory):
         setup = info["cases"][case]["preparation_ms"]
         lines.append(f"| {label} | {base:.4f} | {pinned:.4f} | {base/pinned:.2f}× | {resident:.4f} | "
                      f"{setup['WarpDB pinned']:.3f} | {setup['WarpDB resident']:.3f} |")
+    if compact:
+        lines += [
+            "", "## Lossless scan input", "",
+            "The [packed scan](../../docs/decisions/020-compact-scan.md) transfers eight bytes per "
+            "item instead of sixteen. The chart uses packed input for both Q6 sizes and ordinary "
+            "pinned input for the other cases. Setup includes encoding the entire snapshot.", "",
+            "| Scan | Upload MiB | Pinned ms | Compact ms | Speedup | Compact setup ms |",
+            "|---|---:|---:|---:|---:|---:|",
+        ]
+        for case in ("q6-1x", "q6-4x"):
+            detail = info["cases"][case]
+            mib = detail["input_rows"]["lineitems"] * 8 // 2**20
+            base, packed = (stats[case, k][0] for k in ("WarpDB pinned", "WarpDB compact"))
+            setup = detail["preparation_ms"]["WarpDB compact"]
+            lines.append(f"| {LABELS[case]} | {mib} | {base:.4f} | {packed:.4f} | "
+                         f"{base/packed:.2f}× | {setup:.3f} |")
     lines += [
         "", "## Engine comparison", "",
         "![Pinned host query medians](comparison.svg)", "",
@@ -45,11 +62,13 @@ def write(directory):
     ]
     for case, label in LABELS.items():
         columns = ["WarpDB pinned", "DuckDB", "cuDF", "WarpDB resident", "cuDF resident"]
+        if compact and case.startswith("q6-"):
+            columns[0] = "WarpDB compact"
         values = [min(stats[case, key][0] for key in (k, k + " join") if (case, key) in stats)
                   for k in columns]
         chart[case] = values[:3]
         lines.append(f"| {label} | " + " | ".join(f"{value:.4f}" for value in values) + " |")
-    draw(directory / "comparison.svg", LABELS, chart, pinned=True)
+    draw(directory / "comparison.svg", LABELS, chart, pinned=True, compact=compact)
     lines += [
         "", "## Per-plan statistics", "",
         "The first call for each plan shares process state. Five warmups precede 30 measured "

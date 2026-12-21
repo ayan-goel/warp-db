@@ -16,6 +16,7 @@ public:
 };
 
 using Plan = std::unique_ptr<Prepared>;
+Plan prepare_compact(LineItems);
 Plan prepare_q6(LineItems, bool resident);
 Plan prepare_q3(Customers, Orders, LineItems, bool resident);
 Plan prepare_tape(const Tape&, bool resident);
@@ -23,6 +24,7 @@ Plan prepare_partials(const Tape&, bool resident, int device);
 } // namespace warpdb::analytics
 
 extern "C" {
+int prepare_compact_scan(warpdb::LineItems, warpdb::analytics::Prepared**) noexcept;
 int prepare_scan(warpdb::LineItems, bool, warpdb::analytics::Prepared**) noexcept;
 int prepare_orders(warpdb::Customers, warpdb::Orders, warpdb::LineItems, bool,
                    warpdb::analytics::Prepared**) noexcept;

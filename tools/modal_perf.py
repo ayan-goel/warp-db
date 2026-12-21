@@ -95,13 +95,13 @@ def scale():
 
 
 @app.function(image=sources(analytics_image), gpu="T4", **limits)
-def reuse():
+def reuse(compact=False):
     meta = build("gpu_analytics", "gpu_tape", "gpu_prepared")
     for binary in ("gpu_analytics", "gpu_tape", "gpu_prepared"):
         run(bin_dir / binary)
     for tool in ("memcheck", "initcheck", "racecheck", "synccheck"):
         run("compute-sanitizer", "--tool", tool, "--error-exitcode", "1", bin_dir / "gpu_prepared")
-    return collect(meta, "compare", "--reuse")
+    return collect(meta, "compare", "--compact" if compact else "--reuse")
 
 
 @app.function(image=sources(base.pip_install("numpy==2.2.6")), gpu="T4:2", **limits)
@@ -133,8 +133,9 @@ def main(suite: str, output: str):
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     start = time.monotonic()
     suites = {"e2": experiment, "engines": engines, "scale": scale, "labels": labels,
-              "reuse": reuse, "shards": shards}
-    meta, records = suites[suite].remote()
+              "reuse": reuse, "compact": reuse, "shards": shards}
+    options = {"compact": True} if suite == "compact" else {}
+    meta, records = suites[suite].remote(**options)
     meta.update(commit=revision, suite=suite, remote_seconds=time.monotonic() - start)
     dest.mkdir(parents=True)
     (dest / "manifest.json").write_text(json.dumps(meta, indent=2) + "\n")
@@ -145,6 +146,7 @@ def main(suite: str, output: str):
                "labels": [("engines/label_report.py", dest)],
                "shards": [("engines/shard_report.py", dest)],
                "reuse": [("engines/reuse_report.py", dest)],
+               "compact": [("engines/reuse_report.py", dest)],
                "engines": [("engines/report.py", dest)], "scale": [("engines/scale_report.py", dest)]}
     for script, path in scripts[suite]:
         subprocess.run([sys.executable, ROOT / "bench" / script, path], check=True)
