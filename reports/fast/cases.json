@@ -1,0 +1,558 @@
+{
+  "threads": 4,
+  "seed": 42,
+  "warmups": 5,
+  "rounds": 30,
+  "python": "3.12.15 (main, Oct 21 2026, 17:49:21) [Clang 23.1.3 ]",
+  "cudf": "25.10.00",
+  "cupy": "14.2.0",
+  "numpy": "2.2.6",
+  "duckdb": "2.0.1",
+  "cases": {
+    "tape": {
+      "query": "tape",
+      "config": {
+        "rows": 1048576,
+        "symbols": 65536,
+        "groups": 4096,
+        "fanout": 4,
+        "selectivity": 0.5,
+        "skew": 0.8,
+        "duplication": 0.1,
+        "seed": 42
+      },
+      "checksum": "72e07891d357e712c4073097209581a687fe3af08c49df5da07d17a853be1f4d",
+      "output": [
+        [
+          3473,
+          296518089532,
+          3982
+        ],
+        [
+          2724,
+          269858717455,
+          3374
+        ],
+        [
+          658,
+          242935113171,
+          2710
+        ],
+        [
+          1980,
+          206105479437,
+          3279
+        ],
+        [
+          2669,
+          199866408268,
+          3419
+        ],
+        [
+          27,
+          198758908070,
+          2627
+        ],
+        [
+          1617,
+          197256981085,
+          3283
+        ],
+        [
+          3008,
+          187905787790,
+          3272
+        ],
+        [
+          2967,
+          187025013891,
+          2051
+        ],
+        [
+          572,
+          185204160952,
+          2104
+        ]
+      ],
+      "engines": [
+        "WarpDB",
+        "WarpDB join",
+        "WarpDB pinned",
+        "WarpDB resident",
+        "WarpDB fast pinned",
+        "WarpDB fast resident",
+        "DuckDB join",
+        "cuDF join",
+        "cuDF resident join",
+        "DuckDB",
+        "cuDF",
+        "cuDF resident"
+      ],
+      "input_rows": {
+        "trades": 1048576,
+        "labels": 262144
+      },
+      "registration_and_oracle_ms": 72.610882,
+      "combined_plan_setup_ms": 528.458289,
+      "resident_cudf_upload_ms": 383.25143,
+      "preparation_ms": {
+        "WarpDB pinned": 51.392137,
+        "WarpDB resident": 30.352792,
+        "WarpDB fast pinned": 20.960843,
+        "WarpDB fast resident": 12.092434
+      }
+    },
+    "selective": {
+      "query": "tape",
+      "config": {
+        "rows": 1048576,
+        "symbols": 65536,
+        "groups": 1024,
+        "fanout": 2,
+        "selectivity": 0.05,
+        "skew": 0.2,
+        "duplication": 0.0,
+        "seed": 73
+      },
+      "checksum": "2b9e50ff2fdd382f4af9d62caa4b844c37d77c399edca69ead8bc2fdbb1b8eff",
+      "output": [
+        [
+          485,
+          10917153697,
+          179
+        ],
+        [
+          469,
+          10155625607,
+          157
+        ],
+        [
+          209,
+          10025576165,
+          145
+        ],
+        [
+          699,
+          9489118213,
+          158
+        ],
+        [
+          812,
+          9468044629,
+          201
+        ],
+        [
+          663,
+          9455118016,
+          149
+        ],
+        [
+          706,
+          9364894052,
+          140
+        ],
+        [
+          574,
+          9152072969,
+          205
+        ],
+        [
+          809,
+          9045410597,
+          193
+        ],
+        [
+          3,
+          8829915135,
+          177
+        ]
+      ],
+      "engines": [
+        "WarpDB",
+        "WarpDB join",
+        "WarpDB pinned",
+        "WarpDB resident",
+        "WarpDB fast pinned",
+        "WarpDB fast resident",
+        "DuckDB join",
+        "cuDF join",
+        "cuDF resident join",
+        "DuckDB",
+        "cuDF",
+        "cuDF resident"
+      ],
+      "input_rows": {
+        "trades": 1048576,
+        "labels": 131072
+      },
+      "registration_and_oracle_ms": 15.877746,
+      "combined_plan_setup_ms": 65.598892,
+      "resident_cudf_upload_ms": 9.229464,
+      "preparation_ms": {
+        "WarpDB pinned": 11.566495,
+        "WarpDB resident": 6.453838,
+        "WarpDB fast pinned": 9.967348,
+        "WarpDB fast resident": 8.751569
+      }
+    },
+    "hot": {
+      "query": "tape",
+      "config": {
+        "rows": 1048576,
+        "symbols": 65536,
+        "groups": 8192,
+        "fanout": 8,
+        "selectivity": 0.9,
+        "skew": 0.98,
+        "duplication": 0.4,
+        "seed": 137
+      },
+      "checksum": "651dbd63e2f421281d1665dde6ca550625c993d2d586af36b9f6f99a72ae7707",
+      "output": [
+        [
+          7337,
+          1069907216005,
+          10971
+        ],
+        [
+          3744,
+          1030066287613,
+          11452
+        ],
+        [
+          7970,
+          1019375756688,
+          9997
+        ],
+        [
+          3567,
+          966038711658,
+          14384
+        ],
+        [
+          7085,
+          945962702507,
+          11596
+        ],
+        [
+          1055,
+          924240380660,
+          11093
+        ],
+        [
+          1332,
+          916838887559,
+          13487
+        ],
+        [
+          780,
+          893169475213,
+          9944
+        ],
+        [
+          7985,
+          869418414350,
+          9803
+        ],
+        [
+          6782,
+          857830232413,
+          8591
+        ]
+      ],
+      "engines": [
+        "WarpDB",
+        "WarpDB join",
+        "WarpDB pinned",
+        "WarpDB resident",
+        "WarpDB fast pinned",
+        "WarpDB fast resident",
+        "DuckDB join",
+        "cuDF join",
+        "cuDF resident join",
+        "DuckDB",
+        "cuDF",
+        "cuDF resident"
+      ],
+      "input_rows": {
+        "trades": 1048576,
+        "labels": 524288
+      },
+      "registration_and_oracle_ms": 194.031385,
+      "combined_plan_setup_ms": 93.756842,
+      "resident_cudf_upload_ms": 28.801255,
+      "preparation_ms": {
+        "WarpDB pinned": 12.725675,
+        "WarpDB resident": 7.410665,
+        "WarpDB fast pinned": 11.342876,
+        "WarpDB fast resident": 9.174008
+      }
+    },
+    "q6-1x": {
+      "query": "q6",
+      "config": {
+        "rows": 1048576,
+        "seed": 42
+      },
+      "checksum": "8b1b7a54609aa18077f9882b232d1e95f0d2398e16f6ff1e7547d59848ac9f1b",
+      "output": [
+        [
+          142635638825
+        ]
+      ],
+      "engines": [
+        "WarpDB",
+        "WarpDB pinned",
+        "WarpDB resident",
+        "WarpDB compact",
+        "WarpDB fast pinned",
+        "WarpDB fast resident",
+        "DuckDB",
+        "cuDF",
+        "cuDF resident"
+      ],
+      "input_rows": {
+        "customers": 26214,
+        "orders": 262144,
+        "lineitems": 1048576
+      },
+      "registration_and_oracle_ms": 5.687444,
+      "combined_plan_setup_ms": 75.186308,
+      "resident_cudf_upload_ms": 5.145468,
+      "preparation_ms": {
+        "WarpDB pinned": 6.378134,
+        "WarpDB resident": 3.296299,
+        "WarpDB compact": 32.125025,
+        "WarpDB fast pinned": 12.887857,
+        "WarpDB fast resident": 13.388947
+      }
+    },
+    "q3-1x": {
+      "query": "q3",
+      "config": {
+        "rows": 1048576,
+        "seed": 42
+      },
+      "checksum": "8b1b7a54609aa18077f9882b232d1e95f0d2398e16f6ff1e7547d59848ac9f1b",
+      "output": [
+        [
+          88706,
+          19950306,
+          2,
+          3582273455
+        ],
+        [
+          261063,
+          19950127,
+          3,
+          3099383192
+        ],
+        [
+          170414,
+          19950304,
+          4,
+          2982524093
+        ],
+        [
+          249495,
+          19950314,
+          4,
+          2890451595
+        ],
+        [
+          142974,
+          19950223,
+          4,
+          2863363342
+        ],
+        [
+          242581,
+          19950205,
+          4,
+          2762194121
+        ],
+        [
+          140553,
+          19950213,
+          0,
+          2670940067
+        ],
+        [
+          58724,
+          19950310,
+          3,
+          2611376636
+        ],
+        [
+          69411,
+          19950311,
+          3,
+          2585771951
+        ],
+        [
+          254725,
+          19950305,
+          4,
+          2557157858
+        ]
+      ],
+      "engines": [
+        "WarpDB",
+        "WarpDB pinned",
+        "WarpDB resident",
+        "WarpDB fast pinned",
+        "WarpDB fast resident",
+        "DuckDB",
+        "cuDF",
+        "cuDF resident"
+      ],
+      "input_rows": {
+        "customers": 26214,
+        "orders": 262144,
+        "lineitems": 1048576
+      },
+      "registration_and_oracle_ms": 13.806481,
+      "combined_plan_setup_ms": 137.119877,
+      "resident_cudf_upload_ms": 14.602124,
+      "preparation_ms": {
+        "WarpDB pinned": 41.878311,
+        "WarpDB resident": 29.1994,
+        "WarpDB fast pinned": 34.637431,
+        "WarpDB fast resident": 12.841581
+      }
+    },
+    "q6-4x": {
+      "query": "q6",
+      "config": {
+        "rows": 4194304,
+        "seed": 42
+      },
+      "checksum": "1a6426ed3f19f3044a3ac6aff8f1303a7608528b094cc15d74bc9a2881a21f9b",
+      "output": [
+        [
+          570292935742
+        ]
+      ],
+      "engines": [
+        "WarpDB",
+        "WarpDB pinned",
+        "WarpDB resident",
+        "WarpDB compact",
+        "WarpDB fast pinned",
+        "WarpDB fast resident",
+        "DuckDB",
+        "cuDF",
+        "cuDF resident"
+      ],
+      "input_rows": {
+        "customers": 104857,
+        "orders": 1048576,
+        "lineitems": 4194304
+      },
+      "registration_and_oracle_ms": 8.861402,
+      "combined_plan_setup_ms": 184.395704,
+      "resident_cudf_upload_ms": 17.361847,
+      "preparation_ms": {
+        "WarpDB pinned": 29.513459,
+        "WarpDB resident": 15.905206,
+        "WarpDB compact": 21.536299,
+        "WarpDB fast pinned": 44.441942,
+        "WarpDB fast resident": 53.481372
+      }
+    },
+    "q3-4x": {
+      "query": "q3",
+      "config": {
+        "rows": 4194304,
+        "seed": 42
+      },
+      "checksum": "1a6426ed3f19f3044a3ac6aff8f1303a7608528b094cc15d74bc9a2881a21f9b",
+      "output": [
+        [
+          826136,
+          19950314,
+          0,
+          4390501995
+        ],
+        [
+          241896,
+          19950312,
+          0,
+          3880680340
+        ],
+        [
+          652112,
+          19950224,
+          3,
+          3813821577
+        ],
+        [
+          997574,
+          19950224,
+          2,
+          3442226460
+        ],
+        [
+          242975,
+          19950311,
+          3,
+          3377812995
+        ],
+        [
+          720655,
+          19950210,
+          3,
+          3338538749
+        ],
+        [
+          900644,
+          19950301,
+          4,
+          3193687662
+        ],
+        [
+          951449,
+          19950225,
+          3,
+          3138201900
+        ],
+        [
+          984761,
+          19950312,
+          2,
+          3112253248
+        ],
+        [
+          578363,
+          19950309,
+          1,
+          3104002978
+        ]
+      ],
+      "engines": [
+        "WarpDB",
+        "WarpDB pinned",
+        "WarpDB resident",
+        "WarpDB fast pinned",
+        "WarpDB fast resident",
+        "DuckDB",
+        "cuDF",
+        "cuDF resident"
+      ],
+      "input_rows": {
+        "customers": 104857,
+        "orders": 1048576,
+        "lineitems": 4194304
+      },
+      "registration_and_oracle_ms": 26.434964,
+      "combined_plan_setup_ms": 190.003832,
+      "resident_cudf_upload_ms": 24.422173,
+      "preparation_ms": {
+        "WarpDB pinned": 36.083866,
+        "WarpDB resident": 37.657136,
+        "WarpDB fast pinned": 39.004249,
+        "WarpDB fast resident": 45.61649
+      }
+    }
+  }
+}

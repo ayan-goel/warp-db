@@ -1,6 +1,12 @@
 # WarpDB progress
 
-**Current stage** · Verifying smaller transfers and rank-local CUDA Graph replay.
+**Current stage** · Comparing grouped snapshots against the compact plans.
+
+## 2026-12-21 · Validate price offsets and replay
+
+The [T4 run](https://modal.com/apps/ayan-goel/main/ap-wYxtJoQWPHy6YvZGMPKE1f) passed six drivers, 12 quick sanitizer runs and [70 configurations](../reports/fast/README.md). The [eight A100s](https://modal.com/apps/ayan-goel/main/ap-GXW52W7uCOEtyhZuInfsUq) ran [40 configurations](../reports/team8/README.md). Graphs reduced median time for 19 of 20 pairs. At one device and 1,048,576 resident trades the graph median was 0.1526 ms versus 0.1515 ms direct. Separate full-array audits passed before timed rounds.
+
+Both CPU presets passed 11/11. Offline verification matched all four scaling inputs and seven comparison cases. The evidence test suite passed five checks including rejecting corrupt rank diagnostics and dropped observations. The topology probe failed again. The cumulative Modal meter read $1.78 after both workers stopped. Next test whether grouping can avoid contention.
 
 ## 2026-12-21 · Measure direct launches through eight GPUs
 

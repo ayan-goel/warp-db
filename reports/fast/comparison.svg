@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 528" role="img">
+<title>Median query time in milliseconds by engine</title>
+<rect width="1040" height="528" fill="#f7f9fc" rx="14"/>
+<g font-family="Helvetica,Arial,sans-serif" fill="#162d41">
+<text x="28" y="41" font-size="25" text-anchor="start" fill="#162d41" font-weight="700">Median query time</text>
+<text x="1010" y="40" font-size="16" text-anchor="end" fill="#162d41" font-weight="500">Milliseconds   /   Lower is faster</text>
+<text x="28" y="70" font-size="16" text-anchor="start" fill="#162d41" font-weight="400">Host columns to host results    ·    30 rounds    ·    One T4    ·    Four CPU cores</text>
+<text x="230" y="110" font-size="18" text-anchor="start" fill="#08695f" font-weight="700">WarpDB · pinned</text>
+<text x="496" y="110" font-size="18" text-anchor="start" fill="#755021" font-weight="700">DuckDB</text>
+<text x="762" y="110" font-size="18" text-anchor="start" fill="#4758aa" font-weight="700">cuDF</text>
+<text x="28" y="110" font-size="16" text-anchor="start" fill="#162d41" font-weight="600">Workload</text>
+<path d="M28 122h984" stroke="#dbe3ed"/>
+<text x="28" y="151" font-size="16" text-anchor="start" fill="#162d41" font-weight="400">Trade tape</text>
+<rect x="230" y="139" width="5.31" height="13" rx="3" fill="#08695f"/>
+<text x="466" y="151" font-size="17" text-anchor="end" fill="#162d41" font-weight="700">1.278</text>
+<rect x="496" y="139" width="87.61" height="13" rx="3" fill="#755021"/>
+<text x="732" y="151" font-size="17" text-anchor="end" fill="#162d41" font-weight="400">21.074</text>
+<rect x="762" y="139" width="156.00" height="13" rx="3" fill="#4758aa"/>
+<text x="998" y="151" font-size="17" text-anchor="end" fill="#162d41" font-weight="400">37.524</text>
+<path d="M28 171h984" stroke="#dbe3ed"/>
+<text x="28" y="200" font-size="16" text-anchor="start" fill="#162d41" font-weight="400">Selective tape</text>
+<rect x="230" y="188" width="7.54" height="13" rx="3" fill="#08695f"/>
+<text x="466" y="200" font-size="17" text-anchor="end" fill="#162d41" font-weight="700">1.100</text>
+<rect x="496" y="188" width="75.42" height="13" rx="3" fill="#755021"/>
+<text x="732" y="200" font-size="17" text-anchor="end" fill="#162d41" font-weight="400">11.007</text>
+<rect x="762" y="188" width="156.00" height="13" rx="3" fill="#4758aa"/>
+<text x="998" y="200" font-size="17" text-anchor="end" fill="#162d41" font-weight="400">22.766</text>
+<path d="M28 220h984" stroke="#dbe3ed"/>
+<text x="28" y="249" font-size="16" text-anchor="start" fill="#162d41" font-weight="400">Hot tape</text>
+<rect x="230" y="237" width="6.26" height="13" rx="3" fill="#08695f"/>
+<text x="466" y="249" font-size="17" text-anchor="end" fill="#162d41" font-weight="700">1.409</text>
+<rect x="496" y="237" width="60.35" height="13" rx="3" fill="#755021"/>
+<text x="732" y="249" font-size="17" text-anchor="end" fill="#162d41" font-weight="400">13.580</text>
+<rect x="762" y="237" width="156.00" height="13" rx="3" fill="#4758aa"/>
+<text x="998" y="249" font-size="17" text-anchor="end" fill="#162d41" font-weight="400">35.102</text>
+<path d="M28 269h984" stroke="#dbe3ed"/>
+<text x="28" y="298" font-size="16" text-anchor="start" fill="#162d41" font-weight="400">Q6-derived · 1×</text>
+<rect x="230" y="286" width="8.17" height="13" rx="3" fill="#08695f"/>
+<text x="466" y="298" font-size="17" text-anchor="end" fill="#162d41" font-weight="700">0.908</text>
+<rect x="496" y="286" width="26.67" height="13" rx="3" fill="#755021"/>
+<text x="732" y="298" font-size="17" text-anchor="end" fill="#162d41" font-weight="400">2.962</text>
+<rect x="762" y="286" width="156.00" height="13" rx="3" fill="#4758aa"/>
+<text x="998" y="298" font-size="17" text-anchor="end" fill="#162d41" font-weight="400">17.327</text>
+<path d="M28 318h984" stroke="#dbe3ed"/>
+<text x="28" y="347" font-size="16" text-anchor="start" fill="#162d41" font-weight="400">Q6-derived · 4×</text>
+<rect x="230" y="335" width="17.51" height="13" rx="3" fill="#08695f"/>
+<text x="466" y="347" font-size="17" text-anchor="end" fill="#162d41" font-weight="700">3.428</text>
+<rect x="496" y="335" width="32.63" height="13" rx="3" fill="#755021"/>
+<text x="732" y="347" font-size="17" text-anchor="end" fill="#162d41" font-weight="400">6.388</text>
+<rect x="762" y="335" width="156.00" height="13" rx="3" fill="#4758aa"/>
+<text x="998" y="347" font-size="17" text-anchor="end" fill="#162d41" font-weight="400">30.537</text>
+<path d="M28 367h984" stroke="#dbe3ed"/>
+<text x="28" y="396" font-size="16" text-anchor="start" fill="#162d41" font-weight="400">Q3-derived · 1×</text>
+<rect x="230" y="384" width="9.06" height="13" rx="3" fill="#08695f"/>
+<text x="466" y="396" font-size="17" text-anchor="end" fill="#162d41" font-weight="700">1.739</text>
+<rect x="496" y="384" width="54.82" height="13" rx="3" fill="#755021"/>
+<text x="732" y="396" font-size="17" text-anchor="end" fill="#162d41" font-weight="400">10.525</text>
+<rect x="762" y="384" width="156.00" height="13" rx="3" fill="#4758aa"/>
+<text x="998" y="396" font-size="17" text-anchor="end" fill="#162d41" font-weight="400">29.951</text>
+<path d="M28 416h984" stroke="#dbe3ed"/>
+<text x="28" y="445" font-size="16" text-anchor="start" fill="#162d41" font-weight="400">Q3-derived · 4×</text>
+<rect x="230" y="433" width="12.47" height="13" rx="3" fill="#08695f"/>
+<text x="466" y="445" font-size="17" text-anchor="end" fill="#162d41" font-weight="700">6.263</text>
+<rect x="496" y="433" width="40.92" height="13" rx="3" fill="#755021"/>
+<text x="732" y="445" font-size="17" text-anchor="end" fill="#162d41" font-weight="400">20.543</text>
+<rect x="762" y="433" width="156.00" height="13" rx="3" fill="#4758aa"/>
+<text x="998" y="445" font-size="17" text-anchor="end" fill="#162d41" font-weight="400">78.322</text>
+<text x="28" y="485" font-size="15" text-anchor="start" fill="#162d41" font-weight="400">Bars share a scale within each row. Bold numbers mark the lowest median.</text>
+<text x="28" y="508" font-size="15" text-anchor="start" fill="#162d41" font-weight="400">WarpDB transfers packed input on every call. Setup is excluded. Competitors use their faster trade plan.</text>
+</g></svg>

@@ -508,6 +508,8 @@ The [eight-byte trade run](reports/pipeline/README.md) measured 1.60–2.78× pi
 
 Use [per-symbol price offsets](docs/decisions/025-delta-tape.md) on eligible pinned snapshots. Fall back to the checked eight-byte representation when the row, dictionary or fanout constraints fail. For each device count, interleave [rank-local graph replay](docs/decisions/026-rank-graphs.md) with direct launches using identical allocations. Report both methods and use replay consistently in the scaling table. Preserve the earlier raw results with their original revisions.
 
+The [price-offset T4 run](reports/fast/README.md) reduced the default pinned median from 4.905 to 1.278 ms versus the original prepared path on that worker. The [graph replay comparison](reports/team8/README.md) measured 3.60× pinned and 3.46× resident speedups at eight A100s for the large input versus one A100. On the smaller input four GPUs had lower latency than eight in both placements.
+
 ### Timing and reporting protocol
 
 1. Record commit, build flags, Modal image identifier, toolkit, driver, CPU, GPU model, SM count, available memory, clock policy, interconnect, seed, plan, actual backends and input checksum.

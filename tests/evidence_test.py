@@ -6,7 +6,7 @@ from shutil import copy
 from tempfile import TemporaryDirectory
 import unittest
 
-from bench.engines import report, scale_report
+from bench.engines import report, scale_report, team_report
 
 REPORTS = Path(__file__).resolve().parents[1] / "reports"
 
@@ -39,7 +39,7 @@ class Evidence(unittest.TestCase):
 
     def test_snapshot_matrix(self):
         reference, _ = report.load(REPORTS / "engines")
-        for suite, size in (("reuse", 54), ("compact", 56)):
+        for suite, size in (("pipeline", 70), ("fast", 70), ("reuse", 54), ("compact", 56)):
             info, metrics = report.load(REPORTS / suite)
             self.assertEqual(len(metrics), size)
             for case, detail in info["cases"].items():
@@ -54,6 +54,35 @@ class Evidence(unittest.TestCase):
         path.write_text(json.dumps(info))
         with self.assertRaises(ValueError):
             report.load(self.root)
+
+    def test_collectives(self):
+        for suite, size in (("team4", 16), ("team8-direct", 20), ("team8", 40)):
+            _, _, _, samples, _ = team_report.load(REPORTS / suite)
+            self.assertEqual(len(samples), size)
+
+        for name in ("manifest.json", "teams.json", "team.jsonl", "dense.jsonl",
+                     "pinned.jsonl", "resident.jsonl"):
+            copy(REPORTS / "team8" / name, self.root)
+        path = self.root / "team.jsonl"
+        original = path.read_text()
+        rows = original.splitlines()
+        for broken in (rows[1:], rows + rows[:1]):
+            path.write_text("\n".join(broken))
+            with self.assertRaises(ValueError):
+                team_report.load(self.root)
+        path.write_text(original)
+
+        # A plausible timing without all peers can hide a failed rank.
+        # Require all probes and the same input on both submission paths.
+        details = self.root / "teams.json"
+        valid = details.read_text()
+        for field, value in (("rank_ms", [[1.0]] * 5), ("checksum", "0" * 64),
+                             ("first_ms", 0), ("setup_ms", -1)):
+            altered = json.loads(valid)
+            altered["8/8/direct-pinned"][field] = value
+            details.write_text(json.dumps(altered))
+            with self.assertRaises(ValueError):
+                team_report.load(self.root)
 
     def test_shard_inputs(self):
         checksums = {}
