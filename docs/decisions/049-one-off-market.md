@@ -19,6 +19,16 @@ Use the same two days, exact numerical units and 12 keys. Start from the same de
 
 On the [first worker](../../reports/once/README.md), waiting for a full third of the input before submitting a strip left GPU latency near DuckDB. On the next worker compare that bulk policy with 262,144-row chunks distributed round-robin across three validators. Each release publishes one immutable directory and the submitter acquires it before reading. The submitter can copy selected rows while the validators scan later chunks. More frequent launches trade off against shorter startup and earlier transfers. Use native host instructions for both policies. Keep both in the same shuffled schedule.
 
+## Interpreting the results
+
+Use the four-thread CPU scan and the incremental GPU reduction as separate entries. For each competitor, report its fastest eligible median independently per date. Report the ratio of medians and count the rounds in which WarpDB had a lower time than the same control. A round pairs executions on the same day and worker. It does not pair different experiments. Inspect the saved DuckDB query plans to confirm the grouping strategy.
+
+The [public entry points](../../include/engine/market_once.hpp) borrow the arrays until return. The CPU caller chooses one or four threads. Both calls write twelve sums followed by twelve counts on success. The harness includes the final top-ten ordering and a device synchronization for GPU work.
+
+## Outcome
+
+On the [matched second worker](../../reports/overlap/README.md), incremental GPU submission cut median latency by factors of 1.31 and 1.28 relative to bulk submission. Both direct plans beat the faster DuckDB control in every measured round. Use incremental submission for the direct GPU API. The direct CPU scan was fastest for these full-day host columns. The API leaves the choice to the caller. No automatic dispatch rule follows from two days.
+
 ## Tradeoffs
 
 The direct paths specialize in one query and hold no reusable index. They do not assume ordering, but mixed keys can defeat vectorization and increase traffic. Multiple calls on an immutable snapshot can still benefit from prepared GPU data. Keep the two timing protocols separate. A fresh request measures neither a new OS process nor the cost of reading CSV files.

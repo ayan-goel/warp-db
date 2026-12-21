@@ -28,6 +28,16 @@ Read 8,758,816 trades. The afternoon contains 5,315,708. Both packed plans build
 | cuDF full | 47.850 | 50.836 | 48.253 | 2.175 | 156.232 |
 | cuDF filtered | 61.491 | 64.272 | 61.245 | 2.212 | 65.601 |
 
+### Matched requests
+
+| Plan | Control | Median speedup | Faster rounds |
+|---|---|---:|---:|
+| WarpDB CPU 4 | DuckDB narrow | 3.04× | 29/30 |
+| WarpDB CPU 4 | cuDF full | 10.13× | 30/30 |
+| WarpDB GPU | DuckDB narrow | 0.98× | 7/30 |
+| WarpDB GPU | cuDF full | 3.25× | 30/30 |
+| WarpDB histogram | WarpDB sort | 2.64× | 30/30 |
+
 ### Packed GPU setup
 
 | Builder | Median registration ms | Median preparation ms |
@@ -52,6 +62,16 @@ Read 3,944,801 trades. The afternoon contains 2,455,688. Both packed plans build
 | DuckDB narrow | 7.952 | 8.428 | 8.026 | 0.391 | 8.783 |
 | cuDF full | 26.263 | 35.009 | 26.670 | 2.930 | 26.047 |
 | cuDF filtered | 27.285 | 31.821 | 28.325 | 4.876 | 27.944 |
+
+### Matched requests
+
+| Plan | Control | Median speedup | Faster rounds |
+|---|---|---:|---:|
+| WarpDB CPU 4 | DuckDB narrow | 3.55× | 30/30 |
+| WarpDB CPU 4 | cuDF full | 11.74× | 30/30 |
+| WarpDB GPU | DuckDB narrow | 1.12× | 29/30 |
+| WarpDB GPU | cuDF full | 3.70× | 30/30 |
+| WarpDB histogram | WarpDB sort | 2.67× | 30/30 |
 
 ### Packed GPU setup
 

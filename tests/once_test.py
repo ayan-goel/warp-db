@@ -7,7 +7,7 @@ import numpy as np
 
 from bench.engines.market import schedule
 from bench.engines.once_evidence import validate_sample
-from bench.engines.once_plans import PLANS, query
+from bench.engines.once_plans import BULK, PLANS, query
 
 
 class SingleRequest(unittest.TestCase):
@@ -37,8 +37,9 @@ class SingleRequest(unittest.TestCase):
                 validate(dict(sample, **change))
 
     def test_complete_rounds(self):
-        entries = list(schedule(PLANS))
-        self.assertEqual(len(entries), 36 * len(PLANS))
-        self.assertEqual(entries, list(schedule(PLANS)))
-        for i in range(-6, 30):
-            self.assertCountEqual([p for j, p in entries if j == i], PLANS)
+        for plans in (PLANS, (*PLANS, BULK)):
+            entries = list(schedule(plans))
+            self.assertEqual(len(entries), 36 * len(plans))
+            self.assertEqual(entries, list(schedule(plans)))
+            for i in range(-6, 30):
+                self.assertCountEqual([p for j, p in entries if j == i], plans)

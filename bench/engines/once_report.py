@@ -43,6 +43,25 @@ def chart(root, groups):
     finish(fig, ax, root / "comparison.png")
 
 
+def comparisons(group):
+    yield "### Matched requests"
+    yield ""
+    yield "| Plan | Control | Median speedup | Faster rounds |"
+    yield "|---|---|---:|---:|"
+    # Pair observations by shuffled round. Counting wins complements the
+    # ratio of medians when one plan has sporadic latency spikes.
+    controls = [best(group, name) for name in ("DuckDB", "cuDF")]
+    tests = [(plan, ref) for plan in ("WarpDB CPU 4", "WarpDB GPU") for ref in controls]
+    tests.append(("WarpDB histogram", "WarpDB sort"))
+    if "WarpDB bulk" in group:
+        tests.append(("WarpDB GPU", "WarpDB bulk"))
+    for plan, ref in tests:
+        a, b = measured(group[plan]), measured(group[ref])
+        wins = sum(x < y for x, y in zip(a, b, strict=True))
+        yield f"| {plan} | {ref} | {median(b)/median(a):.2f}× | {wins}/{len(a)} |"
+    yield ""
+
+
 def detail(day, case, group):
     yield f"## {day}"
     yield ""
@@ -59,6 +78,7 @@ def detail(day, case, group):
         values = median(samples), samples[28], mean(samples), stdev(samples), series[0]["ms"]
         yield f"| {key} | " + " | ".join(f"{x:.3f}" for x in values) + " |"
     yield ""
+    yield from comparisons(group)
     yield "### Packed GPU setup"
     yield ""
     yield "| Builder | Median registration ms | Median preparation ms |"
@@ -96,6 +116,12 @@ def write(root):
         "First is the initial call for that day and plan. Five warmup rounds precede 30 measured "
         "rounds in shuffled order. All calls use fresh bindings. SD is sample standard deviation.", "",
     ]
+    if info.get("streamed"):
+        lines += [
+            "WarpDB GPU submits verified chunks of up to 262,144 rows. WarpDB bulk waits for each "
+            "third of the day before submission. The two variants use the same reduction. "
+            "The [earlier run](../once/README.md) used bulk validation only.", "",
+        ]
     for day in DAYS:
         lines.extend(detail(day, info["cases"][day], groups[day]))
     lines += [

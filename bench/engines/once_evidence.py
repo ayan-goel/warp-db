@@ -42,6 +42,8 @@ def load(root):
             or info["threads"] != 4 or info["cases"].keys() != set(DAYS)
             or (info["seed"], info["rounds"], info["warmups"]) != (SEED, ROUNDS, WARMUPS)):
         raise ValueError("unexpected one-off environment or schedule")
+    if type(info.get("streamed", False)) is not bool:
+        raise ValueError("invalid stream flag")
     plans = (*PLANS, BULK) if info.get("streamed") is True else PLANS
     groups = {}
     with (root / "samples.jsonl").open() as log:

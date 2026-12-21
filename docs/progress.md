@@ -1,6 +1,12 @@
 # WarpDB progress
 
-**Current stage** · GPU transfer overlap comparison
+**Current stage** · One-off CPU and GPU comparisons verified
+
+## 2026-12-21 · Measure incremental GPU submission against DuckDB
+
+The [second Modal worker](https://modal.com/apps/ayan-goel/main/ap-TPCi00dJOHf5qNOkRALEi5) ran the updated CPU and GPU checks and passed all eight sanitizer invocations. The CLI timed out waiting for final log lines after the complete result arrived. Released the detached worker and verified all WarpDB jobs stopped. The [second comparison](../reports/overlap/README.md) includes 600 measured and 120 initial or warmup requests. Local replay reproduced the source hashes, all pair totals and both encoded lengths on both days. DuckDB used perfect hashing on the narrow key. All 52 local benchmark tests passed.
+
+Both direct paths beat the fastest DuckDB control in all 60 rounds. The [CPU and GPU policies](decisions/049-one-off-market.md) use explicit selection. The four-thread CPU scan was fastest for both dates. The [README](../README.md#historical-market-data) separates one-off from prepared performance and includes both GPU and CPU timings. The measurements start after decoding and use data grouped by instrument. Further generalization needs different physical orderings and volumes.
 
 ## 2026-12-21 · Verify one-off results and pipeline GPU validation
 

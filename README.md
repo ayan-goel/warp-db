@@ -78,9 +78,26 @@ The medians cover execution through final ranking over 30 interleaved rounds. Pa
 
 ## Historical market data
 
-![Median host-input latency for spot turnover on January 11 and 14, 2024](reports/market/comparison.png)
-
 WarpDB ranked the ten highest-turnover pairs out of 12 USDT markets from noon to midnight UTC. The [two daily snapshots](reports/market/README.md) contain **12,703,617 individual trades**. The exchange provides prices and quantities without portfolio assignments, so this query groups by trading pair.
+
+### One query including setup
+
+![Median one-off latency on four CPU cores and one A10](reports/overlap/comparison.png)
+
+All engines start with the same decoded full-day columns in a warm process. The [one-off measurements](reports/overlap/README.md) include binding, filtering, allocation, transfers, ranking and cleanup on every call. Downloading and parsing the exchange files are outside the clock. The table shows medians over 30 shuffled rounds with four CPU cores and one A10. DuckDB's fastest plan used perfect hashing with an 8-bit grouping key. cuDF's fastest plan filtered on the GPU.
+
+| Date in 2024 | WarpDB CPU | WarpDB GPU | DuckDB | cuDF |
+|---|---:|---:|---:|---:|
+| Jan 11 | **4.494 ms** | 10.454 ms | 14.768 ms | 47.998 ms |
+| Jan 14 | **2.225 ms** | 5.254 ms | 7.596 ms | 26.431 ms |
+
+**For one request, the four-thread CPU scan was fastest.** It beat DuckDB by 3.29–3.41× and cuDF by 10.68–11.88×. The GPU path beat DuckDB by 1.41–1.45×. Each WarpDB path finished ahead of the fastest DuckDB plan in all 60 measured rounds across the two dates.
+
+The [CPU scan](src/cpu/market_once.cpp) combines filtering and aggregation in a single pass, with a scalar retry for mixed or unusually large values. The [GPU path](src/cuda/analytics/market_once.cu) overlaps CPU validation with uploads and reduction on the A10. Both [entry points](include/engine/market_once.hpp) check values and overflow. The source rows are grouped by pair. Heavily interleaved rows can require extra work. The [separate bulk transfer run](reports/once/README.md) shows where the GPU lost to DuckDB before overlap.
+
+### Repeated queries on prepared inputs
+
+![Median host-input latency for spot turnover on January 11 and 14, 2024](reports/market/comparison.png)
 
 | Date in 2024 | Full day | Trades in window | WarpDB | DuckDB | cuDF |
 |---|---:|---:|---:|---:|---:|
@@ -89,11 +106,11 @@ WarpDB ranked the ten highest-turnover pairs out of 12 USDT markets from noon to
 
 On one A10 and four CPU cores, WarpDB was **3.65–4.48× faster than DuckDB** and **10.58–14.16× faster than cuDF** by median host-input latency. All engines could skip the morning. The fastest DuckDB plan used a materialized afternoon table. The fastest host-input cuDF plan built a dataframe from afternoon columns on each call. WarpDB uploaded packed price runs, including a [wider format for large orders](docs/decisions/048-historical-market.md). Each of 30 shuffled rounds included host ranking. All 12 sums and counts matched the original decimal records.
 
-**Setup changes the choice for a single query.** On Jan 11, WarpDB took 722 ms to register and pack the data versus 86 ms for DuckDB to prepare the afternoon table and query. The estimates from these runs put the break-even point at 129 repeated queries on Jan 11 and 89 on Jan 14. With data already on the GPU, WarpDB took 0.547 and 0.226 ms versus 8.122 and 5.739 ms for cuDF. See [all timings and setup costs](reports/market/README.md#timing-and-correctness).
+For a reusable GPU snapshot, [histogram construction](src/cuda/analytics/market_histogram.hpp) delivered a **2.70× speedup** over sorting for [setup plus one execution](reports/overlap/README.md) on both days. On Jan 11 this took 279 ms versus 753 ms. For one request the direct paths avoid that work entirely.
+
+With data already on the GPU, WarpDB took 0.547 and 0.226 ms versus 8.122 and 5.739 ms for cuDF. These [prepared timings](reports/market/README.md#timing-and-correctness) exclude the cost of building each layout. Use the one-off comparison above when starting with a new day of data.
 
 **Data source** · [Binance Vision daily spot trades](https://data.binance.vision/?prefix=data/spot/daily/trades/) · [File format](https://github.com/binance/binance-public-data#trades) · [24 archive checksums](bench/engines/market_archives.py). We converted exchange records to exact fixed-point units and aggregated turnover by pair. Data derivatives are shared under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). See the [dataset terms](https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md).
-
-The [single-request benchmark](docs/decisions/049-one-off-market.md) includes all per-query setup and release for each engine, starting from the full decoded day.
 
 ## Run locally
 
@@ -123,6 +140,7 @@ To verify the historical results, download and check the pinned archives, then r
 ```sh
 .venv/bin/python -m bench.engines.market_evidence reports/market
 .venv/bin/python -m bench.engines.once_evidence reports/once
+.venv/bin/python -m bench.engines.once_evidence reports/overlap
 ```
 
 ## Reproduce the GPU measurements
@@ -134,6 +152,7 @@ Regenerate the [Matplotlib plots](bench/engines/figures.py) from the saved resul
 .venv/bin/python -m bench.engines.fast_report reports/grouped
 .venv/bin/python -m bench.engines.market_report reports/market
 .venv/bin/python -m bench.engines.once_report reports/once
+.venv/bin/python -m bench.engines.once_report reports/overlap
 .venv/bin/python -m bench.engines.team_report reports/symbols
 .venv/bin/python -m bench.engines.host_report reports/hosts
 for run in blocks certified holdout; do
