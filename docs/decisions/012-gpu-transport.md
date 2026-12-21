@@ -16,4 +16,4 @@ For the separate-host test, request a T4 and an L4 in the same region on [Modal 
 
 ## Tradeoffs
 
-This avoids reserving full multi-GPU nodes just to test a two-rank protocol. Different GPU types rule out using these records as scaling benchmarks. The current NCCL helper needs a shared local directory. Cross-host data uses the host relay.
+This avoids reserving full multi-GPU nodes just to test a two-rank protocol. The first launcher [failed during setup](https://modal.com/apps/ayan-goel/main/ap-iSNDNxKtNvpjetquccBl6G) because provider pinning was unavailable. Specify the region alone and require a successful private TCP handshake. Different GPU types rule out using these records as scaling benchmarks. The current NCCL helper needs a shared local directory. Cross-host data uses the host relay.

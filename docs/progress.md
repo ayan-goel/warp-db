@@ -1,6 +1,10 @@
 # WarpDB progress
 
-**Current stage** · GPU exchange and two-host validation ready to run.
+**Current stage** · Retrying the paired GPU validation.
+
+## 2026-12-20 · Modal placement adjustment
+
+The [first launch](https://modal.com/apps/ayan-goel/main/ap-iSNDNxKtNvpjetquccBl6G) failed before execution because Modal rejected the AWS provider constraint. Removed it from the private worker definitions while retaining the shared region. See [decision 012](decisions/012-gpu-transport.md).
 
 ## 2026-12-20 · Transport integration and sanitizer checks
 

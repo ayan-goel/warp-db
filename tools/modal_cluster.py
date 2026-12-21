@@ -14,7 +14,7 @@ from tools.modal_smoke import CUDA_IMAGE, ROOT, image
 app = modal.App("warpdb-exchange")
 LIMITS = dict(image=image, cpu=(2, 4), memory=(4096, 12288), timeout=600,
               retries=0, max_containers=1)
-PRIVATE = dict(**LIMITS, region="us-east", cloud="aws", i6pn=True)
+PRIVATE = dict(**LIMITS, region="us-east", i6pn=True)
 CASES = (("broadcast", False), ("shuffle", False), ("shuffle", True))
 
 
