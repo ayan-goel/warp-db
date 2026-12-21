@@ -116,4 +116,8 @@ Plan prepare_window_rank(const Tape& input, bool resident, bool prune, bool dire
     return std::make_unique<HostRank<WindowTape>>(input, false, resident, prune, direct, sizes);
 }
 
+Plan prepare_price_rank(const Tape& input, bool resident, bool direct, std::size_t* sizes) {
+    return std::make_unique<HostRank<WindowTape>>(input, false, resident, true, direct, sizes, true);
+}
+
 } // namespace warpdb::analytics

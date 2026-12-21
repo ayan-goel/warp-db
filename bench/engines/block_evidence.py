@@ -98,8 +98,32 @@ def window_sizes(tables):
     return [int(sizes.sum()) + labels, int(sizes[1]) + labels]
 
 
+def price_sizes(tables):
+    trades = tables["trades"]
+    labels = 2 * len(tables["labels"]["symbol_id"])
+    full, active = labels, labels
+    # Derive price frequencies independently of the encoder. A checked
+    # 7-bit span makes low price bits unique within a symbol and bucket.
+    bins = (trades["ts"] - 90) // 10
+    for b in range(4):
+        mask = bins == b
+        symbols = trades["symbol_id"][mask]
+        counts = np.bincount(symbols, minlength=65536)
+        cold = counts[counts < 4096]
+        size = (8 * ((cold + 2) // 3) + 16 * ((cold + 767) // 768)).sum()
+        hot = counts[symbols] >= 4096
+        prices = trades["price_ticks"][mask][hot]
+        n = np.bincount(symbols[hot] * 128 + (prices & 127))
+        size += (8 * ((n + 5) // 6) + 16 * ((n + 191) // 192)).sum()
+        full += int(size) + (len(prices) + 1) // 2
+        if b == 1:
+            active += int(size)
+    return [full, active]
+
+
 def verify_blocks(cases, samples, seed):
-    sizes = []
+    sizes, prices = [], []
+    with_prices = any("-price/" in name for name in cases)
     totals, digests = [], []
     for index in range(BLOCKS):
         data = block(index, seed)
@@ -107,13 +131,16 @@ def verify_blocks(cases, samples, seed):
         totals.append(data.totals)
         if "sizes" in next(iter(cases.values())):
             sizes.append(window_sizes(data.tables))
+        if with_prices:
+            prices.append(price_sizes(data.tables))
         del data
     winners = [list(row) for row in combine(totals)[0]]
     decisions = {}
     for key, case in cases.items():
         if case["blocks"] != digests or case["answer"] != winners:
             raise ValueError("block inputs or winners do not reproduce")
-        if sizes and "-base/" not in key and case["sizes"] != sizes:
+        lengths = prices if "-price/" in key or "-fused/" in key else sizes
+        if sizes and "-base/" not in key and case["sizes"] != lengths:
             raise ValueError("encoded transfer sizes do not reproduce")
         width = len(case["shards"])
         if width == 1:

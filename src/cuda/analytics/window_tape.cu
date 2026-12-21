@@ -1,11 +1,12 @@
 #include "window_tape.hpp"
-#include "window_kernels.cuh"
+#include "price_pack.hpp"
+#include "price_kernels.cuh"
 
 #include <cstring>
 
 namespace warpdb::analytics {
 namespace {
-using window::Image;
+using window::PriceImage;
 using window::Segment;
 using Word = unsigned long long;
 
@@ -13,10 +14,12 @@ struct FreeHost {
     void operator()(unsigned char* p) const noexcept { cudaFreeHost(p); }
 };
 
-std::size_t payload(const Image& image) {
+std::size_t payload(const PriceImage& data) {
+    const auto& image = data.image;
     std::size_t bytes = image.labels.size() * sizeof(std::uint16_t);
     for (const auto& b : image.buckets)
         bytes += b.words.size() * sizeof(Word) + b.segments.size() * sizeof(Segment);
+    for (const auto& ticks : data.ticks) bytes += ticks.size();
     return bytes;
 }
 
@@ -28,7 +31,7 @@ struct Tile {
 
 struct WindowTape::State {
     unsigned symbols, groups, fanout, n;
-    bool direct;
+    bool direct, prices;
     cuda::Stream compute, uploads;
     cuda::Event free, ready;
     cuda::DeviceBuffer<unsigned char> buffer;
@@ -39,10 +42,12 @@ struct WindowTape::State {
     const Word* words;
     const std::uint16_t* labels;
 
-    State(const Tape& tape, const Image& image, bool resident, bool prune, bool fuse, std::size_t* sizes)
-        : symbols(tape.symbols()), groups(tape.portfolios()), fanout(image.fanout),
-          n(static_cast<unsigned>(image.buckets[1].segments.size())), direct(fuse),
-          buffer(payload(image)), sums(2 * (groups + (direct ? 0 : symbols))) {
+    State(const Tape& tape, const PriceImage& data, bool resident, bool prune, bool fuse,
+          std::size_t* sizes, bool by_price)
+        : symbols(tape.symbols()), groups(tape.portfolios()), fanout(data.image.fanout),
+          n(static_cast<unsigned>(data.image.buckets[1].segments.size())), direct(fuse), prices(by_price),
+          buffer(payload(data)), sums(2 * (groups + (direct ? 0 : symbols))) {
+        const auto& image = data.image;
         unsigned char* p{};
         cuda::check(cudaMallocHost(&p, buffer.bytes()), "allocate time partitions");
         host.reset(p);
@@ -66,6 +71,9 @@ struct WindowTape::State {
             append(b.segments);
             append(b.words);
         }
+        // Exact ticks remain available in the snapshot. The bucket itself
+        // determines membership, so its sidecar need not cross PCIe on replay.
+        for (const auto& ticks : data.ticks) append(ticks);
         if (sizes) {
             sizes[0] = cursor;
             sizes[1] = prefix;
@@ -98,8 +106,10 @@ struct WindowTape::State {
     }
 };
 
-WindowTape::WindowTape(const Tape& tape, bool resident, bool prune, bool direct, std::size_t* sizes)
-    : state_(std::make_unique<State>(tape, window::encode(tape), resident, prune, direct, sizes)) {}
+WindowTape::WindowTape(const Tape& tape, bool resident, bool prune, bool direct, std::size_t* sizes, bool prices)
+    : state_(std::make_unique<State>(tape, prices ? window::encode_prices(tape)
+                                                 : PriceImage{window::encode(tape), {}},
+                                     resident, prune, direct, sizes, prices)) {}
 WindowTape::~WindowTape() = default;
 cudaStream_t WindowTape::stream() const { return state_->compute.get(); }
 unsigned long long* WindowTape::totals() const { return state_->sums.data(); }
@@ -108,9 +118,12 @@ void WindowTape::enqueue() {
     auto& s = *state_;
     auto* scratch = totals() + 2 * s.groups;
     cuda::check(cudaMemsetAsync(totals(), 0, s.sums.bytes(), stream()), "clear time partition totals");
+    const auto reduce = s.prices ? window::reduce_prices : window::reduce_segments;
     if (!s.host) {
-        window::enqueue(s.words, s.segments, s.n, s.labels, s.fanout, s.symbols, s.groups,
-                        scratch, totals(), stream(), s.direct);
+        reduce(s.words, s.segments, s.n, s.labels, s.fanout, s.symbols, s.groups,
+               scratch, totals(), stream(), s.direct);
+        if (!s.direct && s.n)
+            window::join_labels(s.labels, s.fanout, s.symbols, s.groups, scratch, totals(), stream());
         return;
     }
     // Join the auxiliary upload stream into the graph before capture ends.
@@ -122,8 +135,8 @@ void WindowTape::enqueue() {
                                     cudaMemcpyHostToDevice, s.uploads.get()), "upload time partition");
         s.ready.record(s.uploads);
         cuda::check(cudaStreamWaitEvent(stream(), s.ready.get(), 0), "wait for complete segments");
-        window::reduce_segments(s.words, s.segments + tile.first, tile.count, s.labels, s.fanout,
-                                s.symbols, s.groups, scratch, totals(), stream(), s.direct);
+        reduce(s.words, s.segments + tile.first, tile.count, s.labels, s.fanout,
+               s.symbols, s.groups, scratch, totals(), stream(), s.direct);
         start = tile.end;
     }
     if (!s.direct && s.n)

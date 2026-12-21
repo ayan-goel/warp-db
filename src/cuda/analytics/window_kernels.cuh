@@ -37,13 +37,7 @@ __device__ __forceinline__ void unpack(Word word, unsigned& quantity, unsigned& 
     }
 }
 
-template<bool direct>
-__global__ void scan(const Word* words, const Segment* segments, unsigned n,
-                     const std::uint16_t* labels, unsigned fanout, unsigned stride, Word* sums) {
-    const unsigned index = blockIdx.x * warps + threadIdx.x / 32;
-    if (index >= n) return;
-    const unsigned lane = threadIdx.x % 32;
-    const auto segment = segments[index];
+__device__ __forceinline__ Word cold_amount(const Word* words, Segment segment, unsigned lane) {
     const unsigned count = (segment.rows + 2) / 3;
     const auto* input = words + segment.first;
     unsigned quantity = 0, weighted = 0;
@@ -62,7 +56,13 @@ __global__ void scan(const Word* words, const Segment* segments, unsigned n,
     // the common price before widening so the device can reduce native ints.
     const unsigned units = warp_sum(quantity);
     const unsigned delta = warp_sum(weighted);
-    const Word amount = static_cast<Word>(segment.base) * units + delta;
+    return static_cast<Word>(segment.base) * units + delta;
+}
+
+template<bool direct>
+__device__ __forceinline__ void publish(Segment segment, unsigned lane, Word amount,
+                                        const std::uint16_t* labels, unsigned fanout,
+                                        unsigned stride, Word* sums) {
     const Word rows = segment.rows;
     if constexpr (direct) {
         // Every physical label contributes, even when IDs repeat. Count
@@ -76,6 +76,16 @@ __global__ void scan(const Word* words, const Segment* segments, unsigned n,
         atomicAdd(sums + segment.symbol, amount);
         atomicAdd(sums + stride + segment.symbol, rows);
     }
+}
+
+template<bool direct>
+__global__ void scan(const Word* words, const Segment* segments, unsigned n,
+                     const std::uint16_t* labels, unsigned fanout, unsigned stride, Word* sums) {
+    const unsigned index = blockIdx.x * warps + threadIdx.x / 32;
+    if (index >= n) return;
+    const unsigned lane = threadIdx.x % 32;
+    const auto segment = segments[index];
+    publish<direct>(segment, lane, cold_amount(words, segment, lane), labels, fanout, stride, sums);
 }
 
 __global__ void distribute(const std::uint16_t* labels, unsigned fanout, unsigned symbols,
@@ -118,12 +128,4 @@ inline void join_labels(const std::uint16_t* labels, unsigned fanout, unsigned s
     cuda::check(cudaGetLastError(), "join time bucket labels");
 }
 
-inline void enqueue(const unsigned long long* words, const Segment* segments, unsigned n,
-                    const std::uint16_t* labels, unsigned fanout, unsigned symbols, unsigned groups,
-                    unsigned long long* scratch, unsigned long long* totals, cudaStream_t stream,
-                    bool direct = false) {
-    if (!n) return;
-    reduce_segments(words, segments, n, labels, fanout, symbols, groups, scratch, totals, stream, direct);
-    if (!direct) join_labels(labels, fanout, symbols, groups, scratch, totals, stream);
-}
 } // namespace warpdb::analytics::window

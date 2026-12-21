@@ -12,13 +12,18 @@ BASE_BYTES = {
 }
 
 
-def layouts():
+def layouts(prices=False):
+    if prices:
+        for place in ("pinned", "resident"):
+            for variant in ("base", "direct", "price", "fused"):
+                yield f"{place}-{variant}"
+        return
     yield from ("pinned-base", "pinned-full", "pinned-pruned", "pinned-direct",
                 "resident-base", "resident-window", "resident-direct")
 
 
 def variants(width, layout):
-    if type(width) is not int or width not in WIDTHS or layout not in layouts():
+    if type(width) is not int or width not in WIDTHS or (layout not in layouts() and layout not in layouts(True)):
         raise ValueError("invalid window configuration")
     if width == 1:
         for batch in ((1,) if layout == "pinned-full" else (1, 8)):
@@ -59,10 +64,12 @@ def validate_windows(meta, cases):
             or not all(isinstance(b, str) and re.fullmatch("[0-9a-f]{64}", b) for b in blocks)
             or len(set(blocks)) != BLOCKS):
         raise ValueError("invalid window block digests")
-    expected, sizes, checksum = {}, None, digest(blocks)
+    if type(meta.get("prices", False)) is not bool:
+        raise ValueError("invalid price-run flag")
+    expected, sizes, checksum = {}, {}, digest(blocks)
     for w in ((1,) if width == 1 else (1, width)):
         shards = [digest([blocks[i] for i in ownership(w, rank)]) for rank in range(w)]
-        for layout in layouts():
+        for layout in layouts(meta.get("prices", False)):
             for codec, batch in variants(w, layout):
                 key = f"{SCALE}/{w}/{layout}/{codec}/{batch}"
                 expected[key] = SCALE, w
@@ -74,9 +81,9 @@ def validate_windows(meta, cases):
                     raise ValueError(f"incorrect window ownership for {key}")
                 validate_sizes(row.get("sizes"), layout)
                 if layout not in BASE_BYTES:
-                    if sizes is not None and sizes != row["sizes"]:
+                    prices = layout.endswith(("-price", "-fused"))
+                    if sizes.setdefault(prices, row["sizes"]) != row["sizes"]:
                         raise ValueError(f"mixed window images for {key}")
-                    sizes = row["sizes"]
     if cases.keys() != expected.keys():
         raise ValueError("unexpected window configuration")
     return expected

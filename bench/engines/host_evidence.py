@@ -39,6 +39,8 @@ def validate_nodes(meta):
             or meta["seed"] not in ((42, 50) if meta.get("pipeline") else (42,))):
         raise ValueError("invalid pipeline or seed")
     window = meta.get("window", False)
+    if meta.get("prices") and not window:
+        raise ValueError("price runs need a window schedule")
     if type(window) is not bool or (window and (not meta.get("pipeline") or meta.get("sweep"))):
         raise ValueError("invalid window comparison")
     if (type(width) is not int or width not in (WIDTHS if window else WIDTHS[1:]) or len(nodes) != width

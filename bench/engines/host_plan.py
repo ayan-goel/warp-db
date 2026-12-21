@@ -31,12 +31,13 @@ class Export:
         if window is None:
             rc = lib.prepare_host(tape.handle, resident, packed, c.byref(self.handle))
         else:
-            if packed or window not in ("pruned", "full", "window", "direct"):
+            if packed or window not in ("pruned", "full", "window", "direct", "price", "fused"):
                 raise ValueError("expected a dense time partition")
-            lib.prepare_window.argtypes = [c.c_void_p, c.c_bool, c.c_bool, c.c_bool,
+            lib.prepare_window.argtypes = [c.c_void_p, c.c_bool, c.c_bool, c.c_bool, c.c_bool,
                                             c.POINTER(c.c_void_p), c.POINTER(c.c_size_t), c.c_size_t]
             lengths = (c.c_size_t * 2)()
-            rc = lib.prepare_window(tape.handle, resident, window != "full", window == "direct",
+            rc = lib.prepare_window(tape.handle, resident, window != "full", window in ("direct", "fused"),
+                                    window in ("price", "fused"),
                                     c.byref(self.handle), lengths, len(lengths))
             self.sizes = list(lengths)
         if rc:

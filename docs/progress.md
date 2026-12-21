@@ -1,6 +1,12 @@
 # WarpDB progress
 
-**Current stage** · Matched trade layout measurements
+**Current stage** · Price-run transfer and execution comparison
+
+## 2026-12-21 · Verify time partitions and add skew-aware price grouping
+
+[Single A10](https://modal.com/apps/ayan-goel/main/ap-7El2pD1td5U8swDZ5NcASJ) · [Acceptance](https://modal.com/apps/ayan-goel/main/ap-uL36ySBkdr1FUzFeuy01Pc)
+
+The [local comparison](../reports/local/README.md) passed all 780 observations and offline replay including transfer sizes. Pinned latency fell from 41.8250 to 11.6084 ms with the direct kernel. Resident latency fell from 3.6886 to 0.7388 ms. The CUDA suite passed 36 tests and 34 sanitizer checks. The full-image control confirmed an additional saving from partition pruning. Added [price runs](decisions/045-price-runs.md) and their [GPU decoder](decisions/046-price-scan.md). Local optimized and sanitized price round trips passed. Next compare with the direct kernel and original layouts on a separate snapshot and check distributed gains.
 
 ## 2026-12-21 · Add same-host and cross-host controls
 

@@ -82,13 +82,13 @@ def register(stack, engine, rank, widths, seed, modes):
     return parts, costs, hashes, totals, sizes
 
 
-def run(rank, width, peers, seed, sweep, window=False):
+def run(rank, width, peers, seed, sweep, window=False, prices=False):
     modes = ("pinned", "resident")
     widths = [w for w in WIDTHS if w <= width]
     if sweep or window:
         widths = sorted({1, width})
     if window:
-        modes = tuple(layouts())
+        modes = tuple(layouts(prices))
     cases, samples, plans, details = {}, [], {}, {}
     with ExitStack() as stack:
         parts, costs, hashes, totals, sizes = register(stack, Native(), rank, widths, seed, modes)

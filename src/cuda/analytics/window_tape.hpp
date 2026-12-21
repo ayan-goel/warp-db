@@ -7,7 +7,7 @@ struct CUstream_st;
 namespace warpdb::analytics {
 class WindowTape {
 public:
-    WindowTape(const Tape&, bool resident, bool prune, bool direct, std::size_t* sizes);
+    WindowTape(const Tape&, bool resident, bool prune, bool direct, std::size_t* sizes, bool prices = false);
     ~WindowTape();
     CUstream_st* stream() const;
     unsigned long long* totals() const;

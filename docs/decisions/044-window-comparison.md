@@ -12,6 +12,10 @@ Use the [private host launcher](034-host-transport.md) with a local one-A10 opti
 
 Use one local worker on seeds 42 through 49 to compare plans. Repeat with seeds 50 through 57 and a full distributed team, retaining a matched one-host reference. Use both staged host and dense GPU reductions locally and take the lower median separately for each layout and batch size. Use packed and certified distributed replies with unchanged fallback semantics. Compare the same host count and network method across layouts. Time single requests and batches of eight. The full pinned control only needs the single-request local measurement to isolate pruning.
 
+## Second input
+
+The [one-host measurements](../../reports/local/README.md) favored the direct kernel on both placements. Retain that control alongside the original layouts on the second set of seeds. The [price comparison](046-price-scan.md) adds both per-symbol and direct variants of the same price layout. Include the separate timestamp column in the complete image and omit it from the selected upload. Check both lengths using per-symbol and per-price CPU histograms independent of the native encoder.
+
 ## Alternatives and tradeoffs
 
 The chart compares the best measured local combinations, so separate rows show each reduction. Report preparation costs separately. Calculating a break-even point from the setup difference and per-call medians is an estimate for repeated use of a fixed snapshot. It excludes data loading and registration common to all plans. Pruning relies on an exactly aligned time predicate. The benchmark measures no arbitrary SQL speedup.
